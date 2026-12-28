@@ -33,7 +33,9 @@
 
 现在可以在 Excel、WPS 或 LibreOffice 中直接编辑 `data/tables/` 下的七张 UTF-8 CSV。菜谱每行一道菜，食材、切法、设备、食客和基础数值也已独立成表。保存后在 Godot 的「项目 → 工具 → Wok Express：导入 CSV 游戏数据」生成运行用 `data/generated/game_data.tres`，然后重新运行游戏。该资源与表格一同提交。
 
-具体字段、添加菜谱示例、校验和命令行导入说明见 [数据管理手册](data/README.md)。
+在 Godot 顶部「菜谱」页面也可直接使用可视化编辑器（或「项目 → 工具 → Wok Express：打开菜谱编辑器」）：搜索、创建、复制和删除菜谱，通过食材/切法下拉框编辑，实时预览前置成品工序、评分、食客匹配以及首次补给和锁列重抽可制作概率。通过「平衡总览」对所有菜谱按概率、分数及食客适配排序。点击「保存全部并导入」写回 CSV 和 .tres；若外部表格在此期间发生变化则拒绝覆盖。
+
+具体字段、添加菜谱示例、概率假设、校验和命令行导入说明见 [数据管理手册](data/README.md)。
 
 ## 代码结构
 
@@ -46,7 +48,10 @@
 | `data/tables/` | 七张可编辑 CSV 源表 |
 | `data/generated/game_data.tres` | 自动生成的 Godot 运行时数据库 |
 | `tools/data_importer.gd` | 表格验证及资源编译器 |
-| `addons/wok_data/` | Godot 编辑器导入、校验菜单 |
+| `addons/wok_data/` | Godot 可视化菜谱主屏幕及导入、校验菜单 |
+| `tools/recipe_workspace.gd` | CSV 草稿、校验及保存事务 |
+| `tools/recipe_analysis.gd` | 实际烹饪、工序及食客适配预览 |
+| `scripts/data/supply_rules.gd` | 运行时补给抽取和精确目标配方概率 |
 | `scripts/kitchen_model.gd` | 独立游戏状态、计时、随机补给、工位、食客及升级 |
 | `scripts/item_card.gd` / `scripts/drop_target.gd` | Godot 原生拖放及点击选择 |
 | `scripts/art.gd` | 原创程序绘制图标 |
@@ -63,6 +68,7 @@ godot --headless --path . --script res://tests/test_ui.gd
 godot --headless --path . --script res://tests/test_drag.gd
 godot --headless --path . --script res://tests/test_recipes.gd
 godot --headless --path . --script res://tests/test_data_import.gd
+godot --headless --path . --script res://tests/test_recipe_editor.gd
 godot --headless --path . --script res://tools/import_data.gd -- --verify
 ```
 

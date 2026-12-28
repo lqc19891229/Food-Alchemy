@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Pure culinary rules. IDs are stable; names and tags are display data.
 
@@ -13,44 +14,44 @@ static var EQUIPMENT: Dictionary = DATABASE.equipment
 static var GUEST_TEMPLATES: Array = DATABASE.guest_templates
 static var BALANCE: Dictionary = DATABASE.balance
 
-static func make_item(key: String, uid: int) -> Dictionary:
-	var data: Dictionary = CATALOG[key]
+static func make_item(key: String, uid: int, db: Resource = null) -> Dictionary:
+	var data: Dictionary = (db.catalog if db != null else CATALOG)[key]
 	return {"uid":uid, "key":key, "name":data.name, "kind":data.kind, "state":"ready" if data.cuts.is_empty() else "raw", "shape":"", "tags":data.tags.duplicate(), "color":data.color}
 
-static func cut_options(item: Dictionary) -> Dictionary:
-	if item.get("state", "") != "raw" or not CATALOG.has(item.get("key", "")):
+static func cut_options(item: Dictionary, db: Resource = null) -> Dictionary:
+	if item.get("state", "") != "raw" or not (db.catalog if db != null else CATALOG).has(item.get("key", "")):
 		return {}
-	var data: Dictionary = CATALOG[item.key]
+	var data: Dictionary = (db.catalog if db != null else CATALOG)[item.key]
 	var ordered: Dictionary = {}
 	for shape in data.get("cut_order",data.cuts.keys()):
 		ordered[shape] = data.cuts[shape]
 	return ordered
 
-static func can_cut(item: Dictionary) -> bool:
-	return not cut_options(item).is_empty()
+static func can_cut(item: Dictionary, db: Resource = null) -> bool:
+	return not cut_options(item,db).is_empty()
 
-static func can_cut_as(item: Dictionary, shape: String) -> bool:
-	return CUT_FORMS.has(shape) and cut_options(item).has(shape)
+static func can_cut_as(item: Dictionary, shape: String, db: Resource = null) -> bool:
+	return (db.cut_forms if db != null else CUT_FORMS).has(shape) and cut_options(item,db).has(shape)
 
-static func cut_item(item: Dictionary, uid: int, shape: String) -> Dictionary:
-	if not can_cut_as(item,shape):
+static func cut_item(item: Dictionary, uid: int, shape: String, db: Resource = null) -> Dictionary:
+	if not can_cut_as(item,shape,db):
 		return {}
 	var out: Dictionary = item.duplicate(true)
 	out.uid = uid
 	out.state = "cut"
 	out.shape = shape
-	out.name = CATALOG[item.key].cuts[shape]
+	out.name = (db.catalog if db != null else CATALOG)[item.key].cuts[shape]
 	return out
 
-static func cut_seconds(base_seconds: float, shape: String) -> float:
-	return maxf(0.8,base_seconds*float(CUT_FORMS.get(shape,{"prep":1.0}).prep))
+static func cut_seconds(base_seconds: float, shape: String, db: Resource = null) -> float:
+	return maxf(0.8,base_seconds*float((db.cut_forms if db != null else CUT_FORMS).get(shape,{"prep":1.0}).prep))
 
-static func cook_seconds(base_seconds: float, items: Array, station: String) -> float:
+static func cook_seconds(base_seconds: float, items: Array, station: String, db: Resource = null) -> float:
 	var multiplier := 0.0
 	for item in items:
 		if item.kind == "spice": continue
 		var shape: String = item.get("shape","")
-		multiplier = maxf(multiplier,float(CUT_FORMS.get(shape,{"wok":1.0,"pot":1.0}).get(station,1.0)))
+		multiplier = maxf(multiplier,float((db.cut_forms if db != null else CUT_FORMS).get(shape,{"wok":1.0,"pot":1.0}).get(station,1.0)))
 	return maxf(0.8,base_seconds*(multiplier if multiplier > 0.0 else 1.0))
 
 static func can_cook(item: Dictionary) -> bool:
@@ -78,7 +79,7 @@ static func cook_error(items: Array, station: String = "") -> String:
 	if prior_count == 0 and food_count == 0: return "至少需要一份主料或配菜"
 	return ""
 
-static func find_recipe(items: Array, station: String) -> Dictionary:
+static func find_recipe(items: Array, station: String, db: Resource = null) -> Dictionary:
 	var fresh_keys: Array = []
 	var prior_id := ""
 	var shapes: Dictionary = {}
@@ -92,7 +93,7 @@ static func find_recipe(items: Array, station: String) -> Dictionary:
 	fresh_keys.sort()
 	var best: Dictionary = {}
 	var best_specificity := -1
-	for recipe in RECIPES:
+	for recipe in (db.recipes if db != null else RECIPES):
 		if recipe.station != station or recipe.get("from","") != prior_id: continue
 		var required: Array = recipe.need.duplicate()
 		required.sort()
@@ -108,30 +109,30 @@ static func find_recipe(items: Array, station: String) -> Dictionary:
 			best_specificity = req_shapes.size()
 	return best
 
-static func recipe_by_id(id: String) -> Dictionary:
-	for recipe in RECIPES:
+static func recipe_by_id(id: String, db: Resource = null) -> Dictionary:
+	for recipe in (db.recipes if db != null else RECIPES):
 		if recipe.id == id: return recipe
 	return {}
 
-static func recipe_description(recipe: Dictionary) -> String:
+static func recipe_description(recipe: Dictionary, db: Resource = null) -> String:
 	var names: Array = []
 	if recipe.has("from"):
-		names.append(recipe_by_id(recipe.from).get("name","前一道料理"))
+		names.append(recipe_by_id(recipe.from,db).get("name","前一道料理"))
 	var shapes: Dictionary = recipe.get("shapes",{})
 	for key in recipe.need:
-		var data: Dictionary = CATALOG[key]
+		var data: Dictionary = (db.catalog if db != null else CATALOG)[key]
 		names.append(data.cuts.get(shapes.get(key,""),data.name))
-	return str(EQUIPMENT[recipe.station].name) + " · " + " + ".join(names)
+	return str((db.equipment if db != null else EQUIPMENT)[recipe.station].name) + " · " + " + ".join(names)
 
-static func creative_name(details: Array, station: String, steps: int) -> String:
+static func creative_name(details: Array, station: String, steps: int, db: Resource = null) -> String:
 	var foods: Array = []
 	var flavor_names: Array = []
 	var used_spices: Array = []
 	for detail in details:
-		if CATALOG[detail.key].kind == "spice":
+		if (db.catalog if db != null else CATALOG)[detail.key].kind == "spice":
 			if not used_spices.has(detail.key):
 				used_spices.append(detail.key)
-				flavor_names.append(SPICE_NAMES[detail.key])
+				flavor_names.append((db.spice_names if db != null else SPICE_NAMES)[detail.key])
 		elif not foods.has(detail.name):
 			foods.append(detail.name)
 	foods.sort()
@@ -142,8 +143,9 @@ static func creative_name(details: Array, station: String, steps: int) -> String
 	var suffix := ("复炒" if station=="wok" else "烩汤") if steps>1 else ("小炒" if station=="wok" else "汤")
 	return flavor + food_name + suffix
 
-static func cook(items: Array, station: String, uid: int) -> Dictionary:
+static func cook(items: Array, station: String, uid: int, db: Resource = null) -> Dictionary:
 	if cook_error(items,station) != "": return {}
+	var balance: Dictionary = db.balance if db != null else BALANCE
 	var details: Array = []
 	var heat_steps := 1
 	var tags: Array = []
@@ -164,18 +166,18 @@ static func cook(items: Array, station: String, uid: int) -> Dictionary:
 	var cut_count := 0
 	for detail in details:
 		keys.append(detail.key)
-		if CATALOG[detail.key].kind == "spice":
+		if (db.catalog if db != null else CATALOG)[detail.key].kind == "spice":
 			if not spice_keys.has(detail.key): spice_keys.append(detail.key)
 		else:
 			if not food_keys.has(detail.key): food_keys.append(detail.key)
 			if detail.get("shape","") != "": cut_count += 1
-	var recipe := find_recipe(items,station)
+	var recipe := find_recipe(items,station,db)
 	var recognized := not recipe.is_empty()
-	var name: String = recipe.name if recognized else creative_name(details,station,heat_steps)
+	var name: String = recipe.name if recognized else creative_name(details,station,heat_steps,db)
 	# Base score rewards actual ingredient variety and performed steps; named
 	# recipes receive an additional bonus for their required (distinct) seasonings.
 	# Extra quantities of the same seasoning do not generate extra points.
-	var points: int = BALANCE.dish_base_points + food_keys.size()*BALANCE.food_points + spice_keys.size()*BALANCE.spice_points + cut_count*BALANCE.cut_points + (heat_steps-1)*BALANCE.extra_heat_points
+	var points: int = balance.dish_base_points + food_keys.size()*balance.food_points + spice_keys.size()*balance.spice_points + cut_count*balance.cut_points + (heat_steps-1)*balance.extra_heat_points
 	if recognized:
 		points += int(recipe.bonus_base) + spice_keys.size()*int(recipe.bonus_per_spice) + (heat_steps-1)*int(recipe.bonus_per_extra_heat)
 	var quality := clampi(1+food_keys.size()+spice_keys.size()+int(recognized)+(heat_steps-1),1,5)

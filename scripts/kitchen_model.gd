@@ -1,6 +1,7 @@
 extends RefCounted
 ## Authoritative game state. UI only invokes these operations.
 const Food = preload("res://scripts/food_data.gd")
+const Supply = preload("res://scripts/data/supply_rules.gd")
 signal changed
 const MAX_DAY := 3
 const SHIFT_SECONDS := 110.0
@@ -67,24 +68,7 @@ func new_station(id: String) -> Dictionary:
 	return {"id":id,"name":data.name,"base_duration":base,"duration":base,"cut_shape":"","capacity":data.capacity,"inputs":[],"output":{},"state":"empty","remaining":0.0}
 
 func roll_column(index: int) -> Array:
-	var pool: Array = Food.POOLS[index].duplicate()
-	# Sample four unique entries from each category. Each supply includes a protein and seasonings.
-	var result: Array = []
-	for i in range(4):
-		var chosen := rng.randi_range(0, pool.size() - 1)
-		result.append(pool.pop_at(chosen))
-	# The larger seasoning pool still always provides one spicy option.
-	if index == 2:
-		var spicy := false
-		for key in result:
-			if Food.CATALOG[key].tags.has("麻辣"): spicy = true
-		if not spicy:
-			var options: Array = []
-			for key in Food.POOLS[2]:
-				if Food.CATALOG[key].tags.has("麻辣"): options.append(key)
-			if not options.is_empty():
-				result[rng.randi_range(0,result.size()-1)] = options[rng.randi_range(0,options.size()-1)]
-	return result
+	return Supply.roll_column(Food.POOLS[index],Food.CATALOG,index,rng)
 
 func make_guests() -> Array:
 	var templates: Array = Food.GUEST_TEMPLATES

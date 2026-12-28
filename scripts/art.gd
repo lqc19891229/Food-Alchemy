@@ -1,3 +1,4 @@
+@tool
 extends Control
 ## Small original vector-style icons drawn with Godot primitives; no external assets.
 var key := "tofu"

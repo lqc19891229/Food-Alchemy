@@ -4,6 +4,7 @@ extends RefCounted
 const Database = preload("res://scripts/data/game_database.gd")
 const TABLE_DIR := "res://data/tables"
 const OUTPUT := "res://data/generated/game_data.tres"
+const RECIPE_HEADERS := ["id","name","station","prerequisite_recipe","ingredient_1","shape_1","ingredient_2","shape_2","ingredient_3","shape_3","ingredient_4","shape_4","bonus_base","bonus_per_spice","bonus_per_extra_heat","notes"]
 const BALANCE_KEYS := ["dish_base_points","food_points","spice_points","cut_points","extra_heat_points","base_rerolls","guest_arrival_delay","payment_base","rating_per_coin","points_per_coin"]
 var errors: Array[String] = []
 var hashes: Dictionary = {}
@@ -90,7 +91,7 @@ func color(row: Dictionary) -> String:
 		return "ffffff"
 	return value.trim_prefix("#").to_lower()
 
-func compile(folder: String = TABLE_DIR) -> Dictionary:
+func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dictionary:
 	errors.clear()
 	hashes.clear()
 	var db := Database.new()
@@ -136,11 +137,19 @@ func compile(folder: String = TABLE_DIR) -> Dictionary:
 	for id in ["board","wok","pot","supply"]:
 		if not db.equipment.has(id): error({"_source":"equipment.csv"},"缺少设备 " + id)
 
-	var recipe_headers := ["id","name","station","prerequisite_recipe","bonus_base","bonus_per_spice","bonus_per_extra_heat","notes"]
-	for i in range(1,5): recipe_headers.append_array(["ingredient_%d" % i,"shape_%d" % i])
+	var recipe_rows: Array = []
+	if recipe_override==null:
+		recipe_rows = rows(folder,"recipes",RECIPE_HEADERS)
+	else:
+		hashes["recipes.csv"] = FileAccess.get_sha256(folder.path_join("recipes.csv"))
+		for i in range(recipe_override.size()):
+			var normalized := {"_source":"recipes.csv:%d" % (i+2)}
+			for field in RECIPE_HEADERS:
+				normalized[field] = str(recipe_override[i].get(field,"")).strip_edges()
+			recipe_rows.append(normalized)
 	var recipe_ids: Dictionary = {}
 	var recipe_sources: Dictionary = {}
-	for row in rows(folder,"recipes",recipe_headers):
+	for row in recipe_rows:
 		var id := check_id(row)
 		if recipe_ids.has(id): error(row,"重复菜谱 ID " + id); continue
 		var station: String = row.station

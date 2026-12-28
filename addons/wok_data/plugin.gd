@@ -1,9 +1,17 @@
 @tool
 extends EditorPlugin
 const Importer = preload("res://tools/data_importer.gd")
+const RecipeEditor = preload("res://addons/wok_data/recipe_editor.gd")
+var recipe_editor: Control
 var result_dialog: AcceptDialog
 
 func _enter_tree() -> void:
+	recipe_editor = RecipeEditor.new()
+	get_editor_interface().get_editor_main_screen().add_child(recipe_editor)
+	recipe_editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	recipe_editor.hide()
+	recipe_editor.data_saved.connect(func(): get_editor_interface().get_resource_filesystem().scan())
+	add_tool_menu_item("Wok Express：打开菜谱编辑器",func(): get_editor_interface().set_main_screen_editor(_get_plugin_name()))
 	add_tool_menu_item("Wok Express：导入 CSV 游戏数据",_import_data)
 	add_tool_menu_item("Wok Express：检查 CSV 游戏数据",_check_data)
 	result_dialog = AcceptDialog.new()
@@ -11,9 +19,11 @@ func _enter_tree() -> void:
 	get_editor_interface().get_base_control().add_child(result_dialog)
 
 func _exit_tree() -> void:
+	remove_tool_menu_item("Wok Express：打开菜谱编辑器")
+	if is_instance_valid(recipe_editor): recipe_editor.free()
 	remove_tool_menu_item("Wok Express：导入 CSV 游戏数据")
 	remove_tool_menu_item("Wok Express：检查 CSV 游戏数据")
-	if is_instance_valid(result_dialog): result_dialog.queue_free()
+	if is_instance_valid(result_dialog): result_dialog.free()
 
 func _import_data() -> void:
 	_run(false)
@@ -34,3 +44,26 @@ func _run(check_only: bool) -> void:
 		if not check_only: get_editor_interface().get_resource_filesystem().scan()
 		print(result_dialog.dialog_text)
 	result_dialog.popup_centered(Vector2i(650,230))
+
+func _has_main_screen() -> bool:
+	return true
+
+func _get_plugin_name() -> String:
+	return "菜谱"
+
+func _get_plugin_icon() -> Texture2D:
+	return get_editor_interface().get_base_control().get_theme_icon("FileAccess","EditorIcons")
+
+func _make_visible(visible: bool) -> void:
+	if is_instance_valid(recipe_editor):
+		recipe_editor.visible = visible
+		if visible and recipe_editor.is_node_ready(): recipe_editor._refresh_preview()
+
+func _get_unsaved_status(for_scene: String) -> String:
+	if for_scene=="" and is_instance_valid(recipe_editor) and recipe_editor.dirty:
+		return "菜谱编辑器仍有未保存的 CSV 草稿，请回到「菜谱」页保存或重新载入。"
+	return ""
+
+func _save_external_data() -> void:
+	if is_instance_valid(recipe_editor) and recipe_editor.dirty:
+		recipe_editor._save()
