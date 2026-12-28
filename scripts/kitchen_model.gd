@@ -1,0 +1,312 @@
+extends RefCounted
+## Authoritative game state. UI only invokes these operations.
+const Food = preload("res://scripts/food_data.gd")
+signal changed
+const MAX_DAY := 3
+const SHIFT_SECONDS := 110.0
+var rng := RandomNumberGenerator.new()
+var day := 1
+var coins := 0
+var reputation := 4
+var total_happy := 0
+var total_served := 0
+var day_happy := 0
+var day_served := 0
+var day_earned := 0
+var day_missed := 0
+var phase := "supply"
+var rerolls := 2
+var bonus_rolls := 0
+var locks: Array = [false,false,false]
+var reels: Array = [[],[],[]]
+var pantry: Array = []
+var stations: Array = []
+var guests: Array = []
+var elapsed := 0.0
+var paused := false
+var next_uid := 1
+var message := "锁定满意的补给转轮，或重抽后开始营业。"
+var upgrades := {"board":0,"wok":0,"pot":0,"supply":0}
+
+func _init(seed_value: int = -1) -> void:
+	if seed_value < 0:
+		rng.randomize()
+	else:
+		rng.seed = seed_value
+	prepare_day()
+
+func uid() -> int:
+	var out := next_uid
+	next_uid += 1
+	return out
+
+func prepare_day() -> void:
+	phase = "supply"
+	paused = false
+	elapsed = 0.0
+	day_happy = 0
+	day_served = 0
+	day_earned = 0
+	day_missed = 0
+	rerolls = 2 + bonus_rolls
+	locks = [false,false,false]
+	pantry.clear()
+	stations = [new_station("board", "菜板", 2.2, 1),new_station("wok", "炒锅", 5.0, 4),new_station("pot", "炖锅", 8.0, 4)]
+	for i in range(3):
+		reels[i] = roll_column(i)
+	guests = make_guests()
+	message = "查看食客偏好，锁定满意的转轮后开始营业。"
+	changed.emit()
+
+func new_station(id: String, title: String, seconds: float, capacity: int) -> Dictionary:
+	return {"id":id,"name":title,"duration":maxf(0.8, seconds * pow(0.80, upgrades[id])),"capacity":capacity,"inputs":[],"output":{},"state":"empty","remaining":0.0}
+
+func roll_column(index: int) -> Array:
+	var pool: Array = Food.POOLS[index].duplicate()
+	# Sample four unique entries from each category. Each supply includes a protein and seasonings.
+	var result: Array = []
+	for i in range(4):
+		var chosen := rng.randi_range(0, pool.size() - 1)
+		result.append(pool.pop_at(chosen))
+	return result
+
+func make_guests() -> Array:
+	var templates := [
+		{"name":"布鲁克", "species":"蜥蜴佣兵", "needs":["麻辣","蛋白"], "avoid":"", "color":"96bb88", "face":0},
+		{"name":"R-07", "species":"机械工人", "needs":["蛋白","饱腹"], "avoid":"", "color":"8ebed3", "face":1},
+		{"name":"米娜", "species":"星际学者", "needs":["清淡","热汤"], "avoid":"麻辣", "color":"cba7d7", "face":2},
+		{"name":"咕噜", "species":"星际旅商", "needs":["鲜味","热汤"], "avoid":"", "color":"e2bb79", "face":3},
+		{"name":"琥珀", "species":"巡航飞行员", "needs":["香味","饱腹"], "avoid":"", "color":"e2a17a", "face":4},
+	]
+	var order: Array = [0,1,2,3,4]
+	# Day 1 uses an approachable mix; later days vary orders.
+	if day > 1:
+		for i in range(order.size()-1, 0, -1):
+			var j := rng.randi_range(0,i)
+			var tmp: int = order[i]
+			order[i] = order[j]
+			order[j] = tmp
+	var result: Array = []
+	for i in range(3):
+		var g: Dictionary = templates[order[i]].duplicate(true)
+		g.status = "waiting" if i < 2 else "incoming"
+		g.arrival = 0.0 if i < 2 else 14.0
+		g.patience = 75.0 - (day-1)*5.0
+		g.max_patience = g.patience
+		g.score = -1
+		g.dish = ""
+		result.append(g)
+	return result
+
+func lock_reel(index: int) -> void:
+	if phase != "supply" or index < 0 or index > 2: return
+	locks[index] = not locks[index]
+	changed.emit()
+
+func reroll() -> bool:
+	if phase != "supply" or rerolls <= 0 or (locks[0] and locks[1] and locks[2]):
+		return false
+	for i in range(3):
+		if not locks[i]: reels[i] = roll_column(i)
+	rerolls -= 1
+	message = "补给已更新；锁定的转轮不会变化。"
+	changed.emit()
+	return true
+
+func start_service() -> void:
+	if phase != "supply": return
+	for column in reels:
+		for key in column:
+			pantry.append(Food.make_item(key,uid()))
+	phase = "service"
+	message = "将生食材拖到菜板。加工后拖入锅中，点击开始烹饪。"
+	changed.emit()
+
+func find_item(item_uid: int) -> Dictionary:
+	for item in pantry:
+		if item.uid == item_uid: return item
+	for station in stations:
+		if not station.output.is_empty() and station.output.uid == item_uid: return station.output
+	return {}
+
+func take_item(item_uid: int) -> Dictionary:
+	for i in range(pantry.size()):
+		if pantry[i].uid == item_uid: return pantry.pop_at(i)
+	for station in stations:
+		if not station.output.is_empty() and station.output.uid == item_uid:
+			var item: Dictionary = station.output
+			station.output = {}
+			station.state = "empty"
+			return item
+	return {}
+
+func drop_error(item_uid: int, index: int) -> String:
+	if phase != "service" or paused: return "请先开始或继续营业"
+	if index < 0 or index >= stations.size(): return "无效工位"
+	var item := find_item(item_uid)
+	if item.is_empty(): return "食材已经不在这里"
+	var station: Dictionary = stations[index]
+	if station.state in ["working","ready"]: return "请等待加工完成或先取出成品"
+	if station.inputs.size() >= station.capacity: return "工位已满"
+	if station.id == "board":
+		if not Food.can_cut(item): return "这个食材不需要再切配"
+	elif not Food.can_cook(item):
+		return "生食材需要先在菜板切配" if item.state == "raw" else "成品料理请直接上菜"
+	return ""
+
+func place(item_uid: int, index: int) -> bool:
+	var error := drop_error(item_uid,index)
+	if error != "":
+		message = error; changed.emit(); return false
+	var station: Dictionary = stations[index]
+	station.inputs.append(take_item(item_uid))
+	station.state = "loading"
+	if station.id == "board":
+		start_station(index)
+	else:
+		message = "%s 已放入；可继续加入食材或开始烹饪。" % station.name
+		changed.emit()
+	return true
+
+func start_station(index: int) -> bool:
+	if phase != "service" or paused or index < 0 or index >= stations.size(): return false
+	var station: Dictionary = stations[index]
+	if station.state != "loading": return false
+	if station.id != "board":
+		var error := Food.cook_error(station.inputs)
+		if error != "":
+			message = error; changed.emit(); return false
+	station.state = "working"
+	station.remaining = station.duration
+	message = "%s 开始加工；可以同时使用其他工位。" % station.name
+	changed.emit()
+	return true
+
+func unload(index: int) -> void:
+	if phase != "service" or paused: return
+	var station: Dictionary = stations[index]
+	if station.state != "loading": return
+	pantry.append_array(station.inputs)
+	station.inputs.clear()
+	station.state = "empty"
+	message = "食材已退回食材架。"
+	changed.emit()
+
+func collect(index: int) -> void:
+	if phase != "service" or paused: return
+	var station: Dictionary = stations[index]
+	if station.state != "ready": return
+	var item: Dictionary = station.output
+	pantry.append(item)
+	station.output = {}
+	station.state = "empty"
+	message = "%s 已放回食材架。" % item.name
+	changed.emit()
+
+func serve_error(item_uid: int,index: int) -> String:
+	if phase != "service" or paused: return "请先开始或继续营业"
+	if index < 0 or index >= guests.size() or guests[index].status != "waiting": return "该食客当前不接收料理"
+	var item := find_item(item_uid)
+	if item.is_empty() or item.kind != "dish": return "请提供已完成的料理"
+	return ""
+
+func serve(item_uid: int,index: int) -> bool:
+	var error := serve_error(item_uid,index)
+	if error != "":
+		message = error; changed.emit(); return false
+	var dish := take_item(item_uid)
+	var guest: Dictionary = guests[index]
+	var rating := Food.score(dish,guest)
+	guest.score = rating
+	guest.dish = dish.name
+	guest.status = "served"
+	var payment := 4 + int(floor(rating / 10.0))
+	coins += payment
+	day_earned += payment
+	total_served += 1
+	day_served += 1
+	if rating >= 70:
+		total_happy += 1
+		day_happy += 1
+	else:
+		reputation -= 1
+	message = "%s 收到%s：满意度 %d%%，收入 +%d。" % [guest.name,dish.name,rating,payment]
+	check_end()
+	changed.emit()
+	return true
+
+func tick(delta: float) -> void:
+	if phase != "service" or paused: return
+	elapsed += delta
+	var dirty := false
+	for station in stations:
+		if station.state == "working":
+			station.remaining = maxf(0.0,station.remaining - delta)
+			if station.remaining <= 0.0:
+				station.output = Food.cut_item(station.inputs[0],uid()) if station.id == "board" else Food.cook(station.inputs,station.id,uid())
+				station.inputs.clear()
+				station.state = "ready"
+				message = "%s 完成：%s。可直接拖动成品或收取。" % [station.name,station.output.name]
+				dirty = true
+	for guest in guests:
+		if guest.status == "incoming" and elapsed >= guest.arrival:
+			guest.status = "waiting"
+			dirty = true
+		if guest.status == "waiting":
+			guest.patience = maxf(0.0, guest.max_patience - (elapsed - guest.arrival))
+			if guest.patience <= 0.0 or elapsed >= SHIFT_SECONDS:
+				guest.status = "missed"
+				day_missed += 1
+				reputation -= 1
+				message = "%s 等不及离开了，口碑 -1。" % guest.name
+				dirty = true
+	if check_end(): dirty = true
+	if dirty: changed.emit()
+
+func check_end() -> bool:
+	if phase != "service": return false
+	if reputation <= 0:
+		phase = "failed"
+		message = "口碑耗尽，航程结束。"
+		return true
+	for guest in guests:
+		if guest.status in ["waiting","incoming"]: return false
+	if day == MAX_DAY:
+		phase = "won" if total_happy >= 6 else "failed"
+		message = "完成航程，累计至少 6 位满意食客！" if phase == "won" else "航程结束，满意食客不足 6 位。"
+	else:
+		phase = "results"
+		message = "本轮营业结束。可使用金币升级设备。"
+	return true
+
+func finish_early() -> void:
+	if phase != "service": return
+	for guest in guests:
+		if guest.status in ["waiting","incoming"]:
+			guest.status = "missed"
+			day_missed += 1
+			reputation -= 1
+	check_end()
+	changed.emit()
+
+func toggle_pause() -> void:
+	if phase == "service":
+		paused = not paused
+		changed.emit()
+
+func upgrade_cost(key: String) -> int:
+	return 10 + upgrades[key] * 5
+
+func buy_upgrade(key: String) -> bool:
+	if phase != "results" or not upgrades.has(key) or coins < upgrade_cost(key) or upgrades[key] >= 3: return false
+	coins -= upgrade_cost(key)
+	upgrades[key] += 1
+	if key == "supply": bonus_rolls += 1
+	message = "升级完成，下次营业生效。"
+	changed.emit()
+	return true
+
+func next_day() -> void:
+	if phase != "results": return
+	day += 1
+	prepare_day()

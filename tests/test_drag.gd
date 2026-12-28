@@ -1,0 +1,94 @@
+extends SceneTree
+const Main = preload("res://scenes/main.tscn")
+const ItemCard = preload("res://scripts/item_card.gd")
+const Target = preload("res://scripts/drop_target.gd")
+var failures := 0
+func _initialize() -> void:
+	call_deferred("run")
+func find_card(node: Node, uid: int) -> Control:
+	if node.get_script() == ItemCard and node.item.uid == uid: return node
+	for c in node.get_children():
+		var found := find_card(c,uid)
+		if found != null: return found
+	return null
+func motion(pos: Vector2, last: Vector2, down: bool) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = pos
+	event.global_position = pos
+	event.relative = pos-last
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	root.push_input(event,true)
+func click_at(pos: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = pos
+	event.global_position = pos
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	root.push_input(event,true)
+func drag(from: Vector2,to: Vector2) -> void:
+	motion(from,from,false)
+	click_at(from,true)
+	motion(from+Vector2(40,-20),from,true)
+	await process_frame
+	motion(to,from+Vector2(40,-20),true)
+	await process_frame
+	if not root.gui_is_dragging():
+		failures += 1
+		printerr("Native drag did not start")
+	click_at(to,false)
+	await process_frame
+	await process_frame
+func run() -> void:
+	var scene = Main.instantiate()
+	root.add_child(scene)
+	await process_frame
+	scene.spin_left=0.0
+	scene.game.reels = [["tofu","beef","egg","chicken"],["mushroom","tomato","onion","potato"],["beanpaste","chili","salt","stock"]]
+	scene.game.start_service()
+	await process_frame
+	await process_frame
+	var uid: int = scene.game.pantry[0].uid
+	var card := find_card(scene,uid)
+	if card == null:
+		printerr("No card to drag")
+		quit(1)
+		return
+	await drag(card.get_global_rect().get_center(),Vector2(246,465))
+	if scene.game.stations[0].state != "working":
+		failures += 1
+		printerr("Drag did not place tofu on board")
+	else:
+		scene.game.tick(3.0)
+		await process_frame
+		await process_frame
+		var cut: int = scene.game.stations[0].output.uid
+		var output := find_card(scene,cut)
+		if output == null:
+			failures += 1
+		else:
+			await drag(output.get_global_rect().get_center(),Vector2(711,465))
+			if scene.game.stations[1].state != "loading" or scene.game.stations[1].inputs.size()!=1:
+				failures+=1
+				printerr("Drag did not transfer output to wok")
+			else:
+				var spice := -1
+				for item in scene.game.pantry:
+					if item.key=="beanpaste": spice=item.uid
+				var seasoning := find_card(scene,spice)
+				await drag(seasoning.get_global_rect().get_center(),Vector2(711,465))
+				scene.game.start_station(1)
+				scene.game.tick(6.0)
+				await process_frame
+				await process_frame
+				if scene.game.stations[1].state != "ready":
+					failures+=1
+					printerr("Cooking did not finish")
+				else:
+					var dish := find_card(scene,int(scene.game.stations[1].output.uid))
+					await drag(dish.get_global_rect().get_center(),Vector2(245,200))
+					if scene.game.guests[0].status != "served":
+						failures+=1
+						printerr("Native drag did not serve guest")
+	print("Native drag test: %d failures" % failures)
+	quit(1 if failures else 0)
