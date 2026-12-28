@@ -1,0 +1,6 @@
+﻿id,name,species,needs,avoid,color,portrait,base_patience,patience_loss_per_day,first_day_seat
+brook,布鲁克,蜥蜴佣兵,麻辣|蛋白,,#96bb88,0,75,5,1
+r07,R-07,机械工人,蛋白|饱腹,,#8ebed3,1,75,5,2
+mina,米娜,星际学者,清淡|热汤,麻辣,#cba7d7,2,75,5,3
+gulu,咕噜,星际旅商,鲜味|热汤,,#e2bb79,3,75,5,
+amber,琥珀,巡航飞行员,香味|饱腹,,#e2a17a,4,75,5,

@@ -8,7 +8,7 @@
 2. 使用 **Godot 4.6** 打开项目根目录的 `project.godot`。
 3. 按 **F5** 运行主场景（或打开 `scenes/main.tscn` 后按 F6）。
 
-无需插件、外部图片、额外字体包或网络连接。使用系统字体回退显示简体中文（Windows 推荐微软雅黑，Linux 推荐 Noto Sans CJK SC）。原型自绘食材、厨具和食客图标。
+无需外部插件、外部图片、额外字体包或网络连接（项目自带 CSV 数据管理插件）。使用系统字体回退显示简体中文（Windows 推荐微软雅黑，Linux 推荐 Noto Sans CJK SC）。原型自绘食材、厨具和食客图标。
 
 ## 一场营业怎么玩
 
@@ -29,6 +29,12 @@
 - 满意度由需求匹配、料理品质及忌口计算。升级每级令对应工位耗时乘 0.8；补给升级增加重抽次数。
 - 原型的视觉资源为程序绘制，没有沿用旧项目的任何场景、脚本、资产或缓存。玩法数值是可继续调整的测试值。
 
+## 表格数据管理
+
+现在可以在 Excel、WPS 或 LibreOffice 中直接编辑 `data/tables/` 下的七张 UTF-8 CSV。菜谱每行一道菜，食材、切法、设备、食客和基础数值也已独立成表。保存后在 Godot 的「项目 → 工具 → Wok Express：导入 CSV 游戏数据」生成运行用 `data/generated/game_data.tres`，然后重新运行游戏。该资源与表格一同提交。
+
+具体字段、添加菜谱示例、校验和命令行导入说明见 [数据管理手册](data/README.md)。
+
 ## 代码结构
 
 | 文件 | 职责 |
@@ -36,7 +42,11 @@
 | `project.godot` | Godot 4.6 兼容项目设置（GL Compatibility） |
 | `scenes/main.tscn` | 主场景入口 |
 | `scripts/main.gd` | 原生 Control 游戏界面、补给动画、工位进度、营收结算 |
-| `scripts/food_data.gd` | 食材、加工状态、菜谱、风味、评分规则 |
+| `scripts/food_data.gd` | 加工状态、菜谱匹配、风味、评分规则（读取数据资源） |
+| `data/tables/` | 七张可编辑 CSV 源表 |
+| `data/generated/game_data.tres` | 自动生成的 Godot 运行时数据库 |
+| `tools/data_importer.gd` | 表格验证及资源编译器 |
+| `addons/wok_data/` | Godot 编辑器导入、校验菜单 |
 | `scripts/kitchen_model.gd` | 独立游戏状态、计时、随机补给、工位、食客及升级 |
 | `scripts/item_card.gd` / `scripts/drop_target.gd` | Godot 原生拖放及点击选择 |
 | `scripts/art.gd` | 原创程序绘制图标 |
@@ -52,6 +62,8 @@ godot --headless --path . --script res://tests/test_model.gd
 godot --headless --path . --script res://tests/test_ui.gd
 godot --headless --path . --script res://tests/test_drag.gd
 godot --headless --path . --script res://tests/test_recipes.gd
+godot --headless --path . --script res://tests/test_data_import.gd
+godot --headless --path . --script res://tools/import_data.gd -- --verify
 ```
 
 本次实现以 Godot 4.6 API 为目标；执行环境仅安装 Godot 4.8，因此实际自动化验证使用 4.8 的 headless 模式。未在 4.6 图形窗口中实机验证。后续可在 4.6 编辑器中运行上述测试并调试美术、节奏和平衡性。

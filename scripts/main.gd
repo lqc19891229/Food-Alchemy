@@ -423,13 +423,16 @@ func build_results() -> void:
 		btn(p,Rect2(230,537,560,61),"开启新的航程",reset_game,false,true)
 	else:
 		txt(p,Rect2(30,242,960,32),"厨房升级  ·  可用金币 %d" % game.coins,22,GOLD)
-		var entries := [["board","锋利菜刀","菜板加工时间减少 20%"],["wok","高效灶台","炒锅加工时间减少 20%"],["pot","高压炖锅","炖锅加工时间减少 20%"],["supply","补给扩容","每站增加一次重抽"]]
+		var entries: Array = []
+		for key in ["board","wok","pot","supply"]:
+			var data: Dictionary = Food.EQUIPMENT[key]
+			entries.append([key,data.upgrade_name,data.upgrade_description])
 		for i in range(entries.size()):
 			var e: Array = entries[i]
 			var tile := panel(p,Rect2(30+(i%2)*489,286+int(i/2.0)*102,474,92),Color("162630"),EDGE,9)
 			txt(tile,Rect2(12,6,270,31),"%s  ·  Lv.%d" % [e[1],game.upgrades[e[0]]],19,TEXT)
 			txt(tile,Rect2(12,43,270,32),e[2],15,MUTED)
-			btn(tile,Rect2(297,22,164,45),"购买  %d G" % game.upgrade_cost(e[0]),game.buy_upgrade.bind(e[0]),game.coins<game.upgrade_cost(e[0]) or game.upgrades[e[0]]>=3,true)
+			btn(tile,Rect2(297,22,164,45),"购买  %d G" % game.upgrade_cost(e[0]),game.buy_upgrade.bind(e[0]),game.coins<game.upgrade_cost(e[0]) or game.upgrades[e[0]]>=Food.EQUIPMENT[e[0]].max_upgrade,true)
 		btn(p,Rect2(30,527,960,62),"前往下一站  /  重新抽取食材",game.next_day,false,true)
 		txt(p,Rect2(30,599,960,37),"未使用的食材在离站时清空；升级和金币保留。",15,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
 

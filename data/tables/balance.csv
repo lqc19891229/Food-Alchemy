@@ -1,0 +1,11 @@
+﻿key,value,description
+dish_base_points,10,基础料理分
+food_points,4,每种不同主料或配菜
+spice_points,2,每种不同调味
+cut_points,2,每次实际切配
+extra_heat_points,6,每次额外热加工
+base_rerolls,2,每站基础重抽次数
+guest_arrival_delay,14,第三位食客到站秒数
+payment_base,4,基础金币
+rating_per_coin,10,每多少满意度额外 1 金币
+points_per_coin,12,每多少营业分额外 1 金币

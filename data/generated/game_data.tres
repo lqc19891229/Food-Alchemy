@@ -1,0 +1,835 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/game_database.gd" id="1_g3u3v"]
+
+[resource]
+script = ExtResource("1_g3u3v")
+catalog = {
+"beanpaste": {
+"color": "cb8654",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "豆瓣酱",
+"tags": ["麻辣", "咸鲜"]
+},
+"beef": {
+"color": "b86e60",
+"cut_order": ["block", "slice", "strip", "mince"],
+"cuts": {
+"block": "牛肉块",
+"mince": "牛肉末",
+"slice": "牛肉片",
+"strip": "牛肉丝"
+},
+"kind": "main",
+"name": "牛肉",
+"tags": ["蛋白", "饱腹"]
+},
+"cabbage": {
+"color": "9ebf78",
+"cut_order": ["segment", "strip"],
+"cuts": {
+"segment": "白菜段",
+"strip": "白菜丝"
+},
+"kind": "side",
+"name": "白菜",
+"tags": ["清淡", "鲜味"]
+},
+"chicken": {
+"color": "e2a66f",
+"cut_order": ["block", "slice", "strip", "dice"],
+"cuts": {
+"block": "鸡肉块",
+"dice": "鸡丁",
+"slice": "鸡肉片",
+"strip": "鸡肉丝"
+},
+"kind": "main",
+"name": "鸡肉",
+"tags": ["蛋白", "饱腹"]
+},
+"chili": {
+"color": "ed7265",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "辣椒",
+"tags": ["麻辣", "香味"]
+},
+"egg": {
+"color": "f2d777",
+"cut_order": [],
+"cuts": {},
+"kind": "main",
+"name": "鸡蛋",
+"tags": ["蛋白", "清淡"]
+},
+"garlic": {
+"color": "dcd4bd",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "大蒜",
+"tags": ["香味", "咸鲜"]
+},
+"mushroom": {
+"color": "d4b69d",
+"cut_order": ["slice", "block", "strip"],
+"cuts": {
+"block": "蘑菇块",
+"slice": "蘑菇片",
+"strip": "蘑菇丝"
+},
+"kind": "side",
+"name": "蘑菇",
+"tags": ["鲜味", "清淡"]
+},
+"onion": {
+"color": "d4a9dd",
+"cut_order": ["strip", "ring", "slice", "mince"],
+"cuts": {
+"mince": "洋葱末",
+"ring": "洋葱圈",
+"slice": "洋葱片",
+"strip": "洋葱丝"
+},
+"kind": "side",
+"name": "洋葱",
+"tags": ["香味"]
+},
+"pepper": {
+"color": "a6b373",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "花椒",
+"tags": ["麻辣", "香味"]
+},
+"pork": {
+"color": "d88a80",
+"cut_order": ["block", "slice", "strip", "mince"],
+"cuts": {
+"block": "猪肉块",
+"mince": "肉末",
+"slice": "猪肉片",
+"strip": "猪肉丝"
+},
+"kind": "main",
+"name": "猪肉",
+"tags": ["蛋白", "饱腹"]
+},
+"potato": {
+"color": "d6b777",
+"cut_order": ["block", "slice", "strip", "dice"],
+"cuts": {
+"block": "土豆块",
+"dice": "土豆丁",
+"slice": "土豆片",
+"strip": "土豆丝"
+},
+"kind": "side",
+"name": "土豆",
+"tags": ["饱腹"]
+},
+"salt": {
+"color": "d8e6ee",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "食盐",
+"tags": ["咸鲜"]
+},
+"soy": {
+"color": "8b674c",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "生抽",
+"tags": ["咸鲜", "鲜味"]
+},
+"stock": {
+"color": "d9bc70",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "高汤",
+"tags": ["鲜味", "清淡"]
+},
+"sugar": {
+"color": "e9d6aa",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "白糖",
+"tags": ["甜味"]
+},
+"tofu": {
+"color": "e8d6aa",
+"cut_order": ["block", "slice"],
+"cuts": {
+"block": "豆腐块",
+"slice": "豆腐片"
+},
+"kind": "main",
+"name": "豆腐",
+"tags": ["蛋白", "清淡"]
+},
+"tomato": {
+"color": "ec8066",
+"cut_order": ["block", "slice", "dice"],
+"cuts": {
+"block": "番茄块",
+"dice": "番茄丁",
+"slice": "番茄片"
+},
+"kind": "side",
+"name": "番茄",
+"tags": ["清淡", "鲜味"]
+},
+"vinegar": {
+"color": "a77f60",
+"cut_order": [],
+"cuts": {},
+"kind": "spice",
+"name": "陈醋",
+"tags": ["酸味", "香味"]
+}
+}
+cut_forms = {
+"block": {
+"label": "切块",
+"pot": 1.0,
+"prep": 1.0,
+"wok": 1.0
+},
+"dice": {
+"label": "切丁",
+"pot": 0.87,
+"prep": 1.25,
+"wok": 0.8
+},
+"mince": {
+"label": "切末",
+"pot": 0.8,
+"prep": 1.5,
+"wok": 0.65
+},
+"ring": {
+"label": "切圈",
+"pot": 0.9,
+"prep": 1.1,
+"wok": 0.82
+},
+"segment": {
+"label": "切段",
+"pot": 1.0,
+"prep": 0.9,
+"wok": 1.0
+},
+"slice": {
+"label": "切片",
+"pot": 0.9,
+"prep": 1.1,
+"wok": 0.82
+},
+"strip": {
+"label": "切丝",
+"pot": 0.85,
+"prep": 1.35,
+"wok": 0.7
+}
+}
+pools = [["tofu", "pork", "beef", "chicken", "egg"], ["tomato", "mushroom", "onion", "cabbage", "potato"], ["salt", "chili", "beanpaste", "garlic", "stock", "pepper", "sugar", "vinegar", "soy"]]
+spice_names = {
+"beanpaste": "酱香",
+"chili": "香辣",
+"garlic": "蒜香",
+"pepper": "椒麻",
+"salt": "咸香",
+"soy": "酱油",
+"stock": "高汤",
+"sugar": "甜味",
+"vinegar": "酸香"
+}
+recipes = [{
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "mapo",
+"name": "麻婆豆腐",
+"need": ["tofu", "beanpaste"],
+"notes": "",
+"shapes": {
+"tofu": "block"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "mapo_sichuan",
+"name": "花椒麻婆豆腐",
+"need": ["tofu", "beanpaste", "pepper"],
+"notes": "",
+"shapes": {
+"tofu": "block"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "mapo_garlic",
+"name": "蒜香麻婆豆腐",
+"need": ["tofu", "beanpaste", "garlic"],
+"notes": "",
+"shapes": {
+"tofu": "block"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "mapo_pepper",
+"name": "椒香麻婆豆腐",
+"need": ["tofu", "beanpaste", "pepper", "garlic"],
+"notes": "",
+"shapes": {
+"tofu": "block"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "garlic_tofu",
+"name": "蒜香豆腐片",
+"need": ["tofu", "garlic"],
+"notes": "",
+"shapes": {
+"tofu": "slice"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "soy_tofu",
+"name": "酱烧豆腐",
+"need": ["tofu", "soy", "sugar"],
+"notes": "",
+"shapes": {
+"tofu": "block"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "tomato_egg",
+"name": "番茄炒蛋",
+"need": ["egg", "tomato"],
+"notes": "",
+"shapes": {},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "scallion_egg",
+"name": "洋葱炒蛋",
+"need": ["egg", "onion", "salt"],
+"notes": "",
+"shapes": {
+"onion": "strip"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "beef_onion",
+"name": "洋葱炒牛肉",
+"need": ["beef", "onion"],
+"notes": "",
+"shapes": {},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "soy_beef",
+"name": "酱香洋葱牛肉",
+"need": ["beef", "onion", "soy"],
+"notes": "",
+"shapes": {
+"beef": "slice",
+"onion": "strip"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "pepper_beef",
+"name": "麻辣牛肉丝",
+"need": ["beef", "chili", "pepper"],
+"notes": "",
+"shapes": {
+"beef": "strip"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "garlic_beef",
+"name": "蒜香牛肉片",
+"need": ["beef", "garlic", "soy"],
+"notes": "",
+"shapes": {
+"beef": "slice"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "mushroom_chicken",
+"name": "鲜菇炒鸡丁",
+"need": ["chicken", "mushroom"],
+"notes": "",
+"shapes": {
+"chicken": "dice"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "garlic_chicken",
+"name": "蒜香鸡丁",
+"need": ["chicken", "garlic"],
+"notes": "",
+"shapes": {
+"chicken": "dice"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "spicy_chicken",
+"name": "麻辣鸡丁",
+"need": ["chicken", "chili", "pepper", "garlic"],
+"notes": "",
+"shapes": {
+"chicken": "dice"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "sweet_sour_chicken",
+"name": "糖醋鸡块",
+"need": ["chicken", "sugar", "vinegar", "soy"],
+"notes": "",
+"shapes": {
+"chicken": "block"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "garlic_cabbage",
+"name": "蒜香白菜",
+"need": ["cabbage", "garlic"],
+"notes": "",
+"shapes": {},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "vinegar_cabbage",
+"name": "醋溜白菜",
+"need": ["cabbage", "vinegar", "salt"],
+"notes": "",
+"shapes": {
+"cabbage": "segment"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "chili_pork",
+"name": "辣椒炒肉",
+"need": ["pork", "chili"],
+"notes": "",
+"shapes": {},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "chili_pork_strip",
+"name": "辣椒炒肉丝",
+"need": ["pork", "chili"],
+"notes": "",
+"shapes": {
+"pork": "strip"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "pork_paste",
+"name": "酱香肉末",
+"need": ["pork", "beanpaste"],
+"notes": "",
+"shapes": {
+"pork": "mince"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "sweet_sour_pork",
+"name": "糖醋肉块",
+"need": ["pork", "sugar", "vinegar", "soy"],
+"notes": "",
+"shapes": {
+"pork": "block"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "potato_strip",
+"name": "酸辣土豆丝",
+"need": ["potato", "vinegar", "chili"],
+"notes": "",
+"shapes": {
+"potato": "strip"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "garlic_potato",
+"name": "蒜香土豆丝",
+"need": ["potato", "garlic"],
+"notes": "",
+"shapes": {
+"potato": "strip"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "soy_mushroom",
+"name": "酱香蘑菇片",
+"need": ["mushroom", "soy", "garlic"],
+"notes": "",
+"shapes": {
+"mushroom": "slice"
+},
+"station": "wok"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "tofu_mushroom_soup",
+"name": "菌菇豆腐汤",
+"need": ["tofu", "mushroom"],
+"notes": "",
+"shapes": {},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "tomato_egg_soup",
+"name": "番茄蛋汤",
+"need": ["egg", "tomato"],
+"notes": "",
+"shapes": {},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "tomato_egg_stock",
+"name": "鲜香番茄蛋汤",
+"need": ["egg", "tomato", "stock", "salt"],
+"notes": "",
+"shapes": {},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "beef_potato",
+"name": "土豆炖牛肉",
+"need": ["beef", "potato"],
+"notes": "",
+"shapes": {
+"beef": "block",
+"potato": "block"
+},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "beef_potato_stock",
+"name": "浓汤土豆牛肉",
+"need": ["beef", "potato", "stock", "soy"],
+"notes": "",
+"shapes": {
+"beef": "block",
+"potato": "block"
+},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "chicken_mushroom_pot",
+"name": "鲜菇炖鸡",
+"need": ["chicken", "mushroom"],
+"notes": "",
+"shapes": {},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "chicken_mushroom_stock",
+"name": "高汤鲜菇鸡煲",
+"need": ["chicken", "mushroom", "stock", "salt"],
+"notes": "",
+"shapes": {},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "cabbage_tofu_stock",
+"name": "白菜豆腐煲",
+"need": ["cabbage", "tofu", "stock"],
+"notes": "",
+"shapes": {},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"id": "soy_pork_pot",
+"name": "红烧肉",
+"need": ["pork", "soy", "sugar", "stock"],
+"notes": "",
+"shapes": {
+"pork": "block"
+},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"from": "pork_paste",
+"id": "advanced_mapo",
+"name": "麻婆豆腐煲",
+"need": ["tofu", "stock", "pepper"],
+"notes": "",
+"shapes": {
+"tofu": "block"
+},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"from": "soy_beef",
+"id": "advanced_beef",
+"name": "酱香土豆牛肉煲",
+"need": ["potato", "stock"],
+"notes": "",
+"shapes": {
+"potato": "block"
+},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"from": "garlic_chicken",
+"id": "advanced_chicken",
+"name": "蒜香菌菇鸡煲",
+"need": ["mushroom", "stock"],
+"notes": "",
+"shapes": {
+"mushroom": "slice"
+},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"from": "tomato_egg",
+"id": "advanced_egg",
+"name": "番茄蛋浓汤",
+"need": ["stock", "salt"],
+"notes": "",
+"shapes": {},
+"station": "pot"
+}, {
+"bonus_base": 8,
+"bonus_per_extra_heat": 6,
+"bonus_per_spice": 4,
+"from": "tofu_mushroom_soup",
+"id": "advanced_tofu",
+"name": "酱香菌菇烩豆腐",
+"need": ["beanpaste", "garlic"],
+"notes": "",
+"shapes": {},
+"station": "wok"
+}]
+equipment = {
+"board": {
+"capacity": 1,
+"extra_rerolls": 0,
+"max_upgrade": 3,
+"name": "菜板",
+"seconds": 2.2,
+"time_multiplier": 0.8,
+"upgrade_base_cost": 10,
+"upgrade_cost_step": 5,
+"upgrade_description": "菜板加工时间减少 20%",
+"upgrade_name": "锋利菜刀"
+},
+"pot": {
+"capacity": 4,
+"extra_rerolls": 0,
+"max_upgrade": 3,
+"name": "炖锅",
+"seconds": 8.0,
+"time_multiplier": 0.8,
+"upgrade_base_cost": 10,
+"upgrade_cost_step": 5,
+"upgrade_description": "炖锅加工时间减少 20%",
+"upgrade_name": "高压炖锅"
+},
+"supply": {
+"capacity": 0,
+"extra_rerolls": 1,
+"max_upgrade": 3,
+"name": "补给机",
+"seconds": 0.0,
+"time_multiplier": 1.0,
+"upgrade_base_cost": 10,
+"upgrade_cost_step": 5,
+"upgrade_description": "每站增加一次重抽",
+"upgrade_name": "补给扩容"
+},
+"wok": {
+"capacity": 4,
+"extra_rerolls": 0,
+"max_upgrade": 3,
+"name": "炒锅",
+"seconds": 5.0,
+"time_multiplier": 0.8,
+"upgrade_base_cost": 10,
+"upgrade_cost_step": 5,
+"upgrade_description": "炒锅加工时间减少 20%",
+"upgrade_name": "高效灶台"
+}
+}
+guest_templates = [{
+"avoid": "",
+"base_patience": 75.0,
+"color": "96bb88",
+"face": 0,
+"first_day_seat": 1,
+"id": "brook",
+"name": "布鲁克",
+"needs": ["麻辣", "蛋白"],
+"patience_loss_per_day": 5.0,
+"species": "蜥蜴佣兵"
+}, {
+"avoid": "",
+"base_patience": 75.0,
+"color": "8ebed3",
+"face": 1,
+"first_day_seat": 2,
+"id": "r07",
+"name": "R-07",
+"needs": ["蛋白", "饱腹"],
+"patience_loss_per_day": 5.0,
+"species": "机械工人"
+}, {
+"avoid": "麻辣",
+"base_patience": 75.0,
+"color": "cba7d7",
+"face": 2,
+"first_day_seat": 3,
+"id": "mina",
+"name": "米娜",
+"needs": ["清淡", "热汤"],
+"patience_loss_per_day": 5.0,
+"species": "星际学者"
+}, {
+"avoid": "",
+"base_patience": 75.0,
+"color": "e2bb79",
+"face": 3,
+"first_day_seat": 0,
+"id": "gulu",
+"name": "咕噜",
+"needs": ["鲜味", "热汤"],
+"patience_loss_per_day": 5.0,
+"species": "星际旅商"
+}, {
+"avoid": "",
+"base_patience": 75.0,
+"color": "e2a17a",
+"face": 4,
+"first_day_seat": 0,
+"id": "amber",
+"name": "琥珀",
+"needs": ["香味", "饱腹"],
+"patience_loss_per_day": 5.0,
+"species": "巡航飞行员"
+}]
+balance = {
+"base_rerolls": 2,
+"cut_points": 2,
+"dish_base_points": 10,
+"extra_heat_points": 6,
+"food_points": 4,
+"guest_arrival_delay": 14,
+"payment_base": 4,
+"points_per_coin": 12,
+"rating_per_coin": 10,
+"spice_points": 2
+}
+source_hashes = {
+"balance.csv": "a2d9f12a0a8bc3f8c4fad1cb971c67e4f7104a3cf9a88aa35cb2ed24879ec4d7",
+"cut_forms.csv": "f30502ab697a359acd5e5d0b910ea24e012ac77e94eab1502f4c00428338ae55",
+"equipment.csv": "a2902c791cb804719145a89f08e87396d90c6d43c58e56e4635ae861e0b1c3ca",
+"guests.csv": "0212be33cf84986e4e1dbe02124dde4081aca503b4bb789e2146a01fa2a88b40",
+"ingredient_cuts.csv": "a56395fa6df1f374ea1f58ba6b80db65a5f492dbae9d796b4969c8c0d9bfb847",
+"ingredients.csv": "766613a0c47c70d54e8021b549f52b7e7475d70ef40540adcd2e3ce71b0856e1",
+"recipes.csv": "c7e10b33366b117ba61ac624ae9c302514850f7b177b418b2efa9c2e34fd5a5c"
+}

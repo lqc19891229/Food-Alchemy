@@ -1,0 +1,8 @@
+﻿id,label,prep_multiplier,wok_multiplier,pot_multiplier
+block,切块,1.0,1.0,1.0
+slice,切片,1.1,0.82,0.9
+strip,切丝,1.35,0.7,0.85
+mince,切末,1.5,0.65,0.8
+dice,切丁,1.25,0.8,0.87
+segment,切段,0.9,1.0,1.0
+ring,切圈,1.1,0.82,0.9

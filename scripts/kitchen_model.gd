@@ -51,19 +51,20 @@ func prepare_day() -> void:
 	day_earned = 0
 	day_points = 0
 	day_missed = 0
-	rerolls = 2 + bonus_rolls
+	rerolls = int(Food.BALANCE.base_rerolls) + bonus_rolls
 	locks = [false,false,false]
 	pantry.clear()
-	stations = [new_station("board", "菜板", 2.2, 1),new_station("wok", "炒锅", 5.0, 4),new_station("pot", "炖锅", 8.0, 4)]
+	stations = [new_station("board"),new_station("wok"),new_station("pot")]
 	for i in range(3):
 		reels[i] = roll_column(i)
 	guests = make_guests()
 	message = "查看食客偏好，锁定满意的转轮后开始营业。"
 	changed.emit()
 
-func new_station(id: String, title: String, seconds: float, capacity: int) -> Dictionary:
-	var base := maxf(0.8, seconds * pow(0.80, upgrades[id]))
-	return {"id":id,"name":title,"base_duration":base,"duration":base,"cut_shape":"","capacity":capacity,"inputs":[],"output":{},"state":"empty","remaining":0.0}
+func new_station(id: String) -> Dictionary:
+	var data: Dictionary = Food.EQUIPMENT[id]
+	var base := maxf(0.8, float(data.seconds) * pow(float(data.time_multiplier), upgrades[id]))
+	return {"id":id,"name":data.name,"base_duration":base,"duration":base,"cut_shape":"","capacity":data.capacity,"inputs":[],"output":{},"state":"empty","remaining":0.0}
 
 func roll_column(index: int) -> Array:
 	var pool: Array = Food.POOLS[index].duplicate()
@@ -78,32 +79,33 @@ func roll_column(index: int) -> Array:
 		for key in result:
 			if Food.CATALOG[key].tags.has("麻辣"): spicy = true
 		if not spicy:
-			var options := ["chili","beanpaste","pepper"]
-			result[rng.randi_range(0,result.size()-1)] = options[rng.randi_range(0,options.size()-1)]
+			var options: Array = []
+			for key in Food.POOLS[2]:
+				if Food.CATALOG[key].tags.has("麻辣"): options.append(key)
+			if not options.is_empty():
+				result[rng.randi_range(0,result.size()-1)] = options[rng.randi_range(0,options.size()-1)]
 	return result
 
 func make_guests() -> Array:
-	var templates := [
-		{"name":"布鲁克", "species":"蜥蜴佣兵", "needs":["麻辣","蛋白"], "avoid":"", "color":"96bb88", "face":0},
-		{"name":"R-07", "species":"机械工人", "needs":["蛋白","饱腹"], "avoid":"", "color":"8ebed3", "face":1},
-		{"name":"米娜", "species":"星际学者", "needs":["清淡","热汤"], "avoid":"麻辣", "color":"cba7d7", "face":2},
-		{"name":"咕噜", "species":"星际旅商", "needs":["鲜味","热汤"], "avoid":"", "color":"e2bb79", "face":3},
-		{"name":"琥珀", "species":"巡航飞行员", "needs":["香味","饱腹"], "avoid":"", "color":"e2a17a", "face":4},
-	]
-	var order: Array = [0,1,2,3,4]
-	# Day 1 uses an approachable mix; later days vary orders.
-	if day > 1:
-		for i in range(order.size()-1, 0, -1):
-			var j := rng.randi_range(0,i)
-			var tmp: int = order[i]
-			order[i] = order[j]
-			order[j] = tmp
+	var templates: Array = Food.GUEST_TEMPLATES
+	var order: Array = []
+	if day==1:
+		for seat in range(1,4):
+			for j in range(templates.size()):
+				if templates[j].first_day_seat==seat: order.append(j); break
+	else:
+		for j in range(templates.size()): order.append(j)
+		for j in range(order.size()-1,0,-1):
+			var swap_index := rng.randi_range(0,j)
+			var tmp: int = order[j]
+			order[j] = order[swap_index]
+			order[swap_index] = tmp
 	var result: Array = []
 	for i in range(3):
 		var g: Dictionary = templates[order[i]].duplicate(true)
 		g.status = "waiting" if i < 2 else "incoming"
-		g.arrival = 0.0 if i < 2 else 14.0
-		g.patience = 75.0 - (day-1)*5.0
+		g.arrival = 0.0 if i < 2 else float(Food.BALANCE.guest_arrival_delay)
+		g.patience = maxf(1.0,float(g.base_patience)-(day-1)*float(g.patience_loss_per_day))
 		g.max_patience = g.patience
 		g.score = -1
 		g.points = 0
@@ -266,7 +268,7 @@ func serve(item_uid: int,index: int) -> bool:
 	guest.points = points
 	total_points += points
 	day_points += points
-	var payment := 4 + int(floor(rating / 10.0)) + int(floor(points / 12.0))
+	var payment: int = Food.BALANCE.payment_base + int(floor(float(rating)/float(Food.BALANCE.rating_per_coin))) + int(floor(float(points)/float(Food.BALANCE.points_per_coin)))
 	coins += payment
 	day_earned += payment
 	total_served += 1
@@ -341,13 +343,13 @@ func toggle_pause() -> void:
 		changed.emit()
 
 func upgrade_cost(key: String) -> int:
-	return 10 + upgrades[key] * 5
+	return int(Food.EQUIPMENT[key].upgrade_base_cost) + upgrades[key] * int(Food.EQUIPMENT[key].upgrade_cost_step)
 
 func buy_upgrade(key: String) -> bool:
-	if phase != "results" or not upgrades.has(key) or coins < upgrade_cost(key) or upgrades[key] >= 3: return false
+	if phase != "results" or not upgrades.has(key) or coins < upgrade_cost(key) or upgrades[key] >= Food.EQUIPMENT[key].max_upgrade: return false
 	coins -= upgrade_cost(key)
 	upgrades[key] += 1
-	if key == "supply": bonus_rolls += 1
+	if key == "supply": bonus_rolls += int(Food.EQUIPMENT[key].extra_rerolls)
 	message = "升级完成，下次营业生效。"
 	changed.emit()
 	return true
