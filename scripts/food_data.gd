@@ -97,7 +97,8 @@ static func find_recipe(items: Array, station: String, db: Resource = null) -> D
 			if prior_id.is_empty(): prior_id = "__creative__"
 			continue
 		fresh_keys.append(item.key)
-		shapes[item.key] = item.get("shape","")
+		if not shapes.has(item.key): shapes[item.key] = []
+		shapes[item.key].append(item.get("shape",""))
 	fresh_keys.sort()
 	var best: Dictionary = {}
 	var best_specificity := -1
@@ -109,9 +110,14 @@ static func find_recipe(items: Array, station: String, db: Resource = null) -> D
 		var req_shapes: Dictionary = recipe.get("shapes",{})
 		var matches := true
 		for key in req_shapes:
-			if shapes.get(key,"") != req_shapes[key]:
+			if not shapes.has(key):
 				matches = false
 				break
+			for actual in shapes[key]:
+				if actual!=req_shapes[key]:
+					matches = false
+					break
+			if not matches: break
 		if matches and req_shapes.size() > best_specificity:
 			best = recipe
 			best_specificity = req_shapes.size()

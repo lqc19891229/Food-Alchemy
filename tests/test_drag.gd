@@ -58,10 +58,32 @@ func drag(from: Vector2,to: Vector2) -> void:
 	await process_frame
 func run() -> void:
 	var scene = Main.instantiate()
+	scene.journal_path = ""
 	root.add_child(scene)
 	await process_frame
 	scene.spin_left=0.0
 	scene.game.reels = [["tofu","beef","egg","chicken"],["mushroom","tomato","onion","potato"],["beanpaste","chili","salt","stock"]]
+	scene.mark_refresh()
+	await process_frame
+	await process_frame
+	await click_button(find_button(scene,"可制作"))
+	if not scene.guide_open or scene.guide_mode!="available":
+		failures += 1
+		printerr("Native supply recipe query did not open")
+	else:
+		await click_button(find_button(scene,"全部图鉴"))
+		if scene.guide_mode!="journal":
+			failures += 1
+			printerr("Native journal tab did not open")
+		var target := scene.find_child("RecipeEntry_mapo_sichuan",true,false) as Button
+		await click_button(target)
+		if scene.guide_selected_id!="mapo_sichuan":
+			failures += 1
+			printerr("Native recipe selection did not change detail")
+		await click_button(find_button(scene,"关闭"))
+		if scene.guide_open:
+			failures += 1
+			printerr("Native journal close did not return to supplies")
 	scene.game.start_service()
 	await process_frame
 	await process_frame

@@ -2,7 +2,10 @@ extends RefCounted
 ## Authoritative game state. UI only invokes these operations.
 const Food = preload("res://scripts/food_data.gd")
 const Supply = preload("res://scripts/data/supply_rules.gd")
+const Journal = preload("res://scripts/recipe_journal.gd")
 signal changed
+signal recipe_discovered(id: String, dish_name: String)
+var journal: Journal
 const MAX_DAY := 3
 const SHIFT_SECONDS := 110.0
 var rng := RandomNumberGenerator.new()
@@ -31,7 +34,8 @@ var next_uid := 1
 var message := "锁定满意的补给转轮，或重抽后开始营业。"
 var upgrades := {"board":0,"wok":0,"pot":0,"supply":0}
 
-func _init(seed_value: int = -1) -> void:
+func _init(seed_value: int = -1, profile: Journal = null) -> void:
+	journal = profile if profile!=null else Journal.new()
 	if seed_value < 0:
 		rng.randomize()
 	else:
@@ -120,6 +124,23 @@ func start_service() -> void:
 	phase = "service"
 	message = "将生食材拖到菜板，选择切配形式后开始。加工完成再拖入锅中。"
 	changed.emit()
+
+## Snapshot of usable cards, without consuming cards or RNG state.
+## Loading inputs can be removed; working inputs are committed until completion.
+func planning_inventory() -> Array:
+	var result: Array = []
+	if phase=="supply":
+		var temporary_uid := -1
+		for column in reels:
+			for key in column:
+				result.append(Food.make_item(key,temporary_uid))
+				temporary_uid -= 1
+	elif phase=="service":
+		result = pantry.duplicate()
+		for station in stations:
+			if station.state=="loading": result.append_array(station.inputs)
+			elif station.state=="ready" and not station.output.is_empty(): result.append(station.output)
+	return result
 
 func find_item(item_uid: int) -> Dictionary:
 	for item in pantry:
@@ -279,6 +300,9 @@ func tick(delta: float) -> void:
 				station.inputs.clear()
 				station.state = "ready"
 				message = "%s 完成：%s。可直接拖动成品或收取。" % [station.name,station.output.name]
+				if station.id!="board" and journal.record_completed(station.output):
+					message = "新菜谱发现：%s！已收入料理图鉴。" % station.output.name
+					recipe_discovered.emit(station.output.recipe_id,station.output.name)
 				dirty = true
 	for guest in guests:
 		if guest.status == "incoming" and elapsed >= guest.arrival:

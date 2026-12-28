@@ -5,10 +5,16 @@ func check(ok: bool, detail: String) -> void:
 	if not ok:
 		fails += 1
 		printerr("FAIL: " + detail)
+func contains_label(node: Node, value: String) -> bool:
+	if node is Label and node.text.contains(value): return true
+	for child in node.get_children():
+		if contains_label(child,value): return true
+	return false
 func _initialize() -> void:
 	call_deferred("run")
 func run() -> void:
 	var scene = Main.instantiate()
+	scene.journal_path = ""
 	root.add_child(scene)
 	await process_frame
 	await process_frame
@@ -16,6 +22,13 @@ func run() -> void:
 	check(scene.slot_previews.size()==12,"12 reel tiles")
 	scene.spin_left = 0.0
 	scene.game.reels = [["tofu","beef","egg","chicken"],["mushroom","tomato","onion","potato"],["beanpaste","chili","salt","stock"]]
+	scene.open_guide("available")
+	await process_frame
+	await process_frame
+	check(scene.guide_open and scene.guide_mode=="available" and scene.plan_count()>0,"supply recommendation tab")
+	check(scene.guide_entries.size()==scene.plan_count(),"available-only list")
+	check(contains_label(scene.root_ui,"未知料理") and not contains_label(scene.root_ui,"麻婆豆腐"),"undiscovered title is masked in supply guide")
+	scene.show_guide()
 	scene.game.start_service()
 	await process_frame
 	await process_frame
@@ -42,11 +55,13 @@ func run() -> void:
 	await process_frame
 	check(not scene.station_previews[1].is_empty() and scene.station_previews[1].name=="麻婆豆腐","recipe preview before cooking")
 	check(scene.station_times[1].text.contains("分"),"preview shows recipe points")
+	check(scene.station_times[1].text.contains("未知经典料理") and not scene.profile.has_recipe("mapo"),"new dish preview masked and undiscovered")
 	scene.game.start_station(1)
 	scene.game.tick(6.0)
 	await process_frame
 	await process_frame
 	check(scene.game.stations[1].output.name=="麻婆豆腐","wok output displayed")
+	check(scene.profile.has_recipe("mapo") and scene.notice_name=="麻婆豆腐","first discovery and toast")
 	var dish:int = scene.game.stations[1].output.uid
 	check(scene.guest_accept(dish,0),"guest drop accepts dish")
 	scene.drop_guest(dish,0)
@@ -55,6 +70,18 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(scene.guide_open,"guide overlay")
+	check(scene.guide_mode=="journal" and contains_label(scene.root_ui,"麻婆豆腐"),"discovered name visible in journal")
+	var elapsed: float = scene.game.elapsed
+	await process_frame
+	await process_frame
+	check(scene.game.elapsed==elapsed,"journal pauses service clock")
+	scene.set_guide_mode("missing")
+	await process_frame
+	await process_frame
+	check(scene.guide_mode=="missing","missing-ingredients tab")
+	scene.set_guide_mode("journal")
+	await process_frame
+	await process_frame
 	scene.change_guide_page(1)
 	await process_frame
 	await process_frame
@@ -69,5 +96,10 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(scene.game.day==2 and scene.slot_previews.size()==12,"next day scene ready")
+	check(scene.profile.has_recipe("mapo"),"discovery persists across days")
+	scene.reset_game()
+	await process_frame
+	await process_frame
+	check(scene.profile.has_recipe("mapo") and scene.game.day==1,"discovery persists across reset")
 	print("UI smoke test: %d failures" % fails)
 	quit(1 if fails else 0)
