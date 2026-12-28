@@ -1,202 +1,71 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokGameDatabase" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/game_database.gd" id="1_g3u3v"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="1_wnfo5"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="2_60b5s"]
+[ext_resource type="Resource" path="res://data/ingredients/pork.tres" id="3_oq3qr"]
+[ext_resource type="Resource" path="res://data/ingredients/beef.tres" id="4_fycpv"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="5_qxskv"]
+[ext_resource type="Resource" path="res://data/ingredients/egg.tres" id="6_pvwtm"]
+[ext_resource type="Resource" path="res://data/ingredients/tomato.tres" id="7_msvpb"]
+[ext_resource type="Resource" path="res://data/ingredients/mushroom.tres" id="8_wa6m5"]
+[ext_resource type="Resource" path="res://data/ingredients/onion.tres" id="9_qy7rs"]
+[ext_resource type="Resource" path="res://data/ingredients/cabbage.tres" id="10_t7evj"]
+[ext_resource type="Resource" path="res://data/ingredients/potato.tres" id="11_sogm5"]
+[ext_resource type="Resource" path="res://data/seasonings/salt.tres" id="12_y21by"]
+[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="13_qa3oi"]
+[ext_resource type="Resource" path="res://data/seasonings/beanpaste.tres" id="14_d7pqq"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="15_maem2"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="16_xtgym"]
+[ext_resource type="Resource" path="res://data/seasonings/pepper.tres" id="17_vqibe"]
+[ext_resource type="Resource" path="res://data/seasonings/sugar.tres" id="18_bjliv"]
+[ext_resource type="Resource" path="res://data/seasonings/vinegar.tres" id="19_dc6f6"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="20_3d0dr"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="21_4dr1s"]
+[ext_resource type="Resource" path="res://data/recipes/mapo.tres" id="22_l5omd"]
+[ext_resource type="Resource" path="res://data/recipes/mapo_sichuan.tres" id="23_i3j4b"]
+[ext_resource type="Resource" path="res://data/recipes/mapo_garlic.tres" id="24_kxv3f"]
+[ext_resource type="Resource" path="res://data/recipes/mapo_pepper.tres" id="25_1bah2"]
+[ext_resource type="Resource" path="res://data/recipes/garlic_tofu.tres" id="26_iqesf"]
+[ext_resource type="Resource" path="res://data/recipes/soy_tofu.tres" id="27_yag64"]
+[ext_resource type="Resource" path="res://data/recipes/tomato_egg.tres" id="28_30kk6"]
+[ext_resource type="Resource" path="res://data/recipes/scallion_egg.tres" id="29_8840a"]
+[ext_resource type="Resource" path="res://data/recipes/beef_onion.tres" id="30_37n88"]
+[ext_resource type="Resource" path="res://data/recipes/soy_beef.tres" id="31_qrnxn"]
+[ext_resource type="Resource" path="res://data/recipes/pepper_beef.tres" id="32_opuwt"]
+[ext_resource type="Resource" path="res://data/recipes/garlic_beef.tres" id="33_u15lr"]
+[ext_resource type="Resource" path="res://data/recipes/mushroom_chicken.tres" id="34_5w1q7"]
+[ext_resource type="Resource" path="res://data/recipes/garlic_chicken.tres" id="35_n83l5"]
+[ext_resource type="Resource" path="res://data/recipes/spicy_chicken.tres" id="36_j6riu"]
+[ext_resource type="Resource" path="res://data/recipes/sweet_sour_chicken.tres" id="37_px6h5"]
+[ext_resource type="Resource" path="res://data/recipes/garlic_cabbage.tres" id="38_v4bim"]
+[ext_resource type="Resource" path="res://data/recipes/vinegar_cabbage.tres" id="39_ptpax"]
+[ext_resource type="Resource" path="res://data/recipes/chili_pork.tres" id="40_2pcqk"]
+[ext_resource type="Resource" path="res://data/recipes/chili_pork_strip.tres" id="41_2h2ik"]
+[ext_resource type="Resource" path="res://data/recipes/pork_paste.tres" id="42_b8hw5"]
+[ext_resource type="Resource" path="res://data/recipes/sweet_sour_pork.tres" id="43_4xbfr"]
+[ext_resource type="Resource" path="res://data/recipes/potato_strip.tres" id="44_qwnnm"]
+[ext_resource type="Resource" path="res://data/recipes/garlic_potato.tres" id="45_gkxd3"]
+[ext_resource type="Resource" path="res://data/recipes/soy_mushroom.tres" id="46_i0j7d"]
+[ext_resource type="Resource" path="res://data/recipes/tofu_mushroom_soup.tres" id="47_th4lt"]
+[ext_resource type="Resource" path="res://data/recipes/tomato_egg_soup.tres" id="48_sp876"]
+[ext_resource type="Resource" path="res://data/recipes/tomato_egg_stock.tres" id="49_vhxsy"]
+[ext_resource type="Resource" path="res://data/recipes/beef_potato.tres" id="50_v5r6g"]
+[ext_resource type="Resource" path="res://data/recipes/beef_potato_stock.tres" id="51_gw8dh"]
+[ext_resource type="Resource" path="res://data/recipes/chicken_mushroom_pot.tres" id="52_qnipe"]
+[ext_resource type="Resource" path="res://data/recipes/chicken_mushroom_stock.tres" id="53_ujxgt"]
+[ext_resource type="Resource" path="res://data/recipes/cabbage_tofu_stock.tres" id="54_tfoyb"]
+[ext_resource type="Resource" path="res://data/recipes/soy_pork_pot.tres" id="55_eiugq"]
+[ext_resource type="Resource" path="res://data/recipes/advanced_mapo.tres" id="56_au4a5"]
+[ext_resource type="Resource" path="res://data/recipes/advanced_beef.tres" id="57_rtvwn"]
+[ext_resource type="Resource" path="res://data/recipes/advanced_chicken.tres" id="58_jjndv"]
+[ext_resource type="Resource" path="res://data/recipes/advanced_egg.tres" id="59_nqgw8"]
+[ext_resource type="Resource" path="res://data/recipes/advanced_tofu.tres" id="60_o5fua"]
+[ext_resource type="Script" path="res://scripts/data/game_database.gd" id="61_57ds4"]
 
 [resource]
-script = ExtResource("1_g3u3v")
-catalog = {
-"beanpaste": {
-"color": "cb8654",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "豆瓣酱",
-"tags": ["麻辣", "咸鲜"]
-},
-"beef": {
-"color": "b86e60",
-"cut_order": ["block", "slice", "strip", "mince"],
-"cuts": {
-"block": "牛肉块",
-"mince": "牛肉末",
-"slice": "牛肉片",
-"strip": "牛肉丝"
-},
-"kind": "main",
-"name": "牛肉",
-"tags": ["蛋白", "饱腹"]
-},
-"cabbage": {
-"color": "9ebf78",
-"cut_order": ["segment", "strip"],
-"cuts": {
-"segment": "白菜段",
-"strip": "白菜丝"
-},
-"kind": "side",
-"name": "白菜",
-"tags": ["清淡", "鲜味"]
-},
-"chicken": {
-"color": "e2a66f",
-"cut_order": ["block", "slice", "strip", "dice"],
-"cuts": {
-"block": "鸡肉块",
-"dice": "鸡丁",
-"slice": "鸡肉片",
-"strip": "鸡肉丝"
-},
-"kind": "main",
-"name": "鸡肉",
-"tags": ["蛋白", "饱腹"]
-},
-"chili": {
-"color": "ed7265",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "辣椒",
-"tags": ["麻辣", "香味"]
-},
-"egg": {
-"color": "f2d777",
-"cut_order": [],
-"cuts": {},
-"kind": "main",
-"name": "鸡蛋",
-"tags": ["蛋白", "清淡"]
-},
-"garlic": {
-"color": "dcd4bd",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "大蒜",
-"tags": ["香味", "咸鲜"]
-},
-"mushroom": {
-"color": "d4b69d",
-"cut_order": ["slice", "block", "strip"],
-"cuts": {
-"block": "蘑菇块",
-"slice": "蘑菇片",
-"strip": "蘑菇丝"
-},
-"kind": "side",
-"name": "蘑菇",
-"tags": ["鲜味", "清淡"]
-},
-"onion": {
-"color": "d4a9dd",
-"cut_order": ["strip", "ring", "slice", "mince"],
-"cuts": {
-"mince": "洋葱末",
-"ring": "洋葱圈",
-"slice": "洋葱片",
-"strip": "洋葱丝"
-},
-"kind": "side",
-"name": "洋葱",
-"tags": ["香味"]
-},
-"pepper": {
-"color": "a6b373",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "花椒",
-"tags": ["麻辣", "香味"]
-},
-"pork": {
-"color": "d88a80",
-"cut_order": ["block", "slice", "strip", "mince"],
-"cuts": {
-"block": "猪肉块",
-"mince": "肉末",
-"slice": "猪肉片",
-"strip": "猪肉丝"
-},
-"kind": "main",
-"name": "猪肉",
-"tags": ["蛋白", "饱腹"]
-},
-"potato": {
-"color": "d6b777",
-"cut_order": ["block", "slice", "strip", "dice"],
-"cuts": {
-"block": "土豆块",
-"dice": "土豆丁",
-"slice": "土豆片",
-"strip": "土豆丝"
-},
-"kind": "side",
-"name": "土豆",
-"tags": ["饱腹"]
-},
-"salt": {
-"color": "d8e6ee",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "食盐",
-"tags": ["咸鲜"]
-},
-"soy": {
-"color": "8b674c",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "生抽",
-"tags": ["咸鲜", "鲜味"]
-},
-"stock": {
-"color": "d9bc70",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "高汤",
-"tags": ["鲜味", "清淡"]
-},
-"sugar": {
-"color": "e9d6aa",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "白糖",
-"tags": ["甜味"]
-},
-"tofu": {
-"color": "e8d6aa",
-"cut_order": ["block", "slice"],
-"cuts": {
-"block": "豆腐块",
-"slice": "豆腐片"
-},
-"kind": "main",
-"name": "豆腐",
-"tags": ["蛋白", "清淡"]
-},
-"tomato": {
-"color": "ec8066",
-"cut_order": ["block", "slice", "dice"],
-"cuts": {
-"block": "番茄块",
-"dice": "番茄丁",
-"slice": "番茄片"
-},
-"kind": "side",
-"name": "番茄",
-"tags": ["清淡", "鲜味"]
-},
-"vinegar": {
-"color": "a77f60",
-"cut_order": [],
-"cuts": {},
-"kind": "spice",
-"name": "陈醋",
-"tags": ["酸味", "香味"]
-}
-}
+script = ExtResource("61_57ds4")
+ingredient_entries = Array[ExtResource("1_wnfo5")]([ExtResource("2_60b5s"), ExtResource("3_oq3qr"), ExtResource("4_fycpv"), ExtResource("5_qxskv"), ExtResource("6_pvwtm"), ExtResource("7_msvpb"), ExtResource("8_wa6m5"), ExtResource("9_qy7rs"), ExtResource("10_t7evj"), ExtResource("11_sogm5"), ExtResource("12_y21by"), ExtResource("13_qa3oi"), ExtResource("14_d7pqq"), ExtResource("15_maem2"), ExtResource("16_xtgym"), ExtResource("17_vqibe"), ExtResource("18_bjliv"), ExtResource("19_dc6f6"), ExtResource("20_3d0dr")])
+recipe_entries = Array[ExtResource("21_4dr1s")]([ExtResource("22_l5omd"), ExtResource("23_i3j4b"), ExtResource("24_kxv3f"), ExtResource("25_1bah2"), ExtResource("26_iqesf"), ExtResource("27_yag64"), ExtResource("28_30kk6"), ExtResource("29_8840a"), ExtResource("30_37n88"), ExtResource("31_qrnxn"), ExtResource("32_opuwt"), ExtResource("33_u15lr"), ExtResource("34_5w1q7"), ExtResource("35_n83l5"), ExtResource("36_j6riu"), ExtResource("37_px6h5"), ExtResource("38_v4bim"), ExtResource("39_ptpax"), ExtResource("40_2pcqk"), ExtResource("41_2h2ik"), ExtResource("42_b8hw5"), ExtResource("43_4xbfr"), ExtResource("44_qwnnm"), ExtResource("45_gkxd3"), ExtResource("46_i0j7d"), ExtResource("47_th4lt"), ExtResource("48_sp876"), ExtResource("49_vhxsy"), ExtResource("50_v5r6g"), ExtResource("51_gw8dh"), ExtResource("52_qnipe"), ExtResource("53_ujxgt"), ExtResource("54_tfoyb"), ExtResource("55_eiugq"), ExtResource("56_au4a5"), ExtResource("57_rtvwn"), ExtResource("58_jjndv"), ExtResource("59_nqgw8"), ExtResource("60_o5fua")])
 cut_forms = {
 "block": {
 "label": "切块",
@@ -241,471 +110,6 @@ cut_forms = {
 "wok": 0.7
 }
 }
-pools = [["tofu", "pork", "beef", "chicken", "egg"], ["tomato", "mushroom", "onion", "cabbage", "potato"], ["salt", "chili", "beanpaste", "garlic", "stock", "pepper", "sugar", "vinegar", "soy"]]
-spice_names = {
-"beanpaste": "酱香",
-"chili": "香辣",
-"garlic": "蒜香",
-"pepper": "椒麻",
-"salt": "咸香",
-"soy": "酱油",
-"stock": "高汤",
-"sugar": "甜味",
-"vinegar": "酸香"
-}
-recipes = [{
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "mapo",
-"name": "麻婆豆腐",
-"need": ["tofu", "beanpaste"],
-"notes": "",
-"shapes": {
-"tofu": "block"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "mapo_sichuan",
-"name": "花椒麻婆豆腐",
-"need": ["tofu", "beanpaste", "pepper"],
-"notes": "",
-"shapes": {
-"tofu": "block"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "mapo_garlic",
-"name": "蒜香麻婆豆腐",
-"need": ["tofu", "beanpaste", "garlic"],
-"notes": "",
-"shapes": {
-"tofu": "block"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "mapo_pepper",
-"name": "椒香麻婆豆腐",
-"need": ["tofu", "beanpaste", "pepper", "garlic"],
-"notes": "",
-"shapes": {
-"tofu": "block"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "garlic_tofu",
-"name": "蒜香豆腐片",
-"need": ["tofu", "garlic"],
-"notes": "",
-"shapes": {
-"tofu": "slice"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "soy_tofu",
-"name": "酱烧豆腐",
-"need": ["tofu", "soy", "sugar"],
-"notes": "",
-"shapes": {
-"tofu": "block"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "tomato_egg",
-"name": "番茄炒蛋",
-"need": ["egg", "tomato"],
-"notes": "",
-"shapes": {},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "scallion_egg",
-"name": "洋葱炒蛋",
-"need": ["egg", "onion", "salt"],
-"notes": "",
-"shapes": {
-"onion": "strip"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "beef_onion",
-"name": "洋葱炒牛肉",
-"need": ["beef", "onion"],
-"notes": "",
-"shapes": {},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "soy_beef",
-"name": "酱香洋葱牛肉",
-"need": ["beef", "onion", "soy"],
-"notes": "",
-"shapes": {
-"beef": "slice",
-"onion": "strip"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "pepper_beef",
-"name": "麻辣牛肉丝",
-"need": ["beef", "chili", "pepper"],
-"notes": "",
-"shapes": {
-"beef": "strip"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "garlic_beef",
-"name": "蒜香牛肉片",
-"need": ["beef", "garlic", "soy"],
-"notes": "",
-"shapes": {
-"beef": "slice"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "mushroom_chicken",
-"name": "鲜菇炒鸡丁",
-"need": ["chicken", "mushroom"],
-"notes": "",
-"shapes": {
-"chicken": "dice"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "garlic_chicken",
-"name": "蒜香鸡丁",
-"need": ["chicken", "garlic"],
-"notes": "",
-"shapes": {
-"chicken": "dice"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "spicy_chicken",
-"name": "麻辣鸡丁",
-"need": ["chicken", "chili", "pepper", "garlic"],
-"notes": "",
-"shapes": {
-"chicken": "dice"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "sweet_sour_chicken",
-"name": "糖醋鸡块",
-"need": ["chicken", "sugar", "vinegar", "soy"],
-"notes": "",
-"shapes": {
-"chicken": "block"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "garlic_cabbage",
-"name": "蒜香白菜",
-"need": ["cabbage", "garlic"],
-"notes": "",
-"shapes": {},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "vinegar_cabbage",
-"name": "醋溜白菜",
-"need": ["cabbage", "vinegar", "salt"],
-"notes": "",
-"shapes": {
-"cabbage": "segment"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "chili_pork",
-"name": "辣椒炒肉",
-"need": ["pork", "chili"],
-"notes": "",
-"shapes": {},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "chili_pork_strip",
-"name": "辣椒炒肉丝",
-"need": ["pork", "chili"],
-"notes": "",
-"shapes": {
-"pork": "strip"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "pork_paste",
-"name": "酱香肉末",
-"need": ["pork", "beanpaste"],
-"notes": "",
-"shapes": {
-"pork": "mince"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "sweet_sour_pork",
-"name": "糖醋肉块",
-"need": ["pork", "sugar", "vinegar", "soy"],
-"notes": "",
-"shapes": {
-"pork": "block"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "potato_strip",
-"name": "酸辣土豆丝",
-"need": ["potato", "vinegar", "chili"],
-"notes": "",
-"shapes": {
-"potato": "strip"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "garlic_potato",
-"name": "蒜香土豆丝",
-"need": ["potato", "garlic"],
-"notes": "",
-"shapes": {
-"potato": "strip"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "soy_mushroom",
-"name": "酱香蘑菇片",
-"need": ["mushroom", "soy", "garlic"],
-"notes": "",
-"shapes": {
-"mushroom": "slice"
-},
-"station": "wok"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "tofu_mushroom_soup",
-"name": "菌菇豆腐汤",
-"need": ["tofu", "mushroom"],
-"notes": "",
-"shapes": {},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "tomato_egg_soup",
-"name": "番茄蛋汤",
-"need": ["egg", "tomato"],
-"notes": "",
-"shapes": {},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "tomato_egg_stock",
-"name": "鲜香番茄蛋汤",
-"need": ["egg", "tomato", "stock", "salt"],
-"notes": "",
-"shapes": {},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "beef_potato",
-"name": "土豆炖牛肉",
-"need": ["beef", "potato"],
-"notes": "",
-"shapes": {
-"beef": "block",
-"potato": "block"
-},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "beef_potato_stock",
-"name": "浓汤土豆牛肉",
-"need": ["beef", "potato", "stock", "soy"],
-"notes": "",
-"shapes": {
-"beef": "block",
-"potato": "block"
-},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "chicken_mushroom_pot",
-"name": "鲜菇炖鸡",
-"need": ["chicken", "mushroom"],
-"notes": "",
-"shapes": {},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "chicken_mushroom_stock",
-"name": "高汤鲜菇鸡煲",
-"need": ["chicken", "mushroom", "stock", "salt"],
-"notes": "",
-"shapes": {},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "cabbage_tofu_stock",
-"name": "白菜豆腐煲",
-"need": ["cabbage", "tofu", "stock"],
-"notes": "",
-"shapes": {},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"id": "soy_pork_pot",
-"name": "红烧肉",
-"need": ["pork", "soy", "sugar", "stock"],
-"notes": "",
-"shapes": {
-"pork": "block"
-},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"from": "pork_paste",
-"id": "advanced_mapo",
-"name": "麻婆豆腐煲",
-"need": ["tofu", "stock", "pepper"],
-"notes": "",
-"shapes": {
-"tofu": "block"
-},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"from": "soy_beef",
-"id": "advanced_beef",
-"name": "酱香土豆牛肉煲",
-"need": ["potato", "stock"],
-"notes": "",
-"shapes": {
-"potato": "block"
-},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"from": "garlic_chicken",
-"id": "advanced_chicken",
-"name": "蒜香菌菇鸡煲",
-"need": ["mushroom", "stock"],
-"notes": "",
-"shapes": {
-"mushroom": "slice"
-},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"from": "tomato_egg",
-"id": "advanced_egg",
-"name": "番茄蛋浓汤",
-"need": ["stock", "salt"],
-"notes": "",
-"shapes": {},
-"station": "pot"
-}, {
-"bonus_base": 8,
-"bonus_per_extra_heat": 6,
-"bonus_per_spice": 4,
-"from": "tofu_mushroom_soup",
-"id": "advanced_tofu",
-"name": "酱香菌菇烩豆腐",
-"need": ["beanpaste", "garlic"],
-"notes": "",
-"shapes": {},
-"station": "wok"
-}]
 equipment = {
 "board": {
 "capacity": 1,
@@ -825,11 +229,12 @@ balance = {
 "spice_points": 2
 }
 source_hashes = {
-"balance.csv": "a2d9f12a0a8bc3f8c4fad1cb971c67e4f7104a3cf9a88aa35cb2ed24879ec4d7",
-"cut_forms.csv": "f30502ab697a359acd5e5d0b910ea24e012ac77e94eab1502f4c00428338ae55",
-"equipment.csv": "a2902c791cb804719145a89f08e87396d90c6d43c58e56e4635ae861e0b1c3ca",
+"balance.csv": "2c6747d46b06dbb8d4d7deaa359999da5e7f3d6ee798d451c57e64ef129d1358",
+"cut_forms.csv": "175a1137896eae99b51a6c56529997ab9c7724ccbc4b09d400637f96c1791871",
+"equipment.csv": "7227f0db9c0f2662c0d95423a43c0b47ef34ad6489516586ae489c33da20ffa4",
 "guests.csv": "0212be33cf84986e4e1dbe02124dde4081aca503b4bb789e2146a01fa2a88b40",
 "ingredient_cuts.csv": "a56395fa6df1f374ea1f58ba6b80db65a5f492dbae9d796b4969c8c0d9bfb847",
 "ingredients.csv": "766613a0c47c70d54e8021b549f52b7e7475d70ef40540adcd2e3ce71b0856e1",
-"recipes.csv": "c7e10b33366b117ba61ac624ae9c302514850f7b177b418b2efa9c2e34fd5a5c"
+"recipes.csv": "be7a0c8d6e8781dd509acf6fb67abc575f9bd5bb1103da3a438db9f00cbc4f32"
 }
+mapped_signature = "1b563fa8c63ea2fdf1c7fdddefae3c65c67f817c77b602e676284b7aa1af0fef"

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_82mf0"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_bcdix"]
+[ext_resource type="Resource" path="res://data/ingredients/mushroom.tres" id="3_sml80"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="4_l52mu"]
+[ext_resource type="Resource" path="res://data/seasonings/salt.tres" id="5_kubni"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_4gm6m"]
+
+[sub_resource type="Resource" id="Resource_uy80x"]
+resource_name = "鸡肉"
+script = ExtResource("1_82mf0")
+ingredient = ExtResource("2_bcdix")
+
+[sub_resource type="Resource" id="Resource_h1ls3"]
+resource_name = "蘑菇"
+script = ExtResource("1_82mf0")
+ingredient = ExtResource("3_sml80")
+
+[sub_resource type="Resource" id="Resource_bhyqq"]
+resource_name = "高汤"
+script = ExtResource("1_82mf0")
+ingredient = ExtResource("4_l52mu")
+
+[sub_resource type="Resource" id="Resource_2ys7c"]
+resource_name = "食盐"
+script = ExtResource("1_82mf0")
+ingredient = ExtResource("5_kubni")
+
+[resource]
+resource_name = "高汤鲜菇鸡煲"
+script = ExtResource("6_4gm6m")
+id = "chicken_mushroom_stock"
+display_name = "高汤鲜菇鸡煲"
+station = "pot"
+inputs = Array[ExtResource("1_82mf0")]([SubResource("Resource_uy80x"), SubResource("Resource_h1ls3"), SubResource("Resource_bhyqq"), SubResource("Resource_2ys7c")])

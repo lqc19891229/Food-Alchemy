@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_a0f7u"]
+[ext_resource type="Resource" path="res://data/ingredients/beef.tres" id="2_iownr"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="3_0e840"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="4_tgpou"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_jr8ey"]
+
+[sub_resource type="Resource" id="Resource_plsqs"]
+resource_name = "牛肉"
+script = ExtResource("1_a0f7u")
+ingredient = ExtResource("2_iownr")
+shape_id = "slice"
+
+[sub_resource type="Resource" id="Resource_ny44m"]
+resource_name = "大蒜"
+script = ExtResource("1_a0f7u")
+ingredient = ExtResource("3_0e840")
+
+[sub_resource type="Resource" id="Resource_1xfri"]
+resource_name = "生抽"
+script = ExtResource("1_a0f7u")
+ingredient = ExtResource("4_tgpou")
+
+[resource]
+resource_name = "蒜香牛肉片"
+script = ExtResource("5_jr8ey")
+id = "garlic_beef"
+display_name = "蒜香牛肉片"
+inputs = Array[ExtResource("1_a0f7u")]([SubResource("Resource_plsqs"), SubResource("Resource_ny44m"), SubResource("Resource_1xfri")])

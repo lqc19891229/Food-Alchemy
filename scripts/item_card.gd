@@ -1,5 +1,6 @@
 extends Button
 const Art = preload("res://scripts/art.gd")
+const Food = preload("res://scripts/food_data.gd")
 var item: Dictionary = {}
 var drag_enabled := true
 
@@ -20,10 +21,21 @@ func setup(p_item: Dictionary, can_drag: bool, chosen: bool, font: Font, compact
 	hot.border_color = tint
 	add_theme_stylebox_override("hover",hot)
 	add_theme_stylebox_override("pressed",hot)
-	var image := Art.new()
+	var artwork := Food.illustration(item)
+	var image: Control
+	if artwork!=null:
+		var texture := TextureRect.new()
+		texture.texture = artwork
+		texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		image = texture
+	else:
+		var art := Art.new()
+		art.setup(item.key,tint,"food",0,item.get("shape",""))
+		image = art
 	image.position = Vector2(7,5)
 	image.size = Vector2(size.x-14, size.y-45 if not compact else size.y-36)
-	image.setup(item.key,tint,"food",0,item.get("shape",""))
 	add_child(image)
 	var name_label := Label.new()
 	name_label.position = Vector2(3,size.y-41 if not compact else size.y-32)

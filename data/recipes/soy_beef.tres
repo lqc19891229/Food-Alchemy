@@ -1,0 +1,31 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_y2c8d"]
+[ext_resource type="Resource" path="res://data/ingredients/beef.tres" id="2_djyu6"]
+[ext_resource type="Resource" path="res://data/ingredients/onion.tres" id="3_rvu1w"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="4_cbgik"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_m53cl"]
+
+[sub_resource type="Resource" id="Resource_spf5v"]
+resource_name = "牛肉"
+script = ExtResource("1_y2c8d")
+ingredient = ExtResource("2_djyu6")
+shape_id = "slice"
+
+[sub_resource type="Resource" id="Resource_i7k7o"]
+resource_name = "洋葱"
+script = ExtResource("1_y2c8d")
+ingredient = ExtResource("3_rvu1w")
+shape_id = "strip"
+
+[sub_resource type="Resource" id="Resource_3kt08"]
+resource_name = "生抽"
+script = ExtResource("1_y2c8d")
+ingredient = ExtResource("4_cbgik")
+
+[resource]
+resource_name = "酱香洋葱牛肉"
+script = ExtResource("5_m53cl")
+id = "soy_beef"
+display_name = "酱香洋葱牛肉"
+inputs = Array[ExtResource("1_y2c8d")]([SubResource("Resource_spf5v"), SubResource("Resource_i7k7o"), SubResource("Resource_3kt08")])

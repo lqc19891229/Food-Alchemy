@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_cn1qd"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_7adce"]
+
+[resource]
+resource_name = "豆瓣酱"
+script = ExtResource("2_7adce")
+id = "beanpaste"
+display_name = "豆瓣酱"
+category = "spice"
+tags = PackedStringArray("麻辣", "咸鲜")
+color = Color(0.79607844, 0.5254902, 0.32941177, 1)
+flavor_prefix = "酱香"

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_p3keq"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_ldxik"]
+[ext_resource type="Resource" path="res://data/seasonings/sugar.tres" id="3_0017n"]
+[ext_resource type="Resource" path="res://data/seasonings/vinegar.tres" id="4_e5cmk"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="5_udsl1"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_8w5ck"]
+
+[sub_resource type="Resource" id="Resource_qxb75"]
+resource_name = "鸡肉"
+script = ExtResource("1_p3keq")
+ingredient = ExtResource("2_ldxik")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_be4p7"]
+resource_name = "白糖"
+script = ExtResource("1_p3keq")
+ingredient = ExtResource("3_0017n")
+
+[sub_resource type="Resource" id="Resource_bgpof"]
+resource_name = "陈醋"
+script = ExtResource("1_p3keq")
+ingredient = ExtResource("4_e5cmk")
+
+[sub_resource type="Resource" id="Resource_5v5vm"]
+resource_name = "生抽"
+script = ExtResource("1_p3keq")
+ingredient = ExtResource("5_udsl1")
+
+[resource]
+resource_name = "糖醋鸡块"
+script = ExtResource("6_8w5ck")
+id = "sweet_sour_chicken"
+display_name = "糖醋鸡块"
+inputs = Array[ExtResource("1_p3keq")]([SubResource("Resource_qxb75"), SubResource("Resource_be4p7"), SubResource("Resource_bgpof"), SubResource("Resource_5v5vm")])

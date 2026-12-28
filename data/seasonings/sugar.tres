@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_d83el"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_xlops"]
+
+[resource]
+resource_name = "白糖"
+script = ExtResource("2_xlops")
+id = "sugar"
+display_name = "白糖"
+category = "spice"
+tags = PackedStringArray("甜味")
+color = Color(0.9137255, 0.8392157, 0.6666667, 1)
+flavor_prefix = "甜味"

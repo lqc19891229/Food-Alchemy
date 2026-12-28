@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_q3ijm"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="2_krs37"]
+[ext_resource type="Resource" path="res://data/seasonings/beanpaste.tres" id="3_h0qlh"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="4_3uj24"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_63ntl"]
+
+[sub_resource type="Resource" id="Resource_l6ftt"]
+resource_name = "豆腐"
+script = ExtResource("1_q3ijm")
+ingredient = ExtResource("2_krs37")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_5yjgu"]
+resource_name = "豆瓣酱"
+script = ExtResource("1_q3ijm")
+ingredient = ExtResource("3_h0qlh")
+
+[sub_resource type="Resource" id="Resource_4e0qw"]
+resource_name = "大蒜"
+script = ExtResource("1_q3ijm")
+ingredient = ExtResource("4_3uj24")
+
+[resource]
+resource_name = "蒜香麻婆豆腐"
+script = ExtResource("5_63ntl")
+id = "mapo_garlic"
+display_name = "蒜香麻婆豆腐"
+inputs = Array[ExtResource("1_q3ijm")]([SubResource("Resource_l6ftt"), SubResource("Resource_5yjgu"), SubResource("Resource_4e0qw")])

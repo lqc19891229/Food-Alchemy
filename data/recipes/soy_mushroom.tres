@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_fbif2"]
+[ext_resource type="Resource" path="res://data/ingredients/mushroom.tres" id="2_gk383"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="3_fteov"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="4_tmxcy"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_31hx0"]
+
+[sub_resource type="Resource" id="Resource_63460"]
+resource_name = "蘑菇"
+script = ExtResource("1_fbif2")
+ingredient = ExtResource("2_gk383")
+shape_id = "slice"
+
+[sub_resource type="Resource" id="Resource_ohfix"]
+resource_name = "生抽"
+script = ExtResource("1_fbif2")
+ingredient = ExtResource("3_fteov")
+
+[sub_resource type="Resource" id="Resource_o7c13"]
+resource_name = "大蒜"
+script = ExtResource("1_fbif2")
+ingredient = ExtResource("4_tmxcy")
+
+[resource]
+resource_name = "酱香蘑菇片"
+script = ExtResource("5_31hx0")
+id = "soy_mushroom"
+display_name = "酱香蘑菇片"
+inputs = Array[ExtResource("1_fbif2")]([SubResource("Resource_63460"), SubResource("Resource_ohfix"), SubResource("Resource_o7c13")])

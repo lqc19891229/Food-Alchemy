@@ -1,0 +1,25 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_5ebry"]
+[ext_resource type="Resource" path="res://data/seasonings/beanpaste.tres" id="2_1mpfa"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="3_nsju5"]
+[ext_resource type="Resource" path="res://data/recipes/tofu_mushroom_soup.tres" id="4_05a07"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_5bma1"]
+
+[sub_resource type="Resource" id="Resource_pwr4n"]
+resource_name = "豆瓣酱"
+script = ExtResource("1_5ebry")
+ingredient = ExtResource("2_1mpfa")
+
+[sub_resource type="Resource" id="Resource_cl4dw"]
+resource_name = "大蒜"
+script = ExtResource("1_5ebry")
+ingredient = ExtResource("3_nsju5")
+
+[resource]
+resource_name = "酱香菌菇烩豆腐"
+script = ExtResource("5_5bma1")
+id = "advanced_tofu"
+display_name = "酱香菌菇烩豆腐"
+prerequisite = ExtResource("4_05a07")
+inputs = Array[ExtResource("1_5ebry")]([SubResource("Resource_pwr4n"), SubResource("Resource_cl4dw")])

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_uw3dn"]
+[ext_resource type="Resource" path="res://data/ingredients/egg.tres" id="2_m0mmw"]
+[ext_resource type="Resource" path="res://data/ingredients/tomato.tres" id="3_hqpb4"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_s55jl"]
+
+[sub_resource type="Resource" id="Resource_uufmc"]
+resource_name = "鸡蛋"
+script = ExtResource("1_uw3dn")
+ingredient = ExtResource("2_m0mmw")
+
+[sub_resource type="Resource" id="Resource_oa5cs"]
+resource_name = "番茄"
+script = ExtResource("1_uw3dn")
+ingredient = ExtResource("3_hqpb4")
+
+[resource]
+resource_name = "番茄炒蛋"
+script = ExtResource("4_s55jl")
+id = "tomato_egg"
+display_name = "番茄炒蛋"
+inputs = Array[ExtResource("1_uw3dn")]([SubResource("Resource_uufmc"), SubResource("Resource_oa5cs")])

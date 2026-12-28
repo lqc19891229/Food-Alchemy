@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_ngb5m"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_72quf"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="3_n16bq"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_s42wm"]
+
+[sub_resource type="Resource" id="Resource_h8lak"]
+resource_name = "鸡肉"
+script = ExtResource("1_ngb5m")
+ingredient = ExtResource("2_72quf")
+shape_id = "dice"
+
+[sub_resource type="Resource" id="Resource_1duwc"]
+resource_name = "大蒜"
+script = ExtResource("1_ngb5m")
+ingredient = ExtResource("3_n16bq")
+
+[resource]
+resource_name = "蒜香鸡丁"
+script = ExtResource("4_s42wm")
+id = "garlic_chicken"
+display_name = "蒜香鸡丁"
+inputs = Array[ExtResource("1_ngb5m")]([SubResource("Resource_h8lak"), SubResource("Resource_1duwc")])

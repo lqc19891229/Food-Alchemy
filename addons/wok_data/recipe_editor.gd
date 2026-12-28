@@ -2,9 +2,11 @@
 extends MarginContainer
 ## Main-screen recipe workbench. Changes stay in memory until validated and saved.
 const Workspace = preload("res://tools/recipe_workspace.gd")
+const Store = preload("res://tools/resource_store.gd")
 const Analysis = preload("res://tools/recipe_analysis.gd")
 const Art = preload("res://scripts/art.gd")
 signal data_saved
+signal inspect_resource(path: String)
 var workspace := Workspace.new()
 var dirty := false
 var loaded := false
@@ -298,6 +300,10 @@ func _render_form() -> void:
 		return
 	syncing = true
 	var row: Dictionary = workspace.rows[selected]
+	var path := Store.root_for(workspace.output).path_join("recipes/"+str(row.id).strip_edges()+".tres")
+	var inspect := _button("在 Inspector 中打开菜谱 Resource",func(): _request_inspect(path))
+	inspect.disabled = not FileAccess.file_exists(path)
+	form_box.add_child(inspect)
 	_line(form_box,"菜谱 ID（修改后需同步引用）","id",row.id)
 	_line(form_box,"菜名","name",row.name)
 	form_box.add_child(_label("最终烹饪工位"))
@@ -376,6 +382,18 @@ func _ingredient_slot(row: Dictionary, index: int) -> void:
 		for cut in data.cut_order: shapes.append({"id":cut,"label":data.cuts[cut]+" · "+workspace.db.cut_forms[cut].label})
 	var shape_control := _option(controls,shape_key,shape,shapes,func(value): _set_field(shape_key,value,true))
 	shape_control.disabled = ingredient=="" or shapes.size()==1
+	if workspace.db.catalog.has(ingredient):
+		var ingredient_resource: Resource = workspace.db.ingredient_by_id(ingredient)
+		var path := Store.resource_path(Store.root_for(workspace.output),ingredient_resource)
+		var inspect := _button("打开食材 Resource",func(): _request_inspect(path))
+		inspect.disabled = not FileAccess.file_exists(path)
+		controls.add_child(inspect)
+
+func _request_inspect(path: String) -> void:
+	if dirty:
+		_status("请先保存或重新载入草稿，再单独编辑 Resource。",true)
+		return
+	inspect_resource.emit(path)
 
 func _render_errors(errors: Array) -> void:
 	_clear(preview_box)

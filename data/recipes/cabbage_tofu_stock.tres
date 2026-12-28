@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_rnvhu"]
+[ext_resource type="Resource" path="res://data/ingredients/cabbage.tres" id="2_bg8wu"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="3_0ok8k"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="4_b5n5w"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_ul0wi"]
+
+[sub_resource type="Resource" id="Resource_pib7j"]
+resource_name = "白菜"
+script = ExtResource("1_rnvhu")
+ingredient = ExtResource("2_bg8wu")
+
+[sub_resource type="Resource" id="Resource_t2a7x"]
+resource_name = "豆腐"
+script = ExtResource("1_rnvhu")
+ingredient = ExtResource("3_0ok8k")
+
+[sub_resource type="Resource" id="Resource_il5x0"]
+resource_name = "高汤"
+script = ExtResource("1_rnvhu")
+ingredient = ExtResource("4_b5n5w")
+
+[resource]
+resource_name = "白菜豆腐煲"
+script = ExtResource("5_ul0wi")
+id = "cabbage_tofu_stock"
+display_name = "白菜豆腐煲"
+station = "pot"
+inputs = Array[ExtResource("1_rnvhu")]([SubResource("Resource_pib7j"), SubResource("Resource_t2a7x"), SubResource("Resource_il5x0")])

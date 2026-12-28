@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_oe42m"]
+[ext_resource type="Resource" path="res://data/ingredients/beef.tres" id="2_y8641"]
+[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="3_qcowm"]
+[ext_resource type="Resource" path="res://data/seasonings/pepper.tres" id="4_3i662"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_ojqd0"]
+
+[sub_resource type="Resource" id="Resource_6a8np"]
+resource_name = "牛肉"
+script = ExtResource("1_oe42m")
+ingredient = ExtResource("2_y8641")
+shape_id = "strip"
+
+[sub_resource type="Resource" id="Resource_m02vb"]
+resource_name = "辣椒"
+script = ExtResource("1_oe42m")
+ingredient = ExtResource("3_qcowm")
+
+[sub_resource type="Resource" id="Resource_njcus"]
+resource_name = "花椒"
+script = ExtResource("1_oe42m")
+ingredient = ExtResource("4_3i662")
+
+[resource]
+resource_name = "麻辣牛肉丝"
+script = ExtResource("5_ojqd0")
+id = "pepper_beef"
+display_name = "麻辣牛肉丝"
+inputs = Array[ExtResource("1_oe42m")]([SubResource("Resource_6a8np"), SubResource("Resource_m02vb"), SubResource("Resource_njcus")])

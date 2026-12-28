@@ -1,0 +1,27 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_562yw"]
+[ext_resource type="Resource" path="res://data/ingredients/mushroom.tres" id="2_vk5ku"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="3_i40vk"]
+[ext_resource type="Resource" path="res://data/recipes/garlic_chicken.tres" id="4_6fuhr"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_4y2hp"]
+
+[sub_resource type="Resource" id="Resource_orbxe"]
+resource_name = "蘑菇"
+script = ExtResource("1_562yw")
+ingredient = ExtResource("2_vk5ku")
+shape_id = "slice"
+
+[sub_resource type="Resource" id="Resource_0qpxu"]
+resource_name = "高汤"
+script = ExtResource("1_562yw")
+ingredient = ExtResource("3_i40vk")
+
+[resource]
+resource_name = "蒜香菌菇鸡煲"
+script = ExtResource("5_4y2hp")
+id = "advanced_chicken"
+display_name = "蒜香菌菇鸡煲"
+station = "pot"
+prerequisite = ExtResource("4_6fuhr")
+inputs = Array[ExtResource("1_562yw")]([SubResource("Resource_orbxe"), SubResource("Resource_0qpxu")])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_14emw"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_ymjkm"]
+
+[resource]
+resource_name = "食盐"
+script = ExtResource("2_ymjkm")
+id = "salt"
+display_name = "食盐"
+category = "spice"
+tags = PackedStringArray("咸鲜")
+color = Color(0.84705883, 0.9019608, 0.93333334, 1)
+flavor_prefix = "咸香"

@@ -2,6 +2,7 @@
 extends RefCounted
 ## Editable CSV document. Keeps the header and extra columns; writes only after validation.
 const Importer = preload("res://tools/data_importer.gd")
+const Store = preload("res://tools/resource_store.gd")
 var folder := Importer.TABLE_DIR
 var output := Importer.OUTPUT
 var headers: Array = []
@@ -15,6 +16,9 @@ func load_document(source_folder: String = Importer.TABLE_DIR, resource_path: St
 	output = resource_path
 	var result := Importer.new().compile(folder)
 	load_errors = result.errors
+	var current := Store.load_index(output)
+	if current!=null and current.mapped_signature!="" and current.mapped_signature!=current.mapped_digest():
+		load_errors.append("独立 Resource 有未同步的修改，请先执行「将 Resource 回写 CSV」。")
 	if not load_errors.is_empty(): return false
 	var file := FileAccess.open(folder.path_join("recipes.csv"),FileAccess.READ)
 	if file==null:
@@ -73,8 +77,6 @@ func save() -> Dictionary:
 	if not result.errors.is_empty(): return result
 	var target := folder.path_join("recipes.csv")
 	var pending_csv := folder.path_join(".recipes_pending_%d.csv" % Time.get_ticks_usec())
-	var pending_resource := output.get_base_dir().path_join(".recipe_pending_%d.tres" % Time.get_ticks_usec())
-	var previous := FileAccess.get_file_as_bytes(target)
 	var f := FileAccess.open(pending_csv,FileAccess.WRITE)
 	if f==null: return {"errors":["无法写入临时菜谱表，请检查权限"]}
 	f.store_string("\ufeff")
@@ -90,29 +92,16 @@ func save() -> Dictionary:
 		DirAccess.remove_absolute(pending_csv)
 		return {"errors":["临时菜谱表写入失败"]}
 	result.data.source_hashes["recipes.csv"] = FileAccess.get_sha256(pending_csv)
-	var status := ResourceSaver.save(result.data,pending_resource)
-	if status!=OK:
-		DirAccess.remove_absolute(pending_csv)
-		DirAccess.remove_absolute(pending_resource)
-		return {"errors":["生成临时资源失败（%d），原数据未修改" % status]}
-	changed = external_changes()
-	if not changed.is_empty():
-		DirAccess.remove_absolute(pending_csv); DirAccess.remove_absolute(pending_resource)
-		return {"errors":["保存期间外部表格发生修改，已取消保存："+", ".join(changed)]}
-	status = DirAccess.rename_absolute(pending_csv,target)
-	if status!=OK:
-		DirAccess.remove_absolute(pending_csv); DirAccess.remove_absolute(pending_resource)
-		return {"errors":["替换 CSV 失败（%d），请关闭占用表格的软件" % status]}
-	status = DirAccess.rename_absolute(pending_resource,output)
-	if status!=OK:
-		# The old resource is untouched if rename fails; restore the old CSV.
-		DirAccess.remove_absolute(pending_resource)
-		var restore := FileAccess.open(pending_csv,FileAccess.WRITE)
-		if restore!=null:
-			restore.store_buffer(previous)
-			restore.close()
-			if DirAccess.rename_absolute(pending_csv,target)==OK: return {"errors":["替换资源失败（%d），已恢复原 CSV" % status]}
-		return {"errors":["替换资源失败且 CSV 恢复失败，请使用版本控制恢复："+target]}
-	db = result.data
+	var bytes := FileAccess.get_file_as_bytes(pending_csv)
+	DirAccess.remove_absolute(pending_csv)
+	var plan := Store.prepare(result.data,output)
+	if not plan.errors.is_empty(): return plan
+	plan.files[target] = bytes
+	for file in baseline_hashes:
+		plan.expected[folder.path_join(file)] = baseline_hashes[file]
+	var saved := Store.commit(plan)
+	if not saved.errors.is_empty(): return saved
+	db = Store.load_index(output)
 	baseline_hashes = db.source_hashes.duplicate()
+	result.data = db
 	return result

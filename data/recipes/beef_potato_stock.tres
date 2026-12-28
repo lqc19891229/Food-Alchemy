@@ -1,0 +1,38 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_mlim5"]
+[ext_resource type="Resource" path="res://data/ingredients/beef.tres" id="2_q0esh"]
+[ext_resource type="Resource" path="res://data/ingredients/potato.tres" id="3_fejkw"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="4_6flgm"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="5_np6s5"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_a75nc"]
+
+[sub_resource type="Resource" id="Resource_p7p6k"]
+resource_name = "牛肉"
+script = ExtResource("1_mlim5")
+ingredient = ExtResource("2_q0esh")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_onwin"]
+resource_name = "土豆"
+script = ExtResource("1_mlim5")
+ingredient = ExtResource("3_fejkw")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_5icvk"]
+resource_name = "高汤"
+script = ExtResource("1_mlim5")
+ingredient = ExtResource("4_6flgm")
+
+[sub_resource type="Resource" id="Resource_xpwug"]
+resource_name = "生抽"
+script = ExtResource("1_mlim5")
+ingredient = ExtResource("5_np6s5")
+
+[resource]
+resource_name = "浓汤土豆牛肉"
+script = ExtResource("6_a75nc")
+id = "beef_potato_stock"
+display_name = "浓汤土豆牛肉"
+station = "pot"
+inputs = Array[ExtResource("1_mlim5")]([SubResource("Resource_p7p6k"), SubResource("Resource_onwin"), SubResource("Resource_5icvk"), SubResource("Resource_xpwug")])

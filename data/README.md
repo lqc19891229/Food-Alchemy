@@ -1,6 +1,40 @@
 # 游戏数据管理
 
-**CSV 是唯一的编辑源**，`generated/game_data.tres` 是导入器生成的 Godot Resource 数据库。不要手动编辑生成文件，也不需要为每道菜写 GDScript 或建立一个单独的 .tres。
+每种食材、每种调料和每道菜谱均有独立的、强类型 Godot Resource 文件。运行时由索引引用这些资源，不再另存一份食材/菜谱数据。CSV 与 Resource 可双向同步。
+
+## Resource 路径与类型
+
+```text
+data/
+├── ingredients/      # 10 个主料和配菜 .tres
+│   ├── tofu.tres
+│   └── pork.tres
+├── seasonings/       # 9 个调料 .tres
+│   ├── salt.tres
+│   └── beanpaste.tres
+├── recipes/          # 39 道菜谱 .tres
+│   ├── mapo.tres
+│   ├── pork_paste.tres
+│   └── advanced_mapo.tres
+├── generated/
+│   └── game_data.tres  # 资源索引、厨具/食客/切法/全局数值
+└── tables/           # CSV 批量管理表
+```
+
+- `WokIngredientResource`：id、display_name、category、tags、color、flavor_prefix、in_supply、cuts（每种切法的 ID 和显示名）、icon。
+- `WokRecipeResource`：id、display_name、station、prerequisite（前置菜谱 Resource）、inputs（直接引用食材/调料 Resource 的要求及切法）、三个奖励字段、notes、icon。
+- `WokGameDatabase`：引用 ingredient_entries、recipe_entries；运行时的 catalog、pools、recipes 等查询视图由这些 Resource 派生，不作为重复数据写入索引。
+- `icon` 是可选的 Texture2D，直接在 Inspector 选择图片。实际食材/成品卡会使用配置的图片，未配置仍使用原有程序绘制图标。icon 不映射到 CSV，正常导入及回写会保留。
+
+例如 `recipes/mapo.tres` 的两个 inputs 分别引用 `ingredients/tofu.tres`（block）和 `seasonings/beanpaste.tres`；`recipes/advanced_mapo.tres` 的 prerequisite 直接引用 `recipes/pork_paste.tres`。在 FileSystem 中双击文件即可在 Inspector 检查和修改资源，不需要打开整张数据库。
+
+### 两种编辑方式
+
+- **外部表格/菜谱编辑器 → Resource**：新增、删除、编辑菜谱或食材优先使用 CSV 或菜谱编辑器；导入器自动生成独立文件、前置引用和索引，删除索引已跟踪但不再需要的 Resource。未改动的文件保持原样。
+- **Inspector → CSV**：打开独立 .tres，修改并保存 Resource（先确保已保存到磁盘），选择「项目 → 工具 → Wok Express：将 Resource 回写 CSV」。系统将食材、切法和菜谱三个 CSV 回写并重新校验、同步索引。随后重新打开游戏。可视化菜谱编辑器也提供直接打开菜谱和食材 Resource 的按钮。
+- 新增/删除 Resource 建议通过 CSV，这样索引与路径会自动更新。若手工新建，需要把对应独立 .tres 加入 `game_data.tres` 的 ingredient_entries 或 recipe_entries 后回写 CSV，并确保引用和 ID 有效。
+- 若 Resource 的表格字段已被 Inspector 修改，普通 CSV 导入与菜谱草稿保存会拒绝覆盖；若外部 CSV 已修改，Resource 回写也会拒绝覆盖。两端都修改时先人工处理冲突（保留备份）；明确以表格为准时可使用下述覆盖命令。不要直接手动修改索引内的派生/其他配置字段，后者仍由表格管理。
+- 资源编辑即时影响下次游戏加载，但手动更改配方前建议回写，使数据经过校验并将 CSV 与资源一同提交。导入不会自动保留 CSV 管理字段的两套冲突值。
 
 ## Godot 可视化菜谱编辑器
 
@@ -15,7 +49,7 @@
 
 编辑首先保存在内存中的草稿，不直接修改游戏资源。你可以先调整多道引用的菜谱，再按「保存全部并导入」。若校验失败，不会改写现有数据；若 CSV 被 Excel 或其他程序修改，保存会拒绝覆盖，需要先重新载入（重新载入会明确询问是否丢弃草稿）。修改 ID 后需要手动调整引用它的前置菜谱。
 
-保存成功会同步写回 recipes.csv 和 game_data.tres，并保留 CSV 原有列顺序与额外的自定义列。运行游戏前按 F5；提交时仍提交这两个文件。其他数据表仍建议在外部软件编辑，然后导入并重新载入编辑器。
+保存成功会同步写回 recipes.csv、独立菜谱 Resource 和 game_data.tres 索引，并保留 CSV 原有列顺序与额外的自定义列。运行游戏前按 F5；提交时包含 CSV、发生变化的独立资源及索引。其他数据表仍建议在外部软件编辑，然后导入并重新载入编辑器。
 
 ### 概率的含义
 
@@ -29,9 +63,9 @@
 2. 可以筛选、排序、修改单元格，或复制一行并给新菜谱一个唯一 ID。其他表的 ID 也保持稳定，不使用中文名称作为引用。
 3. 保存为 **CSV UTF-8（逗号分隔）**，不要保存成 .xlsx、GBK 或制表符分隔文件。Excel 中若遇到乱码，可使用「数据 → 自文本/CSV」，选择 UTF-8。各个 CSV 分开保存，保留表头，不合并单元格。
 4. 回到 Godot，停止正在运行的游戏，点击「项目 → 工具 → Wok Express：检查 CSV 游戏数据」，修正报错（输出包含 CSV 文件名和所在行）。
-5. 点击「项目 → 工具 → Wok Express：导入 CSV 游戏数据」。通过校验后才生成 `data/generated/game_data.tres`。
+5. 点击「项目 → 工具 → Wok Express：导入 CSV 游戏数据」。通过校验后才生成 `data/ingredients/`、`data/seasonings/`、`data/recipes/` 及索引 `data/generated/game_data.tres`。
 6. 按 F5 重新运行，料理指南、烹饪结果、分数等读取新资源。
-7. 提交修改过的 CSV 和生成的 .tres，使其他开发者无需重新导入即可运行。
+7. 提交修改过的 CSV、所有变更的独立 .tres（含新增/删除）以及索引，使其他开发者无需重新导入即可运行。
 
 项目已启用 Wok Data 插件。如果菜单未出现，请在「项目 → 项目设置 → 插件」中启用它。外部 CSV 不会自动热更新游戏；保存后必须重新导入。CSV 文件夹内的 .gdignore 用于避免 Godot 把作者数据当作翻译等资源进行默认导入。
 
@@ -46,6 +80,12 @@ godot --headless --path . --script res://tools/import_data.gd
 
 # 检查 CSV 与已生成 .tres 完全一致（过期退出码 2，校验失败退出码 1）
 godot --headless --path . --script res://tools/import_data.gd -- --verify
+
+# Inspector 保存独立 Resource 后回写 CSV
+godot --headless --path . --script res://tools/import_data.gd -- --export-resources
+
+# 仅在已备份、确定以 CSV 为准时覆盖冲突的 Resource 表格字段
+godot --headless --path . --script res://tools/import_data.gd -- --overwrite-resources
 ```
 
 Windows 若未配置 PATH，用 Godot 可执行程序的完整路径替换 godot。
@@ -100,7 +140,7 @@ Windows 若未配置 PATH，用 Godot 可执行程序的完整路径替换 godot
 - cut_forms.csv 的 prep_multiplier、wok_multiplier、pot_multiplier 是对应处理时间倍率。切法 ID 与 recipe 表引用一致。
 - 厨具当前只支持 board、wok、pot、supply；菜板 1 格，锅 1 至 4 格。升级每级耗时乘 time_multiplier，价格为基础成本加当前级数乘 upgrade_cost_step。
 - 食客 first_day_seat 使用 1、2、3 或空白（前三个座位各一位）；portrait 选现有 0 至 4 号程序绘制形象。
-- 人物姿态、食材图标、胜负规则等仍由代码控制；添加全新工位或第三次热加工需修改程序，而非仅增加一行。
+- 人物姿态及胜负规则等仍由代码控制；食材和成品卡的可选 icon 由 Resource 设置；添加全新工位或第三次热加工需修改程序，而非仅增加一行。
 - 目前支持 CSV，不直接读 .xlsx。可在外部工具使用额外列进行个人备注，但导入器只读取规定字段。
 
 ## 校验与测试
@@ -110,8 +150,11 @@ Windows 若未配置 PATH，用 Godot 可执行程序的完整路径替换 godot
 ```sh
 godot --headless --path . --script res://tests/test_data_import.gd
 godot --headless --path . --script res://tests/test_recipe_editor.gd
+godot --headless --path . --script res://tests/test_individual_resources.gd
 ```
 
 专项测试在临时目录中验证表格导入、资源读取、菜谱名称和分数变化、设备时长、食客、错误定位与失败时的资源保护，不污染原始表格。
 
 菜谱编辑器专项测试包含现有 39 道菜谱的实际规则预览、穷举校验调料列概率、草稿新增/复制/删除/下拉选择/保存、CSV 引号与换行、外部修改冲突防护。测试使用临时表格，不修改项目正式数据。
+
+独立资源专项测试覆盖每个 .tres 的存在和真实引用、直接修改单个资源后实际烹饪分数变化、Inspector 回写/CSV 导入、图片保留、冲突保护与新增/删除资源。

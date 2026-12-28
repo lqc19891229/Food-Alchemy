@@ -1,0 +1,32 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_2h5l4"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_64tqe"]
+
+[sub_resource type="Resource" id="Resource_jrvwx"]
+resource_name = "蘑菇片"
+script = ExtResource("1_2h5l4")
+shape_id = "slice"
+display_name = "蘑菇片"
+
+[sub_resource type="Resource" id="Resource_ovu4n"]
+resource_name = "蘑菇块"
+script = ExtResource("1_2h5l4")
+shape_id = "block"
+display_name = "蘑菇块"
+
+[sub_resource type="Resource" id="Resource_1xf7x"]
+resource_name = "蘑菇丝"
+script = ExtResource("1_2h5l4")
+shape_id = "strip"
+display_name = "蘑菇丝"
+
+[resource]
+resource_name = "蘑菇"
+script = ExtResource("2_64tqe")
+id = "mushroom"
+display_name = "蘑菇"
+category = "side"
+tags = PackedStringArray("鲜味", "清淡")
+color = Color(0.83137256, 0.7137255, 0.6156863, 1)
+cuts = Array[ExtResource("1_2h5l4")]([SubResource("Resource_jrvwx"), SubResource("Resource_ovu4n"), SubResource("Resource_1xf7x")])

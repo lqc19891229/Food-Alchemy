@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_kuq84"]
+[ext_resource type="Resource" path="res://data/ingredients/pork.tres" id="2_4ih64"]
+[ext_resource type="Resource" path="res://data/seasonings/beanpaste.tres" id="3_hqvsw"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_rj4tb"]
+
+[sub_resource type="Resource" id="Resource_4ruil"]
+resource_name = "猪肉"
+script = ExtResource("1_kuq84")
+ingredient = ExtResource("2_4ih64")
+shape_id = "mince"
+
+[sub_resource type="Resource" id="Resource_gdga2"]
+resource_name = "豆瓣酱"
+script = ExtResource("1_kuq84")
+ingredient = ExtResource("3_hqvsw")
+
+[resource]
+resource_name = "酱香肉末"
+script = ExtResource("4_rj4tb")
+id = "pork_paste"
+display_name = "酱香肉末"
+inputs = Array[ExtResource("1_kuq84")]([SubResource("Resource_4ruil"), SubResource("Resource_gdga2")])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_5lhcd"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_lutpd"]
+
+[resource]
+resource_name = "花椒"
+script = ExtResource("2_lutpd")
+id = "pepper"
+display_name = "花椒"
+category = "spice"
+tags = PackedStringArray("麻辣", "香味")
+color = Color(0.6509804, 0.7019608, 0.4509804, 1)
+flavor_prefix = "椒麻"

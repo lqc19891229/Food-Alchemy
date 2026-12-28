@@ -1,0 +1,37 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_rbxw3"]
+[ext_resource type="Resource" path="res://data/ingredients/pork.tres" id="2_1dffl"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="3_7o6ea"]
+[ext_resource type="Resource" path="res://data/seasonings/sugar.tres" id="4_fvrjn"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="5_lm30o"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_ewjfa"]
+
+[sub_resource type="Resource" id="Resource_iuldc"]
+resource_name = "猪肉"
+script = ExtResource("1_rbxw3")
+ingredient = ExtResource("2_1dffl")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_2emcy"]
+resource_name = "生抽"
+script = ExtResource("1_rbxw3")
+ingredient = ExtResource("3_7o6ea")
+
+[sub_resource type="Resource" id="Resource_a65fx"]
+resource_name = "白糖"
+script = ExtResource("1_rbxw3")
+ingredient = ExtResource("4_fvrjn")
+
+[sub_resource type="Resource" id="Resource_llcrl"]
+resource_name = "高汤"
+script = ExtResource("1_rbxw3")
+ingredient = ExtResource("5_lm30o")
+
+[resource]
+resource_name = "红烧肉"
+script = ExtResource("6_ewjfa")
+id = "soy_pork_pot"
+display_name = "红烧肉"
+station = "pot"
+inputs = Array[ExtResource("1_rbxw3")]([SubResource("Resource_iuldc"), SubResource("Resource_2emcy"), SubResource("Resource_a65fx"), SubResource("Resource_llcrl")])

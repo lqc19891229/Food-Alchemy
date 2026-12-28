@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_t7lk6"]
+[ext_resource type="Resource" path="res://data/ingredients/cabbage.tres" id="2_blei8"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="3_0ng6k"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_x0mir"]
+
+[sub_resource type="Resource" id="Resource_712bm"]
+resource_name = "白菜"
+script = ExtResource("1_t7lk6")
+ingredient = ExtResource("2_blei8")
+
+[sub_resource type="Resource" id="Resource_t1t1u"]
+resource_name = "大蒜"
+script = ExtResource("1_t7lk6")
+ingredient = ExtResource("3_0ng6k")
+
+[resource]
+resource_name = "蒜香白菜"
+script = ExtResource("4_x0mir")
+id = "garlic_cabbage"
+display_name = "蒜香白菜"
+inputs = Array[ExtResource("1_t7lk6")]([SubResource("Resource_712bm"), SubResource("Resource_t1t1u")])

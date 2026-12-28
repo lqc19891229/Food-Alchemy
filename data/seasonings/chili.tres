@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_08i1p"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_otyjk"]
+
+[resource]
+resource_name = "辣椒"
+script = ExtResource("2_otyjk")
+id = "chili"
+display_name = "辣椒"
+category = "spice"
+tags = PackedStringArray("麻辣", "香味")
+color = Color(0.92941177, 0.44705883, 0.39607844, 1)
+flavor_prefix = "香辣"

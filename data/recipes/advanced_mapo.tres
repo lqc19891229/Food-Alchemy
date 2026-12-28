@@ -1,0 +1,33 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_1oiya"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="2_2kbtk"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="3_v452d"]
+[ext_resource type="Resource" path="res://data/seasonings/pepper.tres" id="4_of8uo"]
+[ext_resource type="Resource" path="res://data/recipes/pork_paste.tres" id="5_b2duv"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_2b1ni"]
+
+[sub_resource type="Resource" id="Resource_stqea"]
+resource_name = "豆腐"
+script = ExtResource("1_1oiya")
+ingredient = ExtResource("2_2kbtk")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_ypsau"]
+resource_name = "高汤"
+script = ExtResource("1_1oiya")
+ingredient = ExtResource("3_v452d")
+
+[sub_resource type="Resource" id="Resource_sru5w"]
+resource_name = "花椒"
+script = ExtResource("1_1oiya")
+ingredient = ExtResource("4_of8uo")
+
+[resource]
+resource_name = "麻婆豆腐煲"
+script = ExtResource("6_2b1ni")
+id = "advanced_mapo"
+display_name = "麻婆豆腐煲"
+station = "pot"
+prerequisite = ExtResource("5_b2duv")
+inputs = Array[ExtResource("1_1oiya")]([SubResource("Resource_stqea"), SubResource("Resource_ypsau"), SubResource("Resource_sru5w")])

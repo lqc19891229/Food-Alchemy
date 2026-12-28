@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_i3c4t"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="2_koky5"]
+[ext_resource type="Resource" path="res://data/seasonings/beanpaste.tres" id="3_vuofw"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_da4nh"]
+
+[sub_resource type="Resource" id="Resource_wnom5"]
+resource_name = "豆腐"
+script = ExtResource("1_i3c4t")
+ingredient = ExtResource("2_koky5")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_87tts"]
+resource_name = "豆瓣酱"
+script = ExtResource("1_i3c4t")
+ingredient = ExtResource("3_vuofw")
+
+[resource]
+resource_name = "麻婆豆腐"
+script = ExtResource("4_da4nh")
+id = "mapo"
+display_name = "麻婆豆腐"
+inputs = Array[ExtResource("1_i3c4t")]([SubResource("Resource_wnom5"), SubResource("Resource_87tts")])

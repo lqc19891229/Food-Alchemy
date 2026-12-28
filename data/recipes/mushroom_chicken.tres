@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_lpcm1"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_ke8e6"]
+[ext_resource type="Resource" path="res://data/ingredients/mushroom.tres" id="3_ufpol"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_c1gff"]
+
+[sub_resource type="Resource" id="Resource_2cek6"]
+resource_name = "鸡肉"
+script = ExtResource("1_lpcm1")
+ingredient = ExtResource("2_ke8e6")
+shape_id = "dice"
+
+[sub_resource type="Resource" id="Resource_m16nv"]
+resource_name = "蘑菇"
+script = ExtResource("1_lpcm1")
+ingredient = ExtResource("3_ufpol")
+
+[resource]
+resource_name = "鲜菇炒鸡丁"
+script = ExtResource("4_c1gff")
+id = "mushroom_chicken"
+display_name = "鲜菇炒鸡丁"
+inputs = Array[ExtResource("1_lpcm1")]([SubResource("Resource_2cek6"), SubResource("Resource_m16nv")])

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_8ojv6"]
+[ext_resource type="Resource" path="res://data/ingredients/potato.tres" id="2_4wwcb"]
+[ext_resource type="Resource" path="res://data/seasonings/vinegar.tres" id="3_nsnhc"]
+[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="4_g65vw"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_r8q25"]
+
+[sub_resource type="Resource" id="Resource_aaop0"]
+resource_name = "土豆"
+script = ExtResource("1_8ojv6")
+ingredient = ExtResource("2_4wwcb")
+shape_id = "strip"
+
+[sub_resource type="Resource" id="Resource_vg4fm"]
+resource_name = "陈醋"
+script = ExtResource("1_8ojv6")
+ingredient = ExtResource("3_nsnhc")
+
+[sub_resource type="Resource" id="Resource_phvix"]
+resource_name = "辣椒"
+script = ExtResource("1_8ojv6")
+ingredient = ExtResource("4_g65vw")
+
+[resource]
+resource_name = "酸辣土豆丝"
+script = ExtResource("5_r8q25")
+id = "potato_strip"
+display_name = "酸辣土豆丝"
+inputs = Array[ExtResource("1_8ojv6")]([SubResource("Resource_aaop0"), SubResource("Resource_vg4fm"), SubResource("Resource_phvix")])

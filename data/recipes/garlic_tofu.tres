@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_035h3"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="2_f5d2r"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="3_bcmve"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_ayqr2"]
+
+[sub_resource type="Resource" id="Resource_nqr5f"]
+resource_name = "豆腐"
+script = ExtResource("1_035h3")
+ingredient = ExtResource("2_f5d2r")
+shape_id = "slice"
+
+[sub_resource type="Resource" id="Resource_m8jpg"]
+resource_name = "大蒜"
+script = ExtResource("1_035h3")
+ingredient = ExtResource("3_bcmve")
+
+[resource]
+resource_name = "蒜香豆腐片"
+script = ExtResource("4_ayqr2")
+id = "garlic_tofu"
+display_name = "蒜香豆腐片"
+inputs = Array[ExtResource("1_035h3")]([SubResource("Resource_nqr5f"), SubResource("Resource_m8jpg")])

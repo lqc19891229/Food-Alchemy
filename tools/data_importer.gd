@@ -2,6 +2,11 @@
 extends RefCounted
 ## Deterministic CSV -> Resource compiler. Validation is completed before writes.
 const Database = preload("res://scripts/data/game_database.gd")
+const Ingredient = preload("res://scripts/data/ingredient_resource.gd")
+const Cut = preload("res://scripts/data/ingredient_cut_resource.gd")
+const Recipe = preload("res://scripts/data/recipe_resource.gd")
+const Requirement = preload("res://scripts/data/recipe_input_resource.gd")
+const Store = preload("res://tools/resource_store.gd")
 const TABLE_DIR := "res://data/tables"
 const OUTPUT := "res://data/generated/game_data.tres"
 const RECIPE_HEADERS := ["id","name","station","prerequisite_recipe","ingredient_1","shape_1","ingredient_2","shape_2","ingredient_3","shape_3","ingredient_4","shape_4","bonus_base","bonus_per_spice","bonus_per_extra_heat","notes"]
@@ -95,34 +100,38 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 	errors.clear()
 	hashes.clear()
 	var db := Database.new()
+	var catalog: Dictionary = {}
+	var pools: Array = [[],[],[]]
+	var spice_names: Dictionary = {}
+	var recipes: Array = []
 	for row in rows(folder,"cut_forms",["id","label","prep_multiplier","wok_multiplier","pot_multiplier"]):
 		var id := check_id(row)
 		if db.cut_forms.has(id): error(row,"重复切法 ID " + id); continue
 		db.cut_forms[id] = {"label":require_text(row,"label"),"prep":num(row,"prep_multiplier",0.1,10),"wok":num(row,"wok_multiplier",0.1,10),"pot":num(row,"pot_multiplier",0.1,10)}
 	for row in rows(folder,"ingredients",["id","name","category","tags","color","flavor_prefix","in_supply"]):
 		var id := check_id(row)
-		if db.catalog.has(id): error(row,"重复食材 ID " + id); continue
+		if catalog.has(id): error(row,"重复食材 ID " + id); continue
 		var category: String = row.category
 		var group := ["main","side","spice"].find(category)
 		if group==-1: error(row,"category 只能是 main、side、spice")
 		var item_tags := tags(row.tags)
 		if item_tags.is_empty(): error(row,"至少需要一个风味标签")
-		db.catalog[id] = {"name":require_text(row,"name"),"kind":category,"cuts":{},"cut_order":[],"tags":item_tags,"color":color(row)}
-		if category=="spice": db.spice_names[id] = require_text(row,"flavor_prefix")
-		if num(row,"in_supply",0,1,true)==1 and group!=-1: db.pools[group].append(id)
+		catalog[id] = {"name":require_text(row,"name"),"kind":category,"cuts":{},"cut_order":[],"tags":item_tags,"color":color(row)}
+		if category=="spice": spice_names[id] = require_text(row,"flavor_prefix")
+		if num(row,"in_supply",0,1,true)==1 and group!=-1: pools[group].append(id)
 	for row in rows(folder,"ingredient_cuts",["ingredient_id","shape_id","display_name"]):
 		var key := check_id(row,"ingredient_id")
 		var shape := check_id(row,"shape_id")
-		if not db.catalog.has(key): error(row,"不存在的食材 " + key); continue
+		if not catalog.has(key): error(row,"不存在的食材 " + key); continue
 		if not db.cut_forms.has(shape): error(row,"不存在的切法 " + shape); continue
-		if db.catalog[key].cuts.has(shape): error(row,"食材切法重复 " + key + "/" + shape); continue
-		db.catalog[key].cuts[shape] = require_text(row,"display_name")
-		db.catalog[key].cut_order.append(shape)
+		if catalog[key].cuts.has(shape): error(row,"食材切法重复 " + key + "/" + shape); continue
+		catalog[key].cuts[shape] = require_text(row,"display_name")
+		catalog[key].cut_order.append(shape)
 	for i in range(3):
-		if db.pools[i].size()<4: error({"_source":"ingredients.csv"},"补给分类 %s 至少需要 4 个可抽取食材" % ["main","side","spice"][i])
+		if pools[i].size()<4: error({"_source":"ingredients.csv"},"补给分类 %s 至少需要 4 个可抽取食材" % ["main","side","spice"][i])
 	var spicy := false
-	for key in db.pools[2]:
-		if db.catalog[key].tags.has("麻辣"): spicy = true
+	for key in pools[2]:
+		if catalog[key].tags.has("麻辣"): spicy = true
 	if not spicy: error({"_source":"ingredients.csv"},"调料池至少需要一种带有「麻辣」标签的调料")
 
 	for row in rows(folder,"equipment",["id","name","base_seconds","capacity","upgrade_name","upgrade_description","upgrade_base_cost","upgrade_cost_step","max_upgrade","time_multiplier","extra_rerolls"]):
@@ -164,13 +173,13 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 			if key=="":
 				if shape!="": error(row,"未填写 ingredient_%d 却指定了切法" % i)
 				continue
-			if not db.catalog.has(key): error(row,"不存在的食材 " + key); continue
-			if shape!="" and not db.catalog[key].cuts.has(shape): error(row,"食材 %s 不支持切法 %s" % [key,shape])
+			if not catalog.has(key): error(row,"不存在的食材 " + key); continue
+			if shape!="" and not catalog[key].cuts.has(shape): error(row,"食材 %s 不支持切法 %s" % [key,shape])
 			if previous_shapes.has(key) and previous_shapes[key]!=shape: error(row,"重复食材 %s 必须使用一致切法" % key)
 			previous_shapes[key] = shape
 			need.append(key)
 			if shape!="": shapes[key] = shape
-			if db.catalog[key].kind!="spice": fresh_food = true
+			if catalog[key].kind!="spice": fresh_food = true
 		var prior: String = row.prerequisite_recipe
 		if need.is_empty(): error(row,"至少需要一个新增食材或调料")
 		if prior=="" and not fresh_food: error(row,"非复烹菜谱至少需要一个主料或配菜")
@@ -180,9 +189,9 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 		if prior!="": recipe["from"] = prior
 		recipe_ids[id] = recipe
 		recipe_sources[id] = row
-		db.recipes.append(recipe)
-	if db.recipes.is_empty(): error({"_source":"recipes.csv"},"至少需要一道菜谱")
-	for recipe in db.recipes:
+		recipes.append(recipe)
+	if recipes.is_empty(): error({"_source":"recipes.csv"},"至少需要一道菜谱")
+	for recipe in recipes:
 		if recipe.has("from"):
 			if not recipe_ids.has(recipe.from): error(recipe_sources[recipe.id],"不存在的前置菜谱 " + recipe.from)
 			else:
@@ -190,12 +199,12 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 				if parent.has("from") or parent.station==recipe.station or recipe.from==recipe.id:
 					error(recipe_sources[recipe.id],"复烹仅能接续一道未复烹菜谱，且必须换锅")
 	# Match order is deterministic; reject same-specificity overlapping recipes.
-	for i in range(db.recipes.size()):
-		var a: Dictionary = db.recipes[i]
+	for i in range(recipes.size()):
+		var a: Dictionary = recipes[i]
 		var a_keys: Array = a.need.duplicate()
 		a_keys.sort()
 		for j in range(i):
-			var b: Dictionary = db.recipes[j]
+			var b: Dictionary = recipes[j]
 			if a.station!=b.station or a.get("from","")!=b.get("from","") or a.shapes.size()!=b.shapes.size(): continue
 			var b_keys: Array = b.need.duplicate(); b_keys.sort()
 			if a_keys!=b_keys: continue
@@ -205,7 +214,7 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 			if overlap: error(recipe_sources[a.id],"与 %s 的配方重叠且优先级相同" % b.id)
 
 	var known_tags: Array = ["热汤","香味"]
-	for item in db.catalog.values():
+	for item in catalog.values():
 		for tag in item.tags:
 			if not known_tags.has(tag): known_tags.append(tag)
 	var guest_ids: Dictionary = {}
@@ -235,12 +244,63 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 	for key in BALANCE_KEYS:
 		if not db.balance.has(key): error({"_source":"balance.csv"},"缺少平衡项 " + key)
 	db.source_hashes = hashes.duplicate()
+	if errors.is_empty():
+		_build_entries(db,catalog,pools,spice_names,recipes)
+		db.mapped_signature = db.mapped_digest()
 	return {"data":db,"errors":errors.duplicate()}
 
-func import_tables(folder: String = TABLE_DIR, output: String = OUTPUT) -> Dictionary:
+func _build_entries(db: Resource, catalog: Dictionary, pools: Array, spice_names: Dictionary, recipes: Array) -> void:
+	var ingredients: Dictionary = {}
+	var entries: Dictionary = {}
+	for id in catalog:
+		var row: Dictionary = catalog[id]
+		var ingredient := Ingredient.new()
+		ingredient.id = id
+		ingredient.display_name = row.name
+		ingredient.resource_name = row.name
+		ingredient.category = row.kind
+		ingredient.tags = PackedStringArray(row.tags)
+		ingredient.color = Color(row.color)
+		ingredient.flavor_prefix = spice_names.get(id,"")
+		ingredient.in_supply = pools[["main","side","spice"].find(row.kind)].has(id)
+		for shape in row.cut_order:
+			var cut := Cut.new()
+			cut.shape_id = shape
+			cut.display_name = row.cuts[shape]
+			cut.resource_name = cut.display_name
+			ingredient.cuts.append(cut)
+		db.ingredient_entries.append(ingredient)
+		ingredients[id] = ingredient
+	for row in recipes:
+		var recipe := Recipe.new()
+		recipe.id = row.id
+		recipe.display_name = row.name
+		recipe.resource_name = row.name
+		recipe.station = row.station
+		recipe.bonus_base = row.bonus_base
+		recipe.bonus_per_spice = row.bonus_per_spice
+		recipe.bonus_per_extra_heat = row.bonus_per_extra_heat
+		recipe.notes = row.notes
+		for id in row.need:
+			var input := Requirement.new()
+			input.ingredient = ingredients[id]
+			input.shape_id = row.shapes.get(id,"")
+			input.resource_name = ingredients[id].display_name
+			recipe.inputs.append(input)
+		db.recipe_entries.append(recipe)
+		entries[row.id] = recipe
+	for row in recipes:
+		if row.has("from"): entries[row.id].prerequisite = entries[row.from]
+
+func import_tables(folder: String = TABLE_DIR, output: String = OUTPUT, overwrite_resources: bool = false) -> Dictionary:
 	var result := compile(folder)
 	if not result.errors.is_empty(): return result
-	var status := ResourceSaver.save(result.data,output)
-	if status!=OK:
-		result.errors.append("无法保存资源 %s（错误码 %d）" % [output,status])
+	var plan := Store.prepare(result.data,output,overwrite_resources)
+	if not plan.errors.is_empty(): return plan
+	for file in result.data.source_hashes:
+		if FileAccess.get_sha256(folder.path_join(file))!=result.data.source_hashes[file]:
+			return {"errors":["导入期间 CSV 发生修改："+file]}
+	var saved := Store.commit(plan)
+	if not saved.errors.is_empty(): return saved
+	result.data = Store.load_index(output)
 	return result

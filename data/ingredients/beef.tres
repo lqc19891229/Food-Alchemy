@@ -1,0 +1,37 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_5qniq"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_q0ixm"]
+
+[sub_resource type="Resource" id="Resource_rjnaj"]
+resource_name = "牛肉块"
+script = ExtResource("1_5qniq")
+shape_id = "block"
+display_name = "牛肉块"
+
+[sub_resource type="Resource" id="Resource_4wlbr"]
+resource_name = "牛肉片"
+script = ExtResource("1_5qniq")
+shape_id = "slice"
+display_name = "牛肉片"
+
+[sub_resource type="Resource" id="Resource_ekc4b"]
+resource_name = "牛肉丝"
+script = ExtResource("1_5qniq")
+shape_id = "strip"
+display_name = "牛肉丝"
+
+[sub_resource type="Resource" id="Resource_pfytl"]
+resource_name = "牛肉末"
+script = ExtResource("1_5qniq")
+shape_id = "mince"
+display_name = "牛肉末"
+
+[resource]
+resource_name = "牛肉"
+script = ExtResource("2_q0ixm")
+id = "beef"
+display_name = "牛肉"
+tags = PackedStringArray("蛋白", "饱腹")
+color = Color(0.72156864, 0.43137255, 0.3764706, 1)
+cuts = Array[ExtResource("1_5qniq")]([SubResource("Resource_rjnaj"), SubResource("Resource_4wlbr"), SubResource("Resource_ekc4b"), SubResource("Resource_pfytl")])

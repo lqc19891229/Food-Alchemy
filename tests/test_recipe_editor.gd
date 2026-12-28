@@ -1,5 +1,6 @@
 extends SceneTree
 const Importer = preload("res://tools/data_importer.gd")
+const Store = preload("res://tools/resource_store.gd")
 const Workspace = preload("res://tools/recipe_workspace.gd")
 const Analysis = preload("res://tools/recipe_analysis.gd")
 const Editor = preload("res://addons/wok_data/recipe_editor.gd")
@@ -154,9 +155,7 @@ func _run() -> void:
 	check(not editor.dirty and editor.workspace.rows[39].name=="测试盐炒蛋","reload restores external data")
 	root.remove_child(editor)
 	editor.free()
-	for table in TABLES: DirAccess.remove_absolute(folder.path_join(table+".csv"))
-	DirAccess.remove_absolute(output)
-	DirAccess.remove_absolute(folder)
+	Store.remove_tree(folder)
 	print("Recipe editor: %d checks, %d failures" % [checks,failures])
 	quit(0 if failures==0 else 1)
 

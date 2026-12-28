@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_xtvxi"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_55e7w"]
+
+[resource]
+resource_name = "陈醋"
+script = ExtResource("2_55e7w")
+id = "vinegar"
+display_name = "陈醋"
+category = "spice"
+tags = PackedStringArray("酸味", "香味")
+color = Color(0.654902, 0.49803922, 0.3764706, 1)
+flavor_prefix = "酸香"

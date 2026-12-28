@@ -2,8 +2,8 @@
 extends RefCounted
 ## Pure culinary rules. IDs are stable; names and tags are display data.
 
-# CSV tables are the authoring source; the compiled Godot Resource is the
-# runtime source. No recipe or ingredient values are duplicated in gameplay code.
+# The index derives its runtime lookup tables from independent Resources.
+# CSV is kept in sync by the import/export tool.
 const DATABASE = preload("res://data/generated/game_data.tres")
 static var CATALOG: Dictionary = DATABASE.catalog
 static var CUT_FORMS: Dictionary = DATABASE.cut_forms
@@ -13,6 +13,14 @@ static var RECIPES: Array = DATABASE.recipes
 static var EQUIPMENT: Dictionary = DATABASE.equipment
 static var GUEST_TEMPLATES: Array = DATABASE.guest_templates
 static var BALANCE: Dictionary = DATABASE.balance
+
+static func illustration(item: Dictionary) -> Texture2D:
+	var entry: Resource
+	if item.get("kind","")=="dish":
+		entry = DATABASE.recipe_by_id(item.get("recipe_id",""))
+	else:
+		entry = DATABASE.ingredient_by_id(item.get("key",""))
+	return entry.icon if entry!=null else null
 
 static func make_item(key: String, uid: int, db: Resource = null) -> Dictionary:
 	var data: Dictionary = (db.catalog if db != null else CATALOG)[key]

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_u0ipx"]
+[ext_resource type="Resource" path="res://data/ingredients/potato.tres" id="2_bo61m"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="3_32w4b"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_mlxu3"]
+
+[sub_resource type="Resource" id="Resource_lo0eu"]
+resource_name = "土豆"
+script = ExtResource("1_u0ipx")
+ingredient = ExtResource("2_bo61m")
+shape_id = "strip"
+
+[sub_resource type="Resource" id="Resource_gxu11"]
+resource_name = "大蒜"
+script = ExtResource("1_u0ipx")
+ingredient = ExtResource("3_32w4b")
+
+[resource]
+resource_name = "蒜香土豆丝"
+script = ExtResource("4_mlxu3")
+id = "garlic_potato"
+display_name = "蒜香土豆丝"
+inputs = Array[ExtResource("1_u0ipx")]([SubResource("Resource_lo0eu"), SubResource("Resource_gxu11")])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_sl7vx"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_i0lbj"]
+
+[resource]
+resource_name = "生抽"
+script = ExtResource("2_i0lbj")
+id = "soy"
+display_name = "生抽"
+category = "spice"
+tags = PackedStringArray("咸鲜", "鲜味")
+color = Color(0.54509807, 0.40392157, 0.29803923, 1)
+flavor_prefix = "酱油"

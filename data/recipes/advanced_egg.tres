@@ -1,0 +1,26 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_tus4o"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="2_dssvq"]
+[ext_resource type="Resource" path="res://data/seasonings/salt.tres" id="3_wv1sw"]
+[ext_resource type="Resource" path="res://data/recipes/tomato_egg.tres" id="4_x2cf0"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_8gm1m"]
+
+[sub_resource type="Resource" id="Resource_jlsdr"]
+resource_name = "高汤"
+script = ExtResource("1_tus4o")
+ingredient = ExtResource("2_dssvq")
+
+[sub_resource type="Resource" id="Resource_mxqwv"]
+resource_name = "食盐"
+script = ExtResource("1_tus4o")
+ingredient = ExtResource("3_wv1sw")
+
+[resource]
+resource_name = "番茄蛋浓汤"
+script = ExtResource("5_8gm1m")
+id = "advanced_egg"
+display_name = "番茄蛋浓汤"
+station = "pot"
+prerequisite = ExtResource("4_x2cf0")
+inputs = Array[ExtResource("1_tus4o")]([SubResource("Resource_jlsdr"), SubResource("Resource_mxqwv")])

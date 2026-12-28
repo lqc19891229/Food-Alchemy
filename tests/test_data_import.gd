@@ -1,5 +1,6 @@
 extends SceneTree
 const Importer = preload("res://tools/data_importer.gd")
+const Store = preload("res://tools/resource_store.gd")
 const Food = preload("res://scripts/food_data.gd")
 const Model = preload("res://scripts/kitchen_model.gd")
 const TABLES := ["ingredients","ingredient_cuts","cut_forms","recipes","equipment","guests","balance"]
@@ -68,9 +69,6 @@ func _initialize() -> void:
 		check("重复菜谱 ID" in "\n".join(compiler.compile(folder).errors),"duplicate recipe ID rejected")
 		write_text(recipe_path,renamed.replace("mapo,测试麻婆豆腐,wok,,","mapo,测试麻婆豆腐,wok,no_such_recipe,"))
 		check("不存在的前置菜谱" in "\n".join(compiler.compile(folder).errors),"missing prerequisite rejected")
-	for table in TABLES:
-		DirAccess.remove_absolute(folder.path_join(table+".csv"))
-	if FileAccess.file_exists(output): DirAccess.remove_absolute(output)
-	DirAccess.remove_absolute(folder)
+	Store.remove_tree(folder)
 	print("Data import: %d checks, %d failures" % [checks,failures])
 	quit(0 if failures==0 else 1)

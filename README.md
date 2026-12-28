@@ -31,9 +31,11 @@
 
 ## 表格数据管理
 
-现在可以在 Excel、WPS 或 LibreOffice 中直接编辑 `data/tables/` 下的七张 UTF-8 CSV。菜谱每行一道菜，食材、切法、设备、食客和基础数值也已独立成表。保存后在 Godot 的「项目 → 工具 → Wok Express：导入 CSV 游戏数据」生成运行用 `data/generated/game_data.tres`，然后重新运行游戏。该资源与表格一同提交。
+现在可以在 Excel、WPS 或 LibreOffice 中直接编辑 `data/tables/` 下的七张 UTF-8 CSV。菜谱每行一道菜，食材、切法、设备、食客和基础数值也已独立成表。保存后在 Godot 的「项目 → 工具 → Wok Express：导入 CSV 游戏数据」生成每种食材、调料和每道菜谱的独立 Resource，以及运行索引 `data/generated/game_data.tres`，然后重新运行游戏。独立 .tres、索引与表格一同提交。
 
-在 Godot 顶部「菜谱」页面也可直接使用可视化编辑器（或「项目 → 工具 → Wok Express：打开菜谱编辑器」）：搜索、创建、复制和删除菜谱，通过食材/切法下拉框编辑，实时预览前置成品工序、评分、食客匹配以及首次补给和锁列重抽可制作概率。通过「平衡总览」对所有菜谱按概率、分数及食客适配排序。点击「保存全部并导入」写回 CSV 和 .tres；若外部表格在此期间发生变化则拒绝覆盖。
+食材位于 `data/ingredients/`，调料位于 `data/seasonings/`，菜谱位于 `data/recipes/`。可单独在 Inspector 修改 Resource、选择可选图片，并通过「项目 → 工具 → Wok Express：将 Resource 回写 CSV」同步回表格。若两种编辑方式发生冲突，工具拒绝自动覆盖。
+
+在 Godot 顶部「菜谱」页面也可直接使用可视化编辑器（或「项目 → 工具 → Wok Express：打开菜谱编辑器」）：搜索、创建、复制和删除菜谱，通过食材/切法下拉框编辑，实时预览前置成品工序、评分、食客匹配以及首次补给和锁列重抽可制作概率。通过「平衡总览」对所有菜谱按概率、分数及食客适配排序。点击「保存全部并导入」写回 CSV、独立 .tres 和索引；若外部表格在此期间发生变化则拒绝覆盖。
 
 具体字段、添加菜谱示例、概率假设、校验和命令行导入说明见 [数据管理手册](data/README.md)。
 
@@ -46,7 +48,10 @@
 | `scripts/main.gd` | 原生 Control 游戏界面、补给动画、工位进度、营收结算 |
 | `scripts/food_data.gd` | 加工状态、菜谱匹配、风味、评分规则（读取数据资源） |
 | `data/tables/` | 七张可编辑 CSV 源表 |
-| `data/generated/game_data.tres` | 自动生成的 Godot 运行时数据库 |
+| `data/ingredients/` / `data/seasonings/` / `data/recipes/` | 独立的食材、调料、菜谱 Resource |
+| `data/generated/game_data.tres` | 运行时 Resource 索引及其他配置数据 |
+| `scripts/data/ingredient_resource.gd` / `scripts/data/recipe_resource.gd` | Inspector 可编辑的独立 Resource 类型 |
+| `tools/resource_store.gd` / `tools/resource_csv_sync.gd` | 多资源事务写入、Resource 回写 CSV、冲突保护 |
 | `tools/data_importer.gd` | 表格验证及资源编译器 |
 | `addons/wok_data/` | Godot 可视化菜谱主屏幕及导入、校验菜单 |
 | `tools/recipe_workspace.gd` | CSV 草稿、校验及保存事务 |
@@ -69,6 +74,7 @@ godot --headless --path . --script res://tests/test_drag.gd
 godot --headless --path . --script res://tests/test_recipes.gd
 godot --headless --path . --script res://tests/test_data_import.gd
 godot --headless --path . --script res://tests/test_recipe_editor.gd
+godot --headless --path . --script res://tests/test_individual_resources.gd
 godot --headless --path . --script res://tools/import_data.gd -- --verify
 ```
 
