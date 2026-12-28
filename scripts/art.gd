@@ -4,12 +4,14 @@ var key := "tofu"
 var tint := Color("e8d6aa")
 var mode := "food"
 var face := 0
+var shape := ""
 
-func setup(p_key: String, p_tint: Color, p_mode: String = "food", p_face: int = 0) -> void:
+func setup(p_key: String, p_tint: Color, p_mode: String = "food", p_face: int = 0, p_shape: String = "") -> void:
 	key = p_key
 	tint = p_tint
 	mode = p_mode
 	face = p_face
+	shape = p_shape
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_redraw()
 
@@ -67,6 +69,33 @@ func _draw() -> void:
 			draw_line(Vector2(-10,-12),Vector2(-4,-18),Color("d6e4e3"),3.0,true)
 			draw_line(Vector2(-4,-18),Vector2(5,-18),Color("d6e4e3"),3.0,true)
 			draw_line(Vector2(5,-18),Vector2(10,-12),Color("d6e4e3"),3.0,true)
+		return
+	if shape != "":
+		if shape in ["block","dice"]:
+			var piece_size := 15.0 if shape == "dice" else 23.0
+			var positions := [Vector2(-15,-10),Vector2(12,-12),Vector2(-13,13),Vector2(14,12)]
+			for pos in positions:
+				draw_rect(Rect2(pos-Vector2.ONE*piece_size/2.0,Vector2.ONE*piece_size),tint.darkened(0.22))
+				draw_rect(Rect2(pos-Vector2.ONE*piece_size/2.0,Vector2(piece_size,piece_size*0.68)),shine)
+		elif shape == "slice":
+			for i in range(4):
+				var pos := Vector2(-17+i*11,-11+i*7)
+				draw_colored_polygon(PackedVector2Array([pos+Vector2(-12,-6),pos+Vector2(13,-9),pos+Vector2(22,6),pos+Vector2(-4,11)]),tint.darkened(0.10+float(i)*0.035))
+				draw_line(pos+Vector2(-10,-5),pos+Vector2(12,-8),shine,2.0,true)
+		elif shape in ["strip","segment"]:
+			var width := 5.0 if shape == "strip" else 12.0
+			for i in range(5):
+				var pos := Vector2(-22+i*11,-17+int(i%2)*7)
+				draw_line(pos,pos+Vector2(13,36),tint.darkened(0.18),width+2.0,true)
+				draw_line(pos,pos+Vector2(13,36),shine,width,true)
+		elif shape == "ring":
+			for pos in [Vector2(-12,-9),Vector2(14,1),Vector2(-9,15)]:
+				draw_arc(pos,12,0,TAU,32,tint,6.0,true)
+				draw_arc(pos,12,PI,TAU,16,shine,2.0,true)
+		else:
+			for i in range(20):
+				var pos := Vector2(float((i*19)%47)-23.0,float((i*13)%39)-19.0)
+				draw_circle(pos,4.0,tint.darkened(float(i%3)*0.12))
 		return
 	if key == "dish":
 		draw_circle(Vector2.ZERO,33,Color("a8c3cb"))

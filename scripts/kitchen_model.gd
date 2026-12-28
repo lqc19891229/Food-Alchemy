@@ -59,7 +59,8 @@ func prepare_day() -> void:
 	changed.emit()
 
 func new_station(id: String, title: String, seconds: float, capacity: int) -> Dictionary:
-	return {"id":id,"name":title,"duration":maxf(0.8, seconds * pow(0.80, upgrades[id])),"capacity":capacity,"inputs":[],"output":{},"state":"empty","remaining":0.0}
+	var base := maxf(0.8, seconds * pow(0.80, upgrades[id]))
+	return {"id":id,"name":title,"base_duration":base,"duration":base,"cut_shape":"","capacity":capacity,"inputs":[],"output":{},"state":"empty","remaining":0.0}
 
 func roll_column(index: int) -> Array:
 	var pool: Array = Food.POOLS[index].duplicate()
@@ -119,7 +120,7 @@ func start_service() -> void:
 		for key in column:
 			pantry.append(Food.make_item(key,uid()))
 	phase = "service"
-	message = "将生食材拖到菜板。加工后拖入锅中，点击开始烹饪。"
+	message = "将生食材拖到菜板，选择切配形式后开始。加工完成再拖入锅中。"
 	changed.emit()
 
 func find_item(item_uid: int) -> Dictionary:
@@ -136,7 +137,7 @@ func take_item(item_uid: int) -> Dictionary:
 		if not station.output.is_empty() and station.output.uid == item_uid:
 			var item: Dictionary = station.output
 			station.output = {}
-			station.state = "empty"
+			reset_empty_station(station)
 			return item
 	return {}
 
@@ -162,20 +163,45 @@ func place(item_uid: int, index: int) -> bool:
 	station.inputs.append(take_item(item_uid))
 	station.state = "loading"
 	if station.id == "board":
-		start_station(index)
+		station.cut_shape = ""
+		station.duration = station.base_duration
+		message = "选择%s的切配形式，再点击开始切配。" % station.inputs[0].name
 	else:
+		station.duration = Food.cook_seconds(station.base_duration,station.inputs,station.id)
 		message = "%s 已放入；可继续加入食材或开始烹饪。" % station.name
-		changed.emit()
+	changed.emit()
 	return true
+
+func select_cut(index: int, shape: String) -> bool:
+	if phase != "service" or paused or index < 0 or index >= stations.size(): return false
+	var station: Dictionary = stations[index]
+	if station.id != "board" or station.state != "loading" or station.inputs.is_empty(): return false
+	if not Food.can_cut_as(station.inputs[0],shape): return false
+	station.cut_shape = shape
+	station.duration = Food.cut_seconds(station.base_duration,shape)
+	message = "已选择%s（%.1f 秒）。点击开始切配。" % [Food.CUT_FORMS[shape].label,station.duration]
+	changed.emit()
+	return true
+
+func reset_empty_station(station: Dictionary) -> void:
+	station.state = "empty"
+	station.cut_shape = ""
+	station.duration = station.base_duration
+	station.remaining = 0.0
 
 func start_station(index: int) -> bool:
 	if phase != "service" or paused or index < 0 or index >= stations.size(): return false
 	var station: Dictionary = stations[index]
 	if station.state != "loading": return false
-	if station.id != "board":
+	if station.id == "board":
+		if station.inputs.is_empty() or not Food.can_cut_as(station.inputs[0],station.cut_shape):
+			message = "请先选择切配形式"; changed.emit(); return false
+		station.duration = Food.cut_seconds(station.base_duration,station.cut_shape)
+	else:
 		var error := Food.cook_error(station.inputs)
 		if error != "":
 			message = error; changed.emit(); return false
+		station.duration = Food.cook_seconds(station.base_duration,station.inputs,station.id)
 	station.state = "working"
 	station.remaining = station.duration
 	message = "%s 开始加工；可以同时使用其他工位。" % station.name
@@ -188,7 +214,7 @@ func unload(index: int) -> void:
 	if station.state != "loading": return
 	pantry.append_array(station.inputs)
 	station.inputs.clear()
-	station.state = "empty"
+	reset_empty_station(station)
 	message = "食材已退回食材架。"
 	changed.emit()
 
@@ -199,7 +225,7 @@ func collect(index: int) -> void:
 	var item: Dictionary = station.output
 	pantry.append(item)
 	station.output = {}
-	station.state = "empty"
+	reset_empty_station(station)
 	message = "%s 已放回食材架。" % item.name
 	changed.emit()
 
@@ -243,7 +269,7 @@ func tick(delta: float) -> void:
 		if station.state == "working":
 			station.remaining = maxf(0.0,station.remaining - delta)
 			if station.remaining <= 0.0:
-				station.output = Food.cut_item(station.inputs[0],uid()) if station.id == "board" else Food.cook(station.inputs,station.id,uid())
+				station.output = Food.cut_item(station.inputs[0],uid(),station.cut_shape) if station.id == "board" else Food.cook(station.inputs,station.id,uid())
 				station.inputs.clear()
 				station.state = "ready"
 				message = "%s 完成：%s。可直接拖动成品或收取。" % [station.name,station.output.name]

@@ -23,7 +23,7 @@ func setup(p_item: Dictionary, can_drag: bool, chosen: bool, font: Font, compact
 	var image := Art.new()
 	image.position = Vector2(7,5)
 	image.size = Vector2(size.x-14, size.y-45 if not compact else size.y-36)
-	image.setup(item.key,tint)
+	image.setup(item.key,tint,"food",0,item.get("shape",""))
 	add_child(image)
 	var name_label := Label.new()
 	name_label.position = Vector2(3,size.y-41 if not compact else size.y-32)
@@ -47,6 +47,10 @@ func setup(p_item: Dictionary, can_drag: bool, chosen: bool, font: Font, compact
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sub)
 	tooltip_text = "%s\n风味：%s" % [item.name," / ".join(item.tags)]
+	if item.kind == "dish" and item.has("ingredient_details"):
+		var prepared: Array = []
+		for detail in item.ingredient_details: prepared.append(detail.name)
+		tooltip_text += "\n食材：" + " + ".join(prepared)
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if not drag_enabled or item.is_empty(): return null

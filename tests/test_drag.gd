@@ -11,6 +11,23 @@ func find_card(node: Node, uid: int) -> Control:
 		var found := find_card(c,uid)
 		if found != null: return found
 	return null
+func find_button(node: Node, prefix: String) -> Button:
+	if node is Button and node.text.begins_with(prefix): return node
+	for c in node.get_children():
+		var found := find_button(c,prefix)
+		if found != null: return found
+	return null
+func click_button(button: Button) -> void:
+	if button == null or button.disabled:
+		failures += 1
+		printerr("Expected enabled cut button")
+		return
+	var pos := button.get_global_rect().get_center()
+	motion(pos,pos,false)
+	click_at(pos,true)
+	click_at(pos,false)
+	await process_frame
+	await process_frame
 func motion(pos: Vector2, last: Vector2, down: bool) -> void:
 	var event := InputEventMouseMotion.new()
 	event.position = pos
@@ -55,10 +72,24 @@ func run() -> void:
 		quit(1)
 		return
 	await drag(card.get_global_rect().get_center(),Vector2(246,465))
-	if scene.game.stations[0].state != "working":
+	if scene.game.stations[0].state != "loading":
 		failures += 1
 		printerr("Drag did not place tofu on board")
 	else:
+		var start_button := find_button(scene,"开始切配")
+		if start_button == null or not start_button.disabled:
+			failures+=1
+			printerr("Start should be disabled before selecting cut")
+		await click_button(find_button(scene,"切块"))
+		if scene.game.stations[0].cut_shape!="block":
+			failures+=1
+			printerr("Native cut option did not select block")
+		await click_button(find_button(scene,"开始切配"))
+		if scene.game.stations[0].state!="working":
+			failures+=1
+			printerr("Native start did not begin cutting")
+			quit(1)
+			return
 		scene.game.tick(3.0)
 		await process_frame
 		await process_frame

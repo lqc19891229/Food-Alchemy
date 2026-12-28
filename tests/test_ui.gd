@@ -23,7 +23,10 @@ func run() -> void:
 	var tofu: int = scene.game.pantry[0].uid
 	scene.select_item(tofu)
 	scene.selected_to_station(0)
-	check(scene.game.stations[0].state=="working","click-select fallback")
+	check(scene.game.stations[0].state=="loading","click-select fallback")
+	scene.game.select_cut(0,"block")
+	scene.game.start_station(0)
+	check(scene.game.stations[0].state=="working","start after cut selection")
 	scene.game.tick(3.0)
 	await process_frame
 	await process_frame

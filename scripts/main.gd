@@ -278,9 +278,10 @@ func build_stations() -> void:
 		put(p,root_ui,Rect2(24+i*466,331,460,285))
 		icon_art(p,Rect2(14,9,72,69),station.id,Color("b5c0bd"),"station")
 		txt(p,Rect2(92,11,260,32),station.name + "  ·  Lv.%d" % (game.upgrades[station.id]+1),21,TEXT)
-		var info := "单张生料，放入即切" if station.id == "board" else "最多 %d 张，装料后启动" % station.capacity
+		var info := "单张生料，选择切配形式" if station.id == "board" else "最多 %d 张，装料后启动" % station.capacity
 		txt(p,Rect2(92,43,278,24),info,14,MUTED)
 		var state_name: String = {"empty":"空闲","loading":"装料","working":"加工中","ready":"已完成"}[station.state]
+		if station.id == "board" and station.state == "loading": state_name = "待切配"
 		txt(p,Rect2(350,10,95,28),state_name,16,GREEN if station.state == "ready" else GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
 		var bay := panel(p,Rect2(12,79,436,113),Color("14232d"),Color("3e555f"),8)
 		if station.state == "ready":
@@ -291,6 +292,24 @@ func build_stations() -> void:
 		elif station.inputs.is_empty():
 			txt(bay,Rect2(12,15,412,45),"拖放食材到这里",22,Color("839ba7"),HORIZONTAL_ALIGNMENT_CENTER)
 			txt(bay,Rect2(12,63,412,27),"生料须先切配" if station.id != "board" else "切配完成后可送往炒锅或炖锅",14,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+		elif station.id == "board":
+			var raw: Dictionary = station.inputs[0]
+			food_card(bay,Rect2(8,6,103,100),raw,false,true)
+			if station.state == "loading":
+				# Only show forms actually supported by the loaded food.
+				var options: Dictionary = Food.cut_options(raw)
+				txt(bay,Rect2(122,3,305,23),"选择切法 · 细切可缩短后续烹饪",13,MUTED)
+				var j := 0
+				for shape in options:
+					var cut_time := Food.cut_seconds(station.base_duration,shape)
+					var label_text := "%s %.1fs" % [Food.CUT_FORMS[shape].label,cut_time]
+					btn(bay,Rect2(122+(j%2)*151,28+int(j/2.0)*39,146,34),label_text,game.select_cut.bind(i,shape),game.paused,station.cut_shape==shape)
+					j += 1
+			else:
+				var result_name: String = Food.CATALOG[raw.key].cuts[station.cut_shape]
+				txt(bay,Rect2(123,11,300,30),"%s → %s" % [raw.name,result_name],20,GREEN)
+				txt(bay,Rect2(123,45,300,24),Food.CUT_FORMS[station.cut_shape].label + " · 加工中",16,GOLD)
+				txt(bay,Rect2(123,75,300,24),"完成后取出，可继续烹饪",14,MUTED)
 		else:
 			for j in range(station.inputs.size()):
 				food_card(bay,Rect2(8+j*105,7,99,99),station.inputs[j],false,true)
@@ -301,7 +320,8 @@ func build_stations() -> void:
 		if station.state == "ready":
 			btn(p,Rect2(162,242,284,33),"收取成品",game.collect.bind(i),game.paused,true)
 		else:
-			btn(p,Rect2(162,242,138,33),"开始烹饪",game.start_station.bind(i),game.paused or station.state != "loading" or station.id == "board",true)
+			var can_start: bool = not game.paused and station.state == "loading" and (station.id != "board" or station.cut_shape != "")
+			btn(p,Rect2(162,242,138,33),"开始切配" if station.id == "board" else "开始烹饪",game.start_station.bind(i),not can_start,true)
 			btn(p,Rect2(310,242,136,33),"退回食材",game.unload.bind(i),game.paused or station.state != "loading")
 
 func build_pantry() -> void:
@@ -404,7 +424,7 @@ func build_guide() -> void:
 	var p := panel(layer,Rect2(143,72,1154,756),Color("21343e"),Color("a18d69"),14)
 	txt(p,Rect2(29,16,830,46),"航行手册 · 厨房指南",31,GOLD)
 	btn(p,Rect2(965,21,160,42),"关闭  [Esc]",show_guide,false,true)
-	txt(p,Rect2(30,81,1094,65),"① 补给机抽取食材   ② 生料拖去菜板切配   ③ 切配食材与调料放入锅，点击开始   ④ 拖动成品给食客。\n菜板、炒锅和炖锅同时计时；完成后会等待取出。可点击卡牌再按工位按钮操作。",17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
+	txt(p,Rect2(30,81,1094,65),"① 补给机抽取食材   ② 生料放入菜板，选择切法并开始   ③ 切配食材与调料放入锅，点击开始   ④ 拖动成品给食客。\n菜板、炒锅和炖锅同时计时；完成后会等待取出。可点击卡牌再按工位按钮操作。",17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
 	txt(p,Rect2(30,163,1094,34),"可发现的菜谱  ·  非固定配方也会生成星际小炒 / 星际热汤",22,GOLD)
 	for i in range(Food.RECIPES.size()):
 		var recipe: Dictionary = Food.RECIPES[i]
@@ -425,6 +445,8 @@ func update_timers() -> void:
 		var station: Dictionary = game.stations[i]
 		station_bars[i].value = 1.0 if station.state == "ready" else (1.0 - station.remaining/station.duration if station.state == "working" else 0.0)
 		station_times[i].text = "剩余 %.1f 秒" % station.remaining if station.state == "working" else ("加工完成" if station.state == "ready" else "加工耗时 %.1f 秒" % station.duration)
+		if station.id == "board" and station.state == "loading" and station.cut_shape == "":
+			station_times[i].text = "请选择切配形式"
 	for i in range(mini(guest_bars.size(),game.guests.size())):
 		var g: Dictionary = game.guests[i]
 		guest_bars[i].value = g.patience/g.max_patience if g.status == "waiting" else (1.0 if g.status=="served" else 0.0)
