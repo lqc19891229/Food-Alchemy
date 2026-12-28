@@ -38,6 +38,10 @@ func run() -> void:
 	for item in scene.game.pantry:
 		if item.key=="beanpaste": spice=item.uid
 	scene.drop_station(spice,1)
+	await process_frame
+	await process_frame
+	check(not scene.station_previews[1].is_empty() and scene.station_previews[1].name=="麻婆豆腐","recipe preview before cooking")
+	check(scene.station_times[1].text.contains("分"),"preview shows recipe points")
 	scene.game.start_station(1)
 	scene.game.tick(6.0)
 	await process_frame
@@ -51,6 +55,10 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(scene.guide_open,"guide overlay")
+	scene.change_guide_page(1)
+	await process_frame
+	await process_frame
+	check(scene.guide_page==1,"recipe guide pagination")
 	scene.show_guide()
 	scene.game.finish_early()
 	await process_frame

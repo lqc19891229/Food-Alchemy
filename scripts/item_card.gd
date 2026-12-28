@@ -40,7 +40,7 @@ func setup(p_item: Dictionary, can_drag: bool, chosen: bool, font: Font, compact
 	sub.position = Vector2(2,size.y-20 if not compact else size.y-15)
 	sub.size = Vector2(size.x-4,17)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.text = "料理 · %d星" % item.get("quality",1) if item.kind == "dish" else ("待切配" if item.state == "raw" else ("已切配" if item.state == "cut" else ("调料" if item.kind == "spice" else "可烹饪")))
+	sub.text = "%d分 · %d星" % [item.get("points",10),item.get("quality",1)] if item.kind == "dish" else ("待切配" if item.state == "raw" else ("已切配" if item.state == "cut" else ("调料" if item.kind == "spice" else "可烹饪")))
 	sub.add_theme_font_override("font",font)
 	sub.add_theme_font_size_override("font_size",12 if not compact else 10)
 	sub.add_theme_color_override("font_color",tint)
@@ -51,6 +51,7 @@ func setup(p_item: Dictionary, can_drag: bool, chosen: bool, font: Font, compact
 		var prepared: Array = []
 		for detail in item.ingredient_details: prepared.append(detail.name)
 		tooltip_text += "\n食材：" + " + ".join(prepared)
+		tooltip_text += "\n%d 分 · %d次热加工 · %s" % [item.get("points",10),item.get("heat_steps",1),"经典菜谱" if item.get("recognized",false) else "创意料理"]
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if not drag_enabled or item.is_empty(): return null

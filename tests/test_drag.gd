@@ -117,7 +117,32 @@ func run() -> void:
 					printerr("Cooking did not finish")
 				else:
 					var dish := find_card(scene,int(scene.game.stations[1].output.uid))
-					await drag(dish.get_global_rect().get_center(),Vector2(245,200))
+					await drag(dish.get_global_rect().get_center(),Vector2(1180,465))
+					if scene.game.stations[2].state != "loading":
+						failures+=1
+						printerr("Native drag did not transfer completed dish to pot")
+						quit(1)
+						return
+					var stock_uid := -1
+					for item in scene.game.pantry:
+						if item.key=="stock": stock_uid=item.uid
+					var stock_card := find_card(scene,stock_uid)
+					await drag(stock_card.get_global_rect().get_center(),Vector2(1180,465))
+					if not scene.game.start_station(2):
+						failures+=1
+						printerr("Recook could not start")
+						quit(1)
+						return
+					scene.game.tick(9.0)
+					await process_frame
+					await process_frame
+					if scene.game.stations[2].state!="ready" or scene.game.stations[2].output.heat_steps!=2:
+						failures+=1
+						printerr("Second cooking stage did not finish")
+						quit(1)
+						return
+					var final_card := find_card(scene,int(scene.game.stations[2].output.uid))
+					await drag(final_card.get_global_rect().get_center(),Vector2(245,200))
 					if scene.game.guests[0].status != "served":
 						failures+=1
 						printerr("Native drag did not serve guest")

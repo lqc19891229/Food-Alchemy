@@ -18,6 +18,8 @@ var ui_font: SystemFont
 var selected_uid := -1
 var needs_refresh := true
 var guide_open := false
+var guide_page := 0
+var station_previews: Array = []
 var station_bars: Array = []
 var station_times: Array = []
 var guest_bars: Array = []
@@ -58,6 +60,7 @@ func reset_game() -> void:
 	game.changed.connect(mark_refresh)
 	selected_uid = -1
 	guide_open = false
+	guide_page = 0
 	spin_left = 0.60
 	spin_step = 0.0
 	mark_refresh()
@@ -209,7 +212,7 @@ func rebuild() -> void:
 	root_ui.name = "Interface"
 	root_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	put(root_ui,self,Rect2(0,0,1440,900))
-	station_bars.clear(); station_times.clear(); guest_bars.clear(); guest_times.clear(); slot_previews.clear()
+	station_bars.clear(); station_times.clear(); station_previews.clear(); guest_bars.clear(); guest_times.clear(); slot_previews.clear()
 	build_header()
 	build_guests()
 	build_stations()
@@ -229,7 +232,7 @@ func build_header() -> void:
 	txt(root_ui,Rect2(610,13,145,23),"金币  %d" % game.coins,19,GOLD)
 	txt(root_ui,Rect2(610,40,165,21),"口碑  %d / 4" % maxi(0,game.reputation),15,GREEN if game.reputation > 1 else RED)
 	txt(root_ui,Rect2(782,15,166,22),"满意食客  %d / 6" % game.total_happy,18,TEXT)
-	txt(root_ui,Rect2(782,40,166,20),"累计上菜  %d" % game.total_served,14,MUTED)
+	txt(root_ui,Rect2(782,40,166,20),"累计料理分  %d" % game.total_points,14,MUTED)
 	btn(root_ui,Rect2(1005,19,125,39),"料理指南",show_guide)
 	btn(root_ui,Rect2(1141,19,122,39),"继续 [空格]" if game.paused else "暂停 [空格]",game.toggle_pause,game.phase != "service")
 	btn(root_ui,Rect2(1275,19,140,39),"提前结算",game.finish_early,game.phase != "service")
@@ -259,7 +262,9 @@ func build_guests() -> void:
 			else:
 				var selected: Dictionary = game.find_item(selected_uid)
 				var hint := "拖入成品料理"
-				if not selected.is_empty() and selected.kind == "dish": hint = "预计满意度 %d%%" % Food.score(selected,g)
+				if not selected.is_empty() and selected.kind == "dish":
+					var rating := Food.score(selected,g)
+					hint = "预计 %d%% · %d分" % [rating,Food.earned_points(selected,rating)]
 				txt(p,Rect2(132,101,175,27),hint,14,MUTED)
 				btn(p,Rect2(310,98,132,35),"上菜",selected_to_guest.bind(i),selected_uid<0 or not guest_accept(selected_uid,i),true)
 		var pb := bar(p,Rect2(15,146,430,10),GREEN if g.status != "missed" else RED)
@@ -271,6 +276,10 @@ func build_stations() -> void:
 	txt(root_ui,Rect2(800,296,613,25),"独立计时  ·  成品不会烧焦，取出后继续使用",15,MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in range(3):
 		var station: Dictionary = game.stations[i]
+		var preview: Dictionary = {}
+		if station.id != "board" and not station.inputs.is_empty():
+			preview = Food.cook(station.inputs,station.id,-1)
+		station_previews.append(preview)
 		var p := Target.new()
 		p.add_theme_stylebox_override("panel",style(PANEL,EDGE,14))
 		p.accept_drop = station_accept.bind(i)
@@ -278,7 +287,9 @@ func build_stations() -> void:
 		put(p,root_ui,Rect2(24+i*466,331,460,285))
 		icon_art(p,Rect2(14,9,72,69),station.id,Color("b5c0bd"),"station")
 		txt(p,Rect2(92,11,260,32),station.name + "  ·  Lv.%d" % (game.upgrades[station.id]+1),21,TEXT)
-		var info := "单张生料，选择切配形式" if station.id == "board" else "最多 %d 张，装料后启动" % station.capacity
+		var info := "单张生料，选择切配形式" if station.id == "board" else "最多 %d 张，可复烹一次" % station.capacity
+		if not preview.is_empty():
+			info = "%s · %d 分" % ["经典菜谱" if preview.recognized else "创意料理",preview.points]
 		txt(p,Rect2(92,43,278,24),info,14,MUTED)
 		var state_name: String = {"empty":"空闲","loading":"装料","working":"加工中","ready":"已完成"}[station.state]
 		if station.id == "board" and station.state == "loading": state_name = "待切配"
@@ -288,7 +299,10 @@ func build_stations() -> void:
 			food_card(bay,Rect2(8,6,103,100),station.output,true,true)
 			txt(bay,Rect2(123,10,300,30),station.output.name,21,GREEN)
 			txt(bay,Rect2(123,42,300,27),"  /  ".join(station.output.tags),14,GOLD)
-			txt(bay,Rect2(123,75,300,25),"拖动成品，或点击收取到食材架",14,MUTED)
+			var result_hint := "拖动成品，或点击收取到食材架"
+			if station.output.kind == "dish":
+				result_hint = "%d分 · %d道热加工 · %s" % [station.output.points,station.output.heat_steps,"可复烹一次" if station.output.heat_steps==1 else "可上菜"]
+			txt(bay,Rect2(123,75,300,25),result_hint,14,GOLD if station.output.kind=="dish" else MUTED)
 		elif station.inputs.is_empty():
 			txt(bay,Rect2(12,15,412,45),"拖放食材到这里",22,Color("839ba7"),HORIZONTAL_ALIGNMENT_CENTER)
 			txt(bay,Rect2(12,63,412,27),"生料须先切配" if station.id != "board" else "切配完成后可送往炒锅或炖锅",14,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
@@ -320,7 +334,7 @@ func build_stations() -> void:
 		if station.state == "ready":
 			btn(p,Rect2(162,242,284,33),"收取成品",game.collect.bind(i),game.paused,true)
 		else:
-			var can_start: bool = not game.paused and station.state == "loading" and (station.id != "board" or station.cut_shape != "")
+			var can_start: bool = not game.paused and station.state == "loading" and (station.cut_shape != "" if station.id=="board" else Food.cook_error(station.inputs,station.id)=="")
 			btn(p,Rect2(162,242,138,33),"开始切配" if station.id == "board" else "开始烹饪",game.start_station.bind(i),not can_start,true)
 			btn(p,Rect2(310,242,136,33),"退回食材",game.unload.bind(i),game.paused or station.state != "loading")
 
@@ -399,12 +413,12 @@ func build_results() -> void:
 	var title := "航程成功" if game.phase == "won" else "航程结束" if game.phase == "failed" else "第 %d 站 · 营业结算" % game.day
 	txt(p,Rect2(28,20,964,50),title,34,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
 	txt(p,Rect2(29,75,962,37),game.message,19,TEXT,HORIZONTAL_ALIGNMENT_CENTER)
-	var stats := ["满意食客\n%d / 3" % game.day_happy,"本轮收入\n+%d 金币" % game.day_earned,"剩余口碑\n%d / 4" % maxi(0,game.reputation),"累计满意\n%d / 6" % game.total_happy]
+	var stats := ["满意食客\n%d / 3" % game.day_happy,"本轮收入\n+%d 金币" % game.day_earned,"剩余口碑\n%d / 4" % maxi(0,game.reputation),"本轮料理分\n%d" % game.day_points]
 	for i in range(stats.size()):
 		var tile := panel(p,Rect2(30+i*243,127,232,97),Color("162630"),EDGE,9)
 		txt(tile,Rect2(5,8,222,78),stats[i],22,GOLD if i==1 else TEXT,HORIZONTAL_ALIGNMENT_CENTER)
 	if final:
-		txt(p,Rect2(30,258,960,130),"星际航线结束\n累计上菜 %d 份 · 满意食客 %d 位 · 余款 %d 金币" % [game.total_served,game.total_happy,game.coins],24,TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+		txt(p,Rect2(30,258,960,130),"星际航线结束 · 总料理分 %d\n累计上菜 %d 份 · 满意食客 %d 位 · 余款 %d 金币" % [game.total_points,game.total_served,game.total_happy,game.coins],24,TEXT,HORIZONTAL_ALIGNMENT_CENTER)
 		txt(p,Rect2(30,399,960,60),"目标：在三次营业中服务至少六位满意食客，并保住口碑。",18,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
 		btn(p,Rect2(230,537,560,61),"开启新的航程",reset_game,false,true)
 	else:
@@ -419,23 +433,33 @@ func build_results() -> void:
 		btn(p,Rect2(30,527,960,62),"前往下一站  /  重新抽取食材",game.next_day,false,true)
 		txt(p,Rect2(30,599,960,37),"未使用的食材在离站时清空；升级和金币保留。",15,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
 
+func change_guide_page(delta: int) -> void:
+	guide_page = clampi(guide_page+delta,0,ceili(Food.RECIPES.size()/10.0)-1)
+	mark_refresh()
+
 func build_guide() -> void:
 	var layer := overlay()
 	var p := panel(layer,Rect2(143,72,1154,756),Color("21343e"),Color("a18d69"),14)
 	txt(p,Rect2(29,16,830,46),"航行手册 · 厨房指南",31,GOLD)
 	btn(p,Rect2(965,21,160,42),"关闭  [Esc]",show_guide,false,true)
-	txt(p,Rect2(30,81,1094,65),"① 补给机抽取食材   ② 生料放入菜板，选择切法并开始   ③ 切配食材与调料放入锅，点击开始   ④ 拖动成品给食客。\n菜板、炒锅和炖锅同时计时；完成后会等待取出。可点击卡牌再按工位按钮操作。",17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
-	txt(p,Rect2(30,163,1094,34),"可发现的菜谱  ·  非固定配方也会生成星际小炒 / 星际热汤",22,GOLD)
-	for i in range(Food.RECIPES.size()):
+	txt(p,Rect2(30,81,1094,65),"切配生料 → 装入锅中，预览料理 → 启动烹饪 → 上菜。\n一次完成的菜可拖入另一口锅并加入新料复烹；不符合经典配方也能做出有名称的创意料理。",17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
+	var page_count := ceili(Food.RECIPES.size()/10.0)
+	txt(p,Rect2(30,163,700,34),"经典菜谱 · 精确食材 / 切法 / 调料",22,GOLD)
+	btn(p,Rect2(795,163,100,34),"上一页",change_guide_page.bind(-1),guide_page==0)
+	txt(p,Rect2(902,163,110,34),"%d / %d" % [guide_page+1,page_count],17,TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+	btn(p,Rect2(1024,163,100,34),"下一页",change_guide_page.bind(1),guide_page>=page_count-1)
+	for j in range(10):
+		var i := guide_page*10+j
+		if i >= Food.RECIPES.size(): break
 		var recipe: Dictionary = Food.RECIPES[i]
-		var names: Array = []
-		for key in recipe.need: names.append(Food.CATALOG[key].name)
-		var x := 30+(i%2)*550
-		var y := 207+int(i/2.0)*66
+		var x := 30+(j%2)*550
+		var y := 207+int(j/2.0)*66
 		var tile := panel(p,Rect2(x,y,532,57),Color("182a34"),EDGE,7)
-		txt(tile,Rect2(11,4,220,26),recipe.name,18,TEXT)
-		txt(tile,Rect2(11,29,505,23),"%s  ·  %s" % ["炒锅" if recipe.station=="wok" else "炖锅"," + ".join(names)],15,MUTED)
-	txt(p,Rect2(30,553,1094,104),"食客满意度由风味匹配、料理品质和忌口共同计算。70% 及以上为满意。\n等待过久或不满意会损失口碑。三站累计至少 6 位满意食客且口碑未耗尽即可获胜。\n游戏内金币仅用于升级。打开本手册时暂停计时。",17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
+		txt(tile,Rect2(11,4,375,26),recipe.name,18,TEXT)
+		txt(tile,Rect2(397,4,124,26),"进阶·复烹" if recipe.has("from") else "经典",14,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
+		var desc := txt(tile,Rect2(11,29,505,23),Food.recipe_description(recipe),14,MUTED)
+		desc.tooltip_text = Food.recipe_description(recipe)
+	txt(p,Rect2(30,553,1094,104),"料理分由食材、不同调料、切配与热加工工序、经典菜谱奖励组成；重复同种调料不会增加分数。\n上菜获得的分数 = 料理分 × 满意度。高分料理带来更多金币；满意度 70% 及以上计入通关目标。\n打开手册会暂停时间。",17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
 	btn(p,Rect2(30,685,1094,47),"返回厨房",show_guide,false,true)
 
 func update_timers() -> void:
@@ -447,7 +471,14 @@ func update_timers() -> void:
 		station_times[i].text = "剩余 %.1f 秒" % station.remaining if station.state == "working" else ("加工完成" if station.state == "ready" else "加工耗时 %.1f 秒" % station.duration)
 		if station.id == "board" and station.state == "loading" and station.cut_shape == "":
 			station_times[i].text = "请选择切配形式"
+		if station.id != "board" and station.state in ["loading","working"] and i < station_previews.size():
+			var preview: Dictionary = station_previews[i]
+			if not preview.is_empty():
+				station_times[i].text = "%s · %d分 · %.1fs" % [preview.name,preview.points,station.remaining if station.state=="working" else station.duration]
+				station_times[i].tooltip_text = station_times[i].text
+			elif station.state=="loading":
+				station_times[i].text = Food.cook_error(station.inputs,station.id)
 	for i in range(mini(guest_bars.size(),game.guests.size())):
 		var g: Dictionary = game.guests[i]
 		guest_bars[i].value = g.patience/g.max_patience if g.status == "waiting" else (1.0 if g.status=="served" else 0.0)
-		guest_times[i].text = "耐心剩余 %.0f 秒" % g.patience if g.status=="waiting" else ("将在 %.0f 秒后到站" % maxf(0.0,g.arrival-game.elapsed) if g.status=="incoming" else ("满意度 %d%%" % g.score if g.status=="served" else "离店"))
+		guest_times[i].text = "耐心剩余 %.0f 秒" % g.patience if g.status=="waiting" else ("将在 %.0f 秒后到站" % maxf(0.0,g.arrival-game.elapsed) if g.status=="incoming" else ("满意度 %d%% · +%d分" % [g.score,g.points] if g.status=="served" else "离店"))

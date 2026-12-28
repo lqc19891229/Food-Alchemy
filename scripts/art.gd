@@ -106,7 +106,7 @@ func _draw() -> void:
 			var p := Vector2(cos(a),sin(a))*13.0
 			draw_rect(Rect2(p-Vector2(5,4),Vector2(10,8)),Color("f1cb8a"))
 			draw_circle(p+Vector2(3,1),2,Color("78ad78"))
-	elif key in ["salt","beanpaste","garlic","stock","pepper","chili"]:
+	elif key in ["salt","beanpaste","garlic","stock","pepper","chili","sugar","vinegar","soy"]:
 		if key == "chili":
 			draw_colored_polygon(PackedVector2Array([Vector2(-30,10),Vector2(-11,8),Vector2(0,-10),Vector2(23,-13),Vector2(26,0),Vector2(13,14),Vector2(-8,19)]),tint)
 			draw_line(Vector2(21,-12),Vector2(29,-21),Color("7daa6e"),4.0,true)

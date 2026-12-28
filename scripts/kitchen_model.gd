@@ -10,6 +10,8 @@ var coins := 0
 var reputation := 4
 var total_happy := 0
 var total_served := 0
+var total_points := 0
+var day_points := 0
 var day_happy := 0
 var day_served := 0
 var day_earned := 0
@@ -47,6 +49,7 @@ func prepare_day() -> void:
 	day_happy = 0
 	day_served = 0
 	day_earned = 0
+	day_points = 0
 	day_missed = 0
 	rerolls = 2 + bonus_rolls
 	locks = [false,false,false]
@@ -69,6 +72,14 @@ func roll_column(index: int) -> Array:
 	for i in range(4):
 		var chosen := rng.randi_range(0, pool.size() - 1)
 		result.append(pool.pop_at(chosen))
+	# The larger seasoning pool still always provides one spicy option.
+	if index == 2:
+		var spicy := false
+		for key in result:
+			if Food.CATALOG[key].tags.has("麻辣"): spicy = true
+		if not spicy:
+			var options := ["chili","beanpaste","pepper"]
+			result[rng.randi_range(0,result.size()-1)] = options[rng.randi_range(0,options.size()-1)]
 	return result
 
 func make_guests() -> Array:
@@ -95,6 +106,7 @@ func make_guests() -> Array:
 		g.patience = 75.0 - (day-1)*5.0
 		g.max_patience = g.patience
 		g.score = -1
+		g.points = 0
 		g.dish = ""
 		result.append(g)
 	return result
@@ -151,8 +163,12 @@ func drop_error(item_uid: int, index: int) -> String:
 	if station.inputs.size() >= station.capacity: return "工位已满"
 	if station.id == "board":
 		if not Food.can_cut(item): return "这个食材不需要再切配"
+	elif item.kind == "dish":
+		if not Food.can_recook(item,station.id): return "复烹需使用另一口锅，且最多复烹一次"
+		for input in station.inputs:
+			if input.kind=="dish": return "每次只能复烹一道成品"
 	elif not Food.can_cook(item):
-		return "生食材需要先在菜板切配" if item.state == "raw" else "成品料理请直接上菜"
+		return "生食材需要先在菜板切配"
 	return ""
 
 func place(item_uid: int, index: int) -> bool:
@@ -198,7 +214,7 @@ func start_station(index: int) -> bool:
 			message = "请先选择切配形式"; changed.emit(); return false
 		station.duration = Food.cut_seconds(station.base_duration,station.cut_shape)
 	else:
-		var error := Food.cook_error(station.inputs)
+		var error := Food.cook_error(station.inputs,station.id)
 		if error != "":
 			message = error; changed.emit(); return false
 		station.duration = Food.cook_seconds(station.base_duration,station.inputs,station.id)
@@ -246,7 +262,11 @@ func serve(item_uid: int,index: int) -> bool:
 	guest.score = rating
 	guest.dish = dish.name
 	guest.status = "served"
-	var payment := 4 + int(floor(rating / 10.0))
+	var points := Food.earned_points(dish,rating)
+	guest.points = points
+	total_points += points
+	day_points += points
+	var payment := 4 + int(floor(rating / 10.0)) + int(floor(points / 12.0))
 	coins += payment
 	day_earned += payment
 	total_served += 1
@@ -256,7 +276,7 @@ func serve(item_uid: int,index: int) -> bool:
 		day_happy += 1
 	else:
 		reputation -= 1
-	message = "%s 收到%s：满意度 %d%%，收入 +%d。" % [guest.name,dish.name,rating,payment]
+	message = "%s 收到%s：满意度 %d%%，料理分 +%d，收入 +%d。" % [guest.name,dish.name,rating,points,payment]
 	check_end()
 	changed.emit()
 	return true
