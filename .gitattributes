@@ -1,2 +1,0 @@
-# Preserve exact CSV bytes (including BOM and spreadsheet line endings) for source hashes.
-data/tables/*.csv -text

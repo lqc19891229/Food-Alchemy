@@ -1,5 +1,0 @@
-﻿id,name,base_seconds,capacity,upgrade_name,upgrade_description,upgrade_base_cost,upgrade_cost_step,max_upgrade,time_multiplier,extra_rerolls
-board,菜板,2.2,1,锋利菜刀,菜板加工时间减少 20%,10,5,3,0.8,0
-wok,炒锅,5,4,高效灶台,炒锅加工时间减少 20%,10,5,3,0.8,0
-pot,炖锅,8,4,高压炖锅,炖锅加工时间减少 20%,10,5,3,0.8,0
-supply,补给机,0,0,补给扩容,每站增加一次重抽,10,5,3,1,1

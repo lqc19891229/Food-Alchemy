@@ -1,34 +1,19 @@
-; Engine configuration file.
-; It's best edited using the editor UI and not directly,
-; since the parameters that go here are not all obvious.
-;
-; Format:
-;   [section] ; section goes between []
-;   param=value ; assign values to parameters
-
+; Food Alchemy — Godot 4.6 compatible
 config_version=5
 
 [application]
-
-config/name="食神号 · Wok Express"
-config/description="星际料理经营肉鸽原型"
-run/main_scene="res://scenes/main.tscn"
+config/name="食物炼金术 | Food Alchemy"
+run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [display]
-
-window/size/viewport_width=1440
-window/size/viewport_height=900
-window/size/window_width_override=1280
-window/size/window_height_override=800
+window/size/viewport_width=1360
+window/size/viewport_height=820
+window/size/window_width_override=1360
+window/size/window_height_override=820
 window/stretch/mode="canvas_items"
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/wok_data/plugin.cfg")
-
 [rendering]
-
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.035, 0.063, 0.09, 1)
+environment/defaults/default_clear_color=Color(0.043,0.071,0.082,1)
