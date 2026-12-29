@@ -1,30 +1,31 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_lmnrx"]
-[ext_resource type="Resource" path="res://data/ingredients/cabbage.tres" id="2_1m5tv"]
-[ext_resource type="Resource" path="res://data/seasonings/vinegar.tres" id="3_r5eun"]
-[ext_resource type="Resource" path="res://data/seasonings/salt.tres" id="4_pmv0h"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_kq67p"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_8mkq1"]
+[ext_resource type="Resource" path="res://data/ingredients/cabbage.tres" id="2_bt50h"]
+[ext_resource type="Resource" path="res://data/seasonings/vinegar.tres" id="3_7j8jm"]
+[ext_resource type="Resource" path="res://data/seasonings/salt.tres" id="4_xtlna"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_nluvh"]
 
-[sub_resource type="Resource" id="Resource_g2a4q"]
+[sub_resource type="Resource" id="Resource_4rb70"]
 resource_name = "白菜"
-script = ExtResource("1_lmnrx")
-ingredient = ExtResource("2_1m5tv")
+script = ExtResource("1_8mkq1")
+ingredient = ExtResource("2_bt50h")
 shape_id = "segment"
 
-[sub_resource type="Resource" id="Resource_u6a33"]
+[sub_resource type="Resource" id="Resource_yv8nd"]
 resource_name = "陈醋"
-script = ExtResource("1_lmnrx")
-ingredient = ExtResource("3_r5eun")
+script = ExtResource("1_8mkq1")
+ingredient = ExtResource("3_7j8jm")
 
-[sub_resource type="Resource" id="Resource_rrdhq"]
+[sub_resource type="Resource" id="Resource_oegyu"]
 resource_name = "食盐"
-script = ExtResource("1_lmnrx")
-ingredient = ExtResource("4_pmv0h")
+script = ExtResource("1_8mkq1")
+ingredient = ExtResource("4_xtlna")
 
 [resource]
 resource_name = "醋溜白菜"
-script = ExtResource("5_kq67p")
+script = ExtResource("5_nluvh")
 id = "vinegar_cabbage"
 display_name = "醋溜白菜"
-inputs = Array[ExtResource("1_lmnrx")]([SubResource("Resource_g2a4q"), SubResource("Resource_u6a33"), SubResource("Resource_rrdhq")])
+cuisine_id = "shandong"
+inputs = Array[ExtResource("1_8mkq1")]([SubResource("Resource_4rb70"), SubResource("Resource_yv8nd"), SubResource("Resource_oegyu")])

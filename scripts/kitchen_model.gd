@@ -6,6 +6,10 @@ const Journal = preload("res://scripts/recipe_journal.gd")
 signal changed
 signal recipe_discovered(id: String, dish_name: String)
 var journal: Journal
+var cuisine_id := ""
+var recipe_db: WokGameDatabase
+## Verified disjoint example servings for the current draw (not consumed or revealed).
+var guest_solutions: Array = []
 const MAX_DAY := 3
 const SHIFT_SECONDS := 110.0
 var rng := RandomNumberGenerator.new()
@@ -34,7 +38,11 @@ var next_uid := 1
 var message := "锁定满意的补给转轮，或重抽后开始营业。"
 var upgrades := {"board":0,"wok":0,"pot":0,"supply":0}
 
-func _init(seed_value: int = -1, profile: Journal = null) -> void:
+func _init(seed_value: int = -1, profile: Journal = null, selected_cuisine: String = "") -> void:
+	cuisine_id = selected_cuisine
+	if cuisine_id!="":
+		recipe_db = Food.DATABASE.for_cuisine(cuisine_id)
+		assert(recipe_db!=null,"Unknown cuisine")
 	journal = profile if profile!=null else Journal.new()
 	if seed_value < 0:
 		rng.randomize()
@@ -63,6 +71,7 @@ func prepare_day() -> void:
 	for i in range(3):
 		reels[i] = roll_column(i)
 	guests = make_guests()
+	if recipe_db!=null: fit_guest_preferences()
 	message = "查看食客偏好，锁定满意的转轮后开始营业。"
 	changed.emit()
 
@@ -72,7 +81,14 @@ func new_station(id: String) -> Dictionary:
 	return {"id":id,"name":data.name,"base_duration":base,"duration":base,"cut_shape":"","capacity":data.capacity,"inputs":[],"output":{},"state":"empty","remaining":0.0}
 
 func roll_column(index: int) -> Array:
-	return Supply.roll_column(Food.POOLS[index],Food.CATALOG,index,rng)
+	return Supply.roll_column(supply_pools()[index],Food.CATALOG,index,rng,cuisine_id)
+
+func supply_pools() -> Array:
+	return recipe_db.pools if recipe_db!=null else Food.POOLS
+
+func cuisine_name() -> String:
+	var entry := Food.DATABASE.cuisine_by_id(cuisine_id)
+	return entry.display_name if entry!=null else "全部菜系"
 
 func make_guests() -> Array:
 	var templates: Array = Food.GUEST_TEMPLATES
@@ -91,6 +107,8 @@ func make_guests() -> Array:
 	var result: Array = []
 	for i in range(3):
 		var g: Dictionary = templates[order[i]].duplicate(true)
+		g.base_needs = g.needs.duplicate()
+		g.base_avoid = g.avoid
 		g.status = "waiting" if i < 2 else "incoming"
 		g.arrival = 0.0 if i < 2 else float(Food.BALANCE.guest_arrival_delay)
 		g.patience = maxf(1.0,float(g.base_patience)-(day-1)*float(g.patience_loss_per_day))
@@ -100,6 +118,52 @@ func make_guests() -> Array:
 		g.dish = ""
 		result.append(g)
 	return result
+
+## Build four disjoint candidate sets (one card from each column). Choose
+## either heating station for each guest. If a profile cannot be satisfied,
+## adapt its requested tags before service; keep the customer identity.
+## Three guests always have separate material sets, even after lock/reroll.
+func fit_guest_preferences() -> void:
+	guest_solutions.clear()
+	var groups: Array = []
+	for j in range(Supply.REEL_SIZE):
+		var cards: Array = []
+		for i in range(3):
+			var card := Food.make_item(reels[i][j],-1)
+			var cuts := Food.cut_options(card)
+			if not cuts.is_empty(): card = Food.cut_item(card,-1,cuts.keys()[0])
+			cards.append(card)
+		var variants: Array = []
+		for station in ["wok","pot"]:
+			var usable_cards := cards.slice(0,int(Food.EQUIPMENT[station].capacity))
+			var dish := Food.cook(usable_cards,station,-1,recipe_db)
+			variants.append({"dish":dish,"station":station,"cards":usable_cards})
+		groups.append(variants)
+	# Pick independent sets, preferring the original taste and avoiding taboos.
+	for guest in guests:
+		guest.needs = guest.base_needs.duplicate()
+		guest.avoid = guest.base_avoid
+		var best: Dictionary = {}
+		var best_group := -1
+		var best_rating := -1
+		for i in range(groups.size()):
+			for candidate in groups[i]:
+				var rating := Food.score(candidate.dish,guest)
+				if rating>best_rating:
+					best_rating = rating
+					best = candidate
+					best_group = i
+		groups.remove_at(best_group)
+		if best_rating<70:
+			var matched: Array = []
+			for tag in guest.base_needs:
+				if best.dish.tags.has(tag): matched.append(tag)
+			for tag in best.dish.tags:
+				if matched.size()>=2: break
+				if not matched.has(tag): matched.append(tag)
+			guest.needs = matched
+			if best.dish.tags.has(guest.avoid): guest.avoid = ""
+		guest_solutions.append(best)
 
 func lock_reel(index: int) -> void:
 	if phase != "supply" or index < 0 or index > 2: return
@@ -112,7 +176,8 @@ func reroll() -> bool:
 	for i in range(3):
 		if not locks[i]: reels[i] = roll_column(i)
 	rerolls -= 1
-	message = "补给已更新；锁定的转轮不会变化。"
+	if recipe_db!=null: fit_guest_preferences()
+	message = "补给已更新；锁定的转轮不会变化。食客偏好已匹配当前补给。" if recipe_db!=null else "补给已更新；锁定的转轮不会变化。"
 	changed.emit()
 	return true
 
@@ -296,7 +361,7 @@ func tick(delta: float) -> void:
 		if station.state == "working":
 			station.remaining = maxf(0.0,station.remaining - delta)
 			if station.remaining <= 0.0:
-				station.output = Food.cut_item(station.inputs[0],uid(),station.cut_shape) if station.id == "board" else Food.cook(station.inputs,station.id,uid())
+				station.output = Food.cut_item(station.inputs[0],uid(),station.cut_shape) if station.id == "board" else Food.cook(station.inputs,station.id,uid(),recipe_db)
 				station.inputs.clear()
 				station.state = "ready"
 				message = "%s 完成：%s。可直接拖动成品或收取。" % [station.name,station.output.name]

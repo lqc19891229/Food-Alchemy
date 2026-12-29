@@ -5,11 +5,11 @@ extends RefCounted
 const Store = preload("res://tools/resource_store.gd")
 const Importer = preload("res://tools/data_importer.gd")
 const Recipe = preload("res://scripts/data/recipe_resource.gd")
-const TABLES := ["ingredients.csv","ingredient_cuts.csv","cut_forms.csv","recipes.csv","equipment.csv","guests.csv","balance.csv"]
+const TABLES := ["cuisines.csv","ingredients.csv","ingredient_cuts.csv","cut_forms.csv","recipes.csv","equipment.csv","guests.csv","balance.csv"]
 
 static func export_tables(folder: String = Importer.TABLE_DIR, output: String = Importer.OUTPUT) -> Dictionary:
 	var current := Store.load_index(output)
-	if current==null or current.schema_version!=2:
+	if current==null or current.schema_version!=3:
 		return {"errors":["尚未生成独立 Resource，请先导入 CSV。"]}
 	for file in TABLES:
 		if not current.source_hashes.has(file) or Store.current_hash(folder.path_join(file))!=current.source_hashes[file]:
@@ -48,10 +48,14 @@ static func export_tables(folder: String = Importer.TABLE_DIR, output: String = 
 	return {"errors":[],"data":Store.load_index(output)}
 
 static func _rows(db: Resource) -> Dictionary:
+	var cuisines: Array = []
 	var ingredients: Array = []
 	var cuts: Array = []
 	var recipes: Array = []
 	var problems: Array = []
+	for entry in db.cuisine_entries:
+		if entry==null: problems.append("索引含空菜系 Resource"); continue
+		cuisines.append(entry.as_cuisine())
 	var ids: Dictionary = {}
 	var recipe_ids: Dictionary = {}
 	for entry in db.ingredient_entries:
@@ -59,7 +63,7 @@ static func _rows(db: Resource) -> Dictionary:
 			problems.append("索引含空食材 Resource"); continue
 		if ids.has(entry.id): problems.append("重复食材 Resource ID："+entry.id)
 		ids[entry.id] = entry
-		ingredients.append({"id":entry.id,"name":entry.display_name,"category":entry.category,"tags":"|".join(entry.tags),"color":"#"+entry.color.to_html(false),"flavor_prefix":entry.flavor_prefix,"in_supply":"1" if entry.in_supply else "0"})
+		ingredients.append({"id":entry.id,"name":entry.display_name,"category":entry.category,"tags":"|".join(entry.tags),"color":"#"+entry.color.to_html(false),"flavor_prefix":entry.flavor_prefix,"in_supply":"1" if entry.in_supply else "0","cuisine_id":entry.cuisine_id})
 		for cut in entry.cuts:
 			if cut==null:
 				problems.append(entry.id+" 含空切法"); continue
@@ -79,7 +83,7 @@ static func _rows(db: Resource) -> Dictionary:
 				prior = entry.prerequisite.id
 				if not recipe_ids.has(prior) or recipe_ids[prior].resource_path!=entry.prerequisite.resource_path:
 					problems.append(entry.id+" 前置菜谱未在索引中注册")
-		var row := {"id":entry.id,"name":entry.display_name,"station":entry.station,"prerequisite_recipe":prior,"bonus_base":str(entry.bonus_base),"bonus_per_spice":str(entry.bonus_per_spice),"bonus_per_extra_heat":str(entry.bonus_per_extra_heat),"notes":entry.notes}
+		var row := {"id":entry.id,"name":entry.display_name,"station":entry.station,"prerequisite_recipe":prior,"bonus_base":str(entry.bonus_base),"bonus_per_spice":str(entry.bonus_per_spice),"bonus_per_extra_heat":str(entry.bonus_per_extra_heat),"notes":entry.notes,"cuisine_id":entry.cuisine_id}
 		if entry.inputs.size()>4: problems.append(entry.id+" 超过四张新增卡位")
 		for i in range(entry.inputs.size()):
 			var input: Resource = entry.inputs[i]
@@ -91,7 +95,7 @@ static func _rows(db: Resource) -> Dictionary:
 			row["ingredient_%d"%(i+1)] = key
 			row["shape_%d"%(i+1)] = input.shape_id
 		recipes.append(row)
-	return {"errors":problems,"tables":{"ingredients.csv":ingredients,"ingredient_cuts.csv":cuts,"recipes.csv":recipes}}
+	return {"errors":problems,"tables":{"cuisines.csv":cuisines,"ingredients.csv":ingredients,"ingredient_cuts.csv":cuts,"recipes.csv":recipes}}
 
 static func _key(row: Dictionary, key_fields: Array) -> String:
 	var pieces: Array = []

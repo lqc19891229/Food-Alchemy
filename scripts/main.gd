@@ -23,6 +23,7 @@ var guide_open := false
 var guide_page := 0
 const GUIDE_PAGE_SIZE := 8
 var guide_mode := "journal"
+var guide_cuisine_filter := "current"
 var guide_selected_id := ""
 var guide_entries: Array = []
 var current_plans: Array = []
@@ -71,14 +72,22 @@ func _draw() -> void:
 	for y in [297,629,862]: draw_line(Vector2(24,y),Vector2(1416,y),Color("3b515e"),1.0,true)
 
 func reset_game() -> void:
+	game = null
+	spin_left = 0.0
+	guide_open = false
+	mark_refresh()
+
+func choose_cuisine(id: String) -> void:
+	if Food.DATABASE.cuisine_by_id(id)==null: return
 	if profile==null: profile = Journal.new(journal_path)
-	game = Model.new(-1,profile)
+	game = Model.new(-1,profile,id)
 	game.changed.connect(mark_refresh)
 	game.recipe_discovered.connect(_on_recipe_discovered)
 	selected_uid = -1
 	guide_open = false
 	guide_page = 0
 	guide_mode = "journal"
+	guide_cuisine_filter = "current"
 	guide_selected_id = ""
 	guide_entries.clear()
 	current_plans.clear()
@@ -94,7 +103,11 @@ func mark_refresh() -> void:
 	needs_refresh = true
 
 func _process(delta: float) -> void:
-	if game == null: return
+	if game == null:
+		if needs_refresh:
+			needs_refresh = false
+			build_cuisine_selection()
+		return
 	if not guide_open:
 		game.tick(delta)
 	if notice_remaining>0.0:
@@ -119,7 +132,7 @@ func _process(delta: float) -> void:
 	update_timers()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo: return
+	if game==null or not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode == KEY_SPACE and not guide_open:
 		game.toggle_pause()
 		get_viewport().set_input_as_handled()
@@ -275,7 +288,7 @@ func rebuild() -> void:
 	put(root_ui,self,Rect2(0,0,1440,900))
 	station_bars.clear(); station_times.clear(); station_previews.clear(); guest_bars.clear(); guest_times.clear(); slot_previews.clear()
 	if guide_open or (game.phase=="supply" and spin_left<=0.0):
-		current_plans = Advisor.query(game.planning_inventory())
+		current_plans = Advisor.query(game.planning_inventory(),game.recipe_db)
 	else: current_plans.clear()
 	build_header()
 	build_guests()
@@ -292,10 +305,52 @@ func rebuild() -> void:
 		var warning := txt(root_ui,Rect2(820,864,594,30),"图鉴存档异常 · 打开图鉴查看",14,RED,HORIZONTAL_ALIGNMENT_RIGHT)
 		warning.tooltip_text = profile.last_error
 
+func build_cuisine_selection() -> void:
+	if is_instance_valid(root_ui):
+		remove_child(root_ui)
+		root_ui.queue_free()
+	root_ui = Control.new()
+	root_ui.name = "CuisineSelection"
+	put(root_ui,self,Rect2(0,0,1440,900))
+	panel(root_ui,Rect2(0,0,1440,900),INK,INK,0)
+	txt(root_ui,Rect2(40,36,1360,46),"食神号 / WOK EXPRESS",30,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
+	txt(root_ui,Rect2(40,119,1360,70),"选择本次航程的菜系",42,TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+	txt(root_ui,Rect2(40,192,1360,46),"每个菜系共享基础食材，并拥有自己的专属食材、调味和菜谱。",20,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+	var cuisines: Array = Food.DATABASE.cuisines
+	var scroll := ScrollContainer.new()
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	put(scroll,root_ui,Rect2(84,265,1272,500))
+	var lineup := HBoxContainer.new()
+	lineup.add_theme_constant_override("separation",18)
+	scroll.add_child(lineup)
+	for i in range(cuisines.size()):
+		var cuisine: Dictionary = cuisines[i]
+		var scope := Food.DATABASE.for_cuisine(cuisine.id)
+		var tile := panel(lineup,Rect2(0,0,412,474),PANEL,EDGE,16)
+		tile.custom_minimum_size = Vector2(412,474)
+		var accent: Color = {"sichuan":RED,"cantonese":GREEN,"shandong":GOLD}.get(cuisine.id,GOLD)
+		txt(tile,Rect2(24,21,364,50),cuisine.name,36,accent,HORIZONTAL_ALIGNMENT_CENTER)
+		txt(tile,Rect2(26,79,360,65),cuisine.description,20,TEXT,HORIZONTAL_ALIGNMENT_CENTER,true)
+		var spices: Array = []
+		var foods: Array = []
+		for item in scope.ingredient_entries:
+			if item.cuisine_id!=cuisine.id: continue
+			if item.category=="spice": spices.append(item.display_name)
+			else: foods.append(item.display_name)
+		panel(tile,Rect2(20,158,372,147),Color("172731"),EDGE,8)
+		txt(tile,Rect2(34,167,344,29),"专属调料",16,MUTED)
+		txt(tile,Rect2(34,199,344,52),"、".join(spices),19,accent,HORIZONTAL_ALIGNMENT_LEFT,true)
+		txt(tile,Rect2(34,254,344,40),"专属食材： "+"、".join(foods),17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
+		txt(tile,Rect2(24,323,364,35),"本局 %d 道经典菜谱" % scope.recipe_entries.size(),21,TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+		var pick := btn(tile,Rect2(24,389,364,57),"选择"+cuisine.name,choose_cuisine.bind(cuisine.id),false,true)
+		pick.name = "ChooseCuisine_"+cuisine.id
+	txt(root_ui,Rect2(40,778,1360,56),"菜系在本次航程固定。全部菜系使用相同的工位、烹饪和计分规则。",17,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+
 func build_header() -> void:
 	panel(root_ui,Rect2(0,0,1440,76),Color("14222e"),Color("344957"),0)
 	txt(root_ui,Rect2(25,8,358,35),"食神号  /  WOK EXPRESS",26,GOLD)
-	txt(root_ui,Rect2(27,43,350,22),"星际巡航餐厅  ·  第 %d / %d 站" % [game.day,Model.MAX_DAY],14,MUTED)
+	txt(root_ui,Rect2(27,43,350,22),"%s航程  ·  第 %d / %d 站" % [game.cuisine_name(),game.day,Model.MAX_DAY],14,MUTED)
 	var phase_label: String = {"supply":"补给准备","service":"营业中","results":"营业结算","won":"航程成功","failed":"航程结束"}.get(game.phase,"准备")
 	txt(root_ui,Rect2(417,11,186,26),str(phase_label),20,GREEN)
 	clock_label = txt(root_ui,Rect2(417,40,190,21),"",15,MUTED)
@@ -348,7 +403,7 @@ func build_stations() -> void:
 		var station: Dictionary = game.stations[i]
 		var preview: Dictionary = {}
 		if station.id != "board" and not station.inputs.is_empty():
-			preview = Food.cook(station.inputs,station.id,-1)
+			preview = Food.cook(station.inputs,station.id,-1,game.recipe_db)
 		station_previews.append(preview)
 		var p := Target.new()
 		p.add_theme_stylebox_override("panel",style(PANEL,EDGE,14))
@@ -443,7 +498,7 @@ func build_supply() -> void:
 	var layer := overlay()
 	var p := panel(layer,Rect2(150,76,1140,748),Color("1b2c37"),Color("8b7757"),16)
 	txt(p,Rect2(28,18,720,49),"食材补给机",34,GOLD)
-	txt(p,Rect2(30,66,1065,28),"第 %d 站  ·  三组补给各四份，锁定喜欢的一组可保留重抽。" % game.day,17,MUTED)
+	txt(p,Rect2(30,66,1065,28),"%s  ·  第 %d 站  ·  仅抽取公共和本菜系食材" % [game.cuisine_name(),game.day],17,MUTED)
 	txt(p,Rect2(860,22,250,38),"剩余重抽  %d" % game.rerolls,23,GREEN,HORIZONTAL_ALIGNMENT_RIGHT)
 	btn(p,Rect2(860,61,250,30),"补给抽取中…" if spin_left>0 else "可制作 %d 道  ·  查看" % plan_count(),open_guide.bind("available"),spin_left>0)
 	var guest_preview := "%s：%s    |    %s：%s    |    第三位待到站" % [game.guests[0].name," / ".join(game.guests[0].needs),game.guests[1].name," / ".join(game.guests[1].needs)]
@@ -461,7 +516,7 @@ func build_supply() -> void:
 			var tags := txt(reel_slot,Rect2(91,44,229,23),"  /  ".join(d.tags),13,MUTED)
 			slot_previews.append({"name":n,"tags":tags,"art":a,"column":i})
 		btn(col,Rect2(12,399,330,43),"已锁定  ·  点击解锁" if game.locks[i] else "锁定本组",game.lock_reel.bind(i),spin_left>0.0,game.locks[i])
-	txt(p,Rect2(30,637,1080,27),"每道菜谱单独估算，不代表可同时完成。确认补给后食材不再刷新。",15,MUTED)
+	txt(p,Rect2(30,637,1080,27),"重抽时食客偏好将匹配新补给。确认后不再刷新。菜谱查询按单道菜独立估算。",15,MUTED)
 	btn(p,Rect2(29,675,510,48),"重抽未锁定转轮  (%d)" % game.rerolls,supply_reroll,spin_left>0.0 or game.rerolls<=0 or (game.locks[0] and game.locks[1] and game.locks[2]))
 	btn(p,Rect2(555,675,556,48),"确认补给 · 开始营业",game.start_service,spin_left>0.0,true)
 
@@ -470,7 +525,7 @@ func animate_reels() -> void:
 	for row in slot_previews:
 		var col: int = row.column
 		if game.locks[col] or not is_instance_valid(row.name): continue
-		var pool: Array = Food.POOLS[col]
+		var pool: Array = game.supply_pools()[col]
 		var key: String = pool[randi_range(0,pool.size()-1)]
 		var d: Dictionary = Food.CATALOG[key]
 		row.name.text = d.name
@@ -522,6 +577,9 @@ func _find_guide_plan(id: String) -> Dictionary:
 func _prepare_guide_entries() -> void:
 	guide_entries.clear()
 	for recipe in Food.RECIPES:
+		if guide_mode!="journal" or guide_cuisine_filter=="current":
+			if game.recipe_db!=null and Food.recipe_by_id(recipe.id,game.recipe_db).is_empty(): continue
+		elif guide_cuisine_filter!="all" and recipe.get("cuisine_id","")!=("" if guide_cuisine_filter=="public" else guide_cuisine_filter): continue
 		var plan := _find_guide_plan(recipe.id)
 		if guide_mode=="available" and not plan.get("available",false): continue
 		if guide_mode=="missing" and (not plan.get("possible",false) or plan.get("available",false) or plan.get("uncertain",false)): continue
@@ -543,6 +601,7 @@ func _guide_select(id: String) -> void:
 	mark_refresh()
 
 func _guide_status(plan: Dictionary,discovered: bool) -> String:
+	if plan.is_empty() and game.phase in ["supply","service"]: return "非本局菜谱"
 	if game.phase not in ["supply","service"]: return "已发现" if discovered else "待探索"
 	if plan.get("available",false): return "可制作 · "+("已发现" if discovered else "待探索")
 	if plan.get("uncertain",false): return "组合待验证"
@@ -608,6 +667,7 @@ func _guide_detail(parent: Control,entry: Dictionary) -> void:
 		txt(parent,Rect2(23,193,574,83),Advisor.hint(recipe),20,GOLD,HORIZONTAL_ALIGNMENT_LEFT,true)
 		var advice := "原料齐全，尝试不同食材、调味与切法。"
 		if game.phase not in ["supply","service"]: advice = "进入下一站补给后尝试发现这道菜。"
+		elif plan.is_empty(): advice = "这道菜属于其他菜系，在对应航程中探索。"
 		elif not plan.get("available",false):
 			advice = "可在补给阶段调整转轮，或尝试不同切配、烹饪组合。"
 		txt(parent,Rect2(23,306,574,110),advice+"
@@ -640,6 +700,8 @@ func _guide_detail(parent: Control,entry: Dictionary) -> void:
 	txt(parent,Rect2(23,324,574,28),"当前库存分析",20,TEXT)
 	if game.phase not in ["supply","service"]:
 		txt(parent,Rect2(23,360,574,114),"进入补给或营业阶段后可查询当前食材能否制作此菜。",17,MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
+	elif plan.is_empty():
+		txt(parent,Rect2(23,359,574,114),"这道菜不属于本次航程；选择对应菜系后即可制作。",17,MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
 	elif plan.get("available",false):
 		var lines: Array = []
 		if plan.prior_name!="": lines.append("直接使用现有成品："+plan.prior_name)
@@ -671,11 +733,22 @@ func build_guide() -> void:
 	var p := panel(layer,Rect2(100,60,1240,780),Color("21343e"),Color("a18d69"),14)
 	txt(p,Rect2(29,15,890,49),"星际料理图鉴",31,GOLD)
 	btn(p,Rect2(1050,21,160,42),"关闭  [Esc]",show_guide,false,true)
-	btn(p,Rect2(30,78,168,40),"全部图鉴",set_guide_mode.bind("journal"),false,guide_mode=="journal")
+	btn(p,Rect2(30,78,168,40),"料理图鉴",set_guide_mode.bind("journal"),false,guide_mode=="journal")
 	var active: bool = game.phase in ["supply","service"]
 	btn(p,Rect2(208,78,208,40),"可制作 %d 道"%plan_count(),set_guide_mode.bind("available"),not active,guide_mode=="available")
 	btn(p,Rect2(426,78,150,40),"缺料查询",set_guide_mode.bind("missing"),not active,guide_mode=="missing")
-	txt(p,Rect2(720,76,490,27),"已发现 %d / %d" % [profile.discovered_count(),Food.RECIPES.size()],20,GREEN,HORIZONTAL_ALIGNMENT_RIGHT)
+	var filter := OptionButton.new()
+	filter.add_theme_font_size_override("font_size",16)
+	var choices: Array = [["current","本局菜谱"],["all","全部菜系"],["public","公共菜谱"]]
+	for cuisine in Food.DATABASE.cuisines: choices.append([cuisine.id,cuisine.name])
+	for i in range(choices.size()):
+		filter.add_item(choices[i][1])
+		filter.set_item_metadata(i,choices[i][0])
+		if choices[i][0]==guide_cuisine_filter: filter.select(i)
+	filter.disabled = guide_mode!="journal"
+	filter.item_selected.connect(func(i): set_guide_cuisine(str(filter.get_item_metadata(i))))
+	put(filter,p,Rect2(586,78,150,40))
+	txt(p,Rect2(750,76,460,27),"已发现 %d / %d" % [profile.discovered_count(),Food.RECIPES.size()],20,GREEN,HORIZONTAL_ALIGNMENT_RIGHT)
 	var progress := bar(p,Rect2(862,111,348,8),GREEN)
 	progress.value = float(profile.discovered_count())/maxi(1,Food.RECIPES.size())
 	var left := panel(p,Rect2(30,140,540,554),Color("152630"),EDGE,10)
@@ -700,6 +773,12 @@ func build_guide() -> void:
 	if not active: foot = "图鉴跨航程保留；返回后可查看下一站食材。"
 	if profile.last_error!="": foot = profile.last_error
 	txt(p,Rect2(30,707,1180,55),foot,15,RED if profile.last_error!="" else MUTED,HORIZONTAL_ALIGNMENT_LEFT,true)
+
+func set_guide_cuisine(id: String) -> void:
+	guide_cuisine_filter = id
+	guide_page = 0
+	guide_selected_id = ""
+	mark_refresh()
 
 func set_guide_mode(mode: String) -> void:
 	guide_mode = mode

@@ -7,7 +7,7 @@ const Editor = preload("res://addons/wok_data/recipe_editor.gd")
 const Food = preload("res://scripts/food_data.gd")
 const Supply = preload("res://scripts/data/supply_rules.gd")
 const Model = preload("res://scripts/kitchen_model.gd")
-const TABLES := ["ingredients","ingredient_cuts","cut_forms","recipes","equipment","guests","balance"]
+const TABLES := ["cuisines","ingredients","ingredient_cuts","cut_forms","recipes","equipment","guests","balance"]
 var failures := 0
 var checks := 0
 
@@ -37,11 +37,11 @@ func _run() -> void:
 	var advanced := Analysis.analyze(db,"advanced_mapo")
 	check(advanced.stages[0].dish.recipe_id=="pork_paste","actual predecessor matches")
 	check(advanced.probability.columns[0].required.size()==2 and advanced.probability.columns[2].required.size()==3,"flattened advanced requirements")
-	check(is_equal_approx(Supply.column_probability(db.pools[0],db.catalog,["tofu"],0),0.8),"four of five")
-	check(is_equal_approx(Supply.column_probability(db.pools[0],db.catalog,["tofu","pork"],0),0.6),"two of five")
+	check(is_equal_approx(Supply.column_probability(db.for_cuisine("sichuan").pools[0],db.catalog,["tofu"],0),0.8),"four of five")
+	check(is_equal_approx(Supply.column_probability(db.for_cuisine("sichuan").pools[0],db.catalog,["tofu","pork"],0),0.6),"two of five")
 	check(Supply.recipe_probability(db,["tofu","tofu"],2).first==0.0,"duplicate same card impossible")
 	check(not Supply.recipe_probability(db,["tofu","tofu"],2).blocked.is_empty(),"duplicate blocker")
-	var spice_pool: Array = db.pools[2]
+	var spice_pool: Array = db.for_cuisine("sichuan").pools[2]
 	# Exhaustively enumerate every initial 4-card subset and replacement outcome.
 	var distribution: Dictionary = {}
 	for a in range(spice_pool.size()):
@@ -51,7 +51,7 @@ func _run() -> void:
 					var initial: Array = [spice_pool[a],spice_pool[b],spice_pool[c],spice_pool[d]]
 					var spicy: Array = []
 					for key in spice_pool:
-						if db.catalog[key].tags.has("麻辣"): spicy.append(key)
+						if Supply.guaranteed(key,db.catalog,"sichuan"): spicy.append(key)
 					var already := false
 					for key in initial:
 						if spicy.has(key): already = true
@@ -74,11 +74,11 @@ func _run() -> void:
 			for key in required:
 				if not outcome.has(key): valid = false
 			if valid: p += distribution[outcome]/total
-		check(absf(p-Supply.column_probability(spice_pool,db.catalog,required,2))<0.00000001,"exact spice distribution "+str(required))
-	var model := Model.new(12345)
+		check(absf(p-Supply.column_probability(spice_pool,db.catalog,required,2,"sichuan"))<0.00000001,"exact spice distribution "+str(required))
+	var model := Model.new(12345,null,"sichuan")
 	var rng := RandomNumberGenerator.new()
 	rng.state = model.rng.state
-	check(model.roll_column(2)==Supply.roll_column(db.pools[2],db.catalog,2,rng),"runtime uses same supply rule")
+	check(model.roll_column(2)==Supply.roll_column(spice_pool,db.catalog,2,rng,"sichuan"),"runtime uses same supply rule")
 
 	var folder := "user://recipe_editor_test_%d"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -93,12 +93,12 @@ func _run() -> void:
 	root.add_child(editor)
 	editor.size = Vector2(1350,800)
 	await process_frame
-	check(editor.loaded and editor.recipe_list.item_count==39,"editor loads list")
+	check(editor.loaded and editor.recipe_list.item_count==55,"editor loads list")
 	check(editor.last_analysis.get("dish",{}).get("points",0)==30,"editor initial score")
 	editor._open_overview()
-	check(editor.overview_records.size()==39,"overview audits all recipes")
+	check(editor.overview_records.size()==55,"overview audits all recipes")
 	var root_item: TreeItem = editor.overview_tree.get_root()
-	check(root_item!=null and root_item.get_child_count()==39,"overview displays all recipes")
+	check(root_item!=null and root_item.get_child_count()==55,"overview displays all recipes")
 	editor.overview_dialog.hide()
 	editor.search.text = "麻婆"
 	editor.search.text_changed.emit("麻婆")
@@ -108,7 +108,7 @@ func _run() -> void:
 	editor._select_row(34)
 	check(editor.last_analysis.stages.size()==2,"editor staged preview")
 	editor._add()
-	check(editor.dirty and editor.workspace.rows.size()==40,"editor creates draft")
+	check(editor.dirty and editor.workspace.rows.size()==56,"editor creates draft")
 	_edit_text(editor,"id","test_egg_salt")
 	_edit_text(editor,"name","测试盐炒蛋")
 	_select_option(editor,"ingredient_1","egg")
@@ -131,8 +131,8 @@ func _run() -> void:
 	editor.confirm.confirmed.emit()
 	editor.confirm.hide()
 	await process_frame
-	check(editor.workspace.rows.size()==40,"delete duplicate draft")
-	editor._select_row(39)
+	check(editor.workspace.rows.size()==56,"delete duplicate draft")
+	editor._select_row(55)
 	editor._save()
 	check(not editor.dirty,"editor saves valid draft")
 	var recompiled := Importer.new().compile(folder)
@@ -147,12 +147,12 @@ func _run() -> void:
 	file.store_string("\n")
 	file.close()
 	var external_hash := FileAccess.get_sha256(source)
-	editor._select_row(39)
+	editor._select_row(55)
 	_edit_text(editor,"name","不能覆盖外部修改")
 	editor._save()
 	check(editor.dirty and FileAccess.get_sha256(source)==external_hash,"external file conflict protected")
 	editor._reload()
-	check(not editor.dirty and editor.workspace.rows[39].name=="测试盐炒蛋","reload restores external data")
+	check(not editor.dirty and editor.workspace.rows[55].name=="测试盐炒蛋","reload restores external data")
 	root.remove_child(editor)
 	editor.free()
 	Store.remove_tree(folder)

@@ -5,6 +5,8 @@ extends Resource
 const Cut = preload("res://scripts/data/ingredient_cut_resource.gd")
 @export var id: String = ""
 @export var display_name: String = ""
+## Empty means available to all cuisines.
+@export var cuisine_id: String = ""
 @export_enum("main","side","spice") var category: String = "main"
 @export var tags: PackedStringArray = []
 @export_color_no_alpha var color: Color = Color.WHITE
@@ -21,4 +23,4 @@ func as_catalog_entry() -> Dictionary:
 		if cut==null: continue
 		forms[cut.shape_id] = cut.display_name
 		order.append(cut.shape_id)
-	return {"name":display_name,"kind":category,"tags":Array(tags),"color":color.to_html(false),"cuts":forms,"cut_order":order}
+	return {"name":display_name,"cuisine_id":cuisine_id,"kind":category,"tags":Array(tags),"color":color.to_html(false),"cuts":forms,"cut_order":order}

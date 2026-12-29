@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_pfl7j"]
+[ext_resource type="Resource" path="res://data/ingredients/potato.tres" id="2_xjyu7"]
+[ext_resource type="Resource" path="res://data/seasonings/scallion_oil.tres" id="3_krd65"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_3siyx"]
+
+[sub_resource type="Resource" id="Resource_kf6ix"]
+resource_name = "土豆"
+script = ExtResource("1_pfl7j")
+ingredient = ExtResource("2_xjyu7")
+shape_id = "strip"
+
+[sub_resource type="Resource" id="Resource_h2hk7"]
+resource_name = "葱油"
+script = ExtResource("1_pfl7j")
+ingredient = ExtResource("3_krd65")
+
+[resource]
+resource_name = "葱油土豆丝"
+script = ExtResource("4_3siyx")
+id = "scallion_potato"
+display_name = "葱油土豆丝"
+cuisine_id = "shandong"
+inputs = Array[ExtResource("1_pfl7j")]([SubResource("Resource_kf6ix"), SubResource("Resource_h2hk7")])

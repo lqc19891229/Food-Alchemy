@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_ruu0e"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_iwcgw"]
+[ext_resource type="Resource" path="res://data/seasonings/black_bean_sauce.tres" id="3_wes18"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="4_rfm0r"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_hfma5"]
+
+[sub_resource type="Resource" id="Resource_jfas8"]
+resource_name = "鸡肉"
+script = ExtResource("1_ruu0e")
+ingredient = ExtResource("2_iwcgw")
+shape_id = "block"
+
+[sub_resource type="Resource" id="Resource_ws3ts"]
+resource_name = "豉汁"
+script = ExtResource("1_ruu0e")
+ingredient = ExtResource("3_wes18")
+
+[sub_resource type="Resource" id="Resource_87a3v"]
+resource_name = "大蒜"
+script = ExtResource("1_ruu0e")
+ingredient = ExtResource("4_rfm0r")
+
+[resource]
+resource_name = "豉汁鸡块"
+script = ExtResource("5_hfma5")
+id = "blackbean_chicken"
+display_name = "豉汁鸡块"
+cuisine_id = "cantonese"
+inputs = Array[ExtResource("1_ruu0e")]([SubResource("Resource_jfas8"), SubResource("Resource_ws3ts"), SubResource("Resource_87a3v")])

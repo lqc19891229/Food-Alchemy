@@ -26,6 +26,6 @@ func _initialize() -> void:
 	quit(0)
 
 func matches_database(saved: Resource, expected: Resource) -> bool:
-	for field in ["schema_version","source_hashes","catalog","cut_forms","pools","spice_names","recipes","equipment","guest_templates","balance"]:
+	for field in ["schema_version","cuisines","source_hashes","catalog","cut_forms","pools","spice_names","recipes","equipment","guest_templates","balance"]:
 		if saved.get(field)!=expected.get(field): return false
 	return true

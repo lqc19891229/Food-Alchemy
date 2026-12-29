@@ -8,6 +8,8 @@ const MAX_VARIANTS := 10000
 static func analyze(db: Resource, id: String) -> Dictionary:
 	var recipe := Food.recipe_by_id(id,db)
 	if recipe.is_empty(): return {"ok":false,"error":"找不到菜谱 "+id}
+	if recipe.get("cuisine_id","")!="" and db.cuisine_by_id(recipe.cuisine_id)!=null:
+		db = db.for_cuisine(recipe.cuisine_id)
 	var stages: Array = []
 	var all_keys: Array = []
 	var prior: Dictionary = {}
@@ -18,6 +20,14 @@ static func analyze(db: Resource, id: String) -> Dictionary:
 		chain.push_front(parent)
 	for stage in chain: all_keys.append_array(stage.need)
 	var probability := Supply.recipe_probability(db,all_keys,int(db.balance.base_rerolls))
+	var probability_by_cuisine: Array = []
+	if recipe.cuisine_id=="" and db.active_cuisine_id=="":
+		for cuisine in db.cuisines:
+			var scoped: Resource = db.for_cuisine(cuisine.id)
+			var p := Supply.recipe_probability(scoped,all_keys,int(db.balance.base_rerolls))
+			probability_by_cuisine.append({"name":cuisine.name,"value":p})
+			if probability_by_cuisine.size()==1 or p.first<probability.first: probability = p
+		probability["by_cuisine"] = probability_by_cuisine
 	for stage in chain:
 		var preview := _stage(db,stage,prior)
 		if not preview.ok:

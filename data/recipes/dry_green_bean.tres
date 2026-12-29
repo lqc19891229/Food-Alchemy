@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_xmp7g"]
+[ext_resource type="Resource" path="res://data/ingredients/green_bean.tres" id="2_eht14"]
+[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="3_s2fb5"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="4_a2v7x"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_m4vmi"]
+
+[sub_resource type="Resource" id="Resource_5npgq"]
+resource_name = "四季豆"
+script = ExtResource("1_xmp7g")
+ingredient = ExtResource("2_eht14")
+shape_id = "segment"
+
+[sub_resource type="Resource" id="Resource_ef8mg"]
+resource_name = "辣椒"
+script = ExtResource("1_xmp7g")
+ingredient = ExtResource("3_s2fb5")
+
+[sub_resource type="Resource" id="Resource_dk2f7"]
+resource_name = "大蒜"
+script = ExtResource("1_xmp7g")
+ingredient = ExtResource("4_a2v7x")
+
+[resource]
+resource_name = "干煸四季豆"
+script = ExtResource("5_m4vmi")
+id = "dry_green_bean"
+display_name = "干煸四季豆"
+cuisine_id = "sichuan"
+inputs = Array[ExtResource("1_xmp7g")]([SubResource("Resource_5npgq"), SubResource("Resource_ef8mg"), SubResource("Resource_dk2f7")])

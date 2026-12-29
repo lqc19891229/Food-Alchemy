@@ -1,36 +1,37 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_5xla5"]
-[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_x4b5x"]
-[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="3_ioo5l"]
-[ext_resource type="Resource" path="res://data/seasonings/pepper.tres" id="4_byhqo"]
-[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="5_37mnf"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_u1k31"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_n6uws"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_ffenn"]
+[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="3_71jdb"]
+[ext_resource type="Resource" path="res://data/seasonings/pepper.tres" id="4_nlslh"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="5_5174j"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_g3b46"]
 
-[sub_resource type="Resource" id="Resource_4nxu2"]
+[sub_resource type="Resource" id="Resource_wulcr"]
 resource_name = "鸡肉"
-script = ExtResource("1_5xla5")
-ingredient = ExtResource("2_x4b5x")
+script = ExtResource("1_n6uws")
+ingredient = ExtResource("2_ffenn")
 shape_id = "dice"
 
-[sub_resource type="Resource" id="Resource_2rsqq"]
+[sub_resource type="Resource" id="Resource_8o13n"]
 resource_name = "辣椒"
-script = ExtResource("1_5xla5")
-ingredient = ExtResource("3_ioo5l")
+script = ExtResource("1_n6uws")
+ingredient = ExtResource("3_71jdb")
 
-[sub_resource type="Resource" id="Resource_ubqdv"]
+[sub_resource type="Resource" id="Resource_euiqb"]
 resource_name = "花椒"
-script = ExtResource("1_5xla5")
-ingredient = ExtResource("4_byhqo")
+script = ExtResource("1_n6uws")
+ingredient = ExtResource("4_nlslh")
 
-[sub_resource type="Resource" id="Resource_enypq"]
+[sub_resource type="Resource" id="Resource_kmmi7"]
 resource_name = "大蒜"
-script = ExtResource("1_5xla5")
-ingredient = ExtResource("5_37mnf")
+script = ExtResource("1_n6uws")
+ingredient = ExtResource("5_5174j")
 
 [resource]
 resource_name = "麻辣鸡丁"
-script = ExtResource("6_u1k31")
+script = ExtResource("6_g3b46")
 id = "spicy_chicken"
 display_name = "麻辣鸡丁"
-inputs = Array[ExtResource("1_5xla5")]([SubResource("Resource_4nxu2"), SubResource("Resource_2rsqq"), SubResource("Resource_ubqdv"), SubResource("Resource_enypq")])
+cuisine_id = "sichuan"
+inputs = Array[ExtResource("1_n6uws")]([SubResource("Resource_wulcr"), SubResource("Resource_8o13n"), SubResource("Resource_euiqb"), SubResource("Resource_kmmi7")])

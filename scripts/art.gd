@@ -107,8 +107,8 @@ func _draw() -> void:
 			var p := Vector2(cos(a),sin(a))*13.0
 			draw_rect(Rect2(p-Vector2(5,4),Vector2(10,8)),Color("f1cb8a"))
 			draw_circle(p+Vector2(3,1),2,Color("78ad78"))
-	elif key in ["salt","beanpaste","garlic","stock","pepper","chili","sugar","vinegar","soy"]:
-		if key == "chili":
+	elif key in ["salt","beanpaste","garlic","stock","pepper","chili","sugar","vinegar","soy","pickled_pepper","oyster_sauce","black_bean_sauce","dried_scallop","sweet_bean_paste","scallion_oil","yellow_bean_paste"]:
+		if key in ["chili","pickled_pepper"]:
 			draw_colored_polygon(PackedVector2Array([Vector2(-30,10),Vector2(-11,8),Vector2(0,-10),Vector2(23,-13),Vector2(26,0),Vector2(13,14),Vector2(-8,19)]),tint)
 			draw_line(Vector2(21,-12),Vector2(29,-21),Color("7daa6e"),4.0,true)
 		else:
@@ -134,6 +134,18 @@ func _draw() -> void:
 			draw_rect(Rect2(x-5,2,10,21),shine)
 			draw_circle(Vector2(x,-3),16,tint)
 			draw_rect(Rect2(x-16,-2,32,8),tint)
+	elif key == "shrimp":
+		draw_arc(Vector2(0,-3),20,-0.75,PI*1.35,30,tint,19.0,true)
+		for a in [0.0,0.65,1.3,1.95,2.6]:
+			var dir := Vector2(cos(a),sin(a))
+			draw_line(Vector2(0,-3)+dir*12.0,Vector2(0,-3)+dir*28.0,shine,2.0,true)
+		draw_colored_polygon(PackedVector2Array([Vector2(-19,-18),Vector2(-35,-25),Vector2(-34,-4)]),tint)
+	elif key in ["green_bean","scallion"]:
+		for i in range(4):
+			var start := Vector2(-24+i*13,25)
+			draw_line(start,start+Vector2(14,-46),tint.darkened(0.12),8.0,true)
+			draw_line(start,start+Vector2(14,-46),shine,4.0,true)
+			if key=="scallion": draw_line(start,start+Vector2(4,-14),Color("e4e6ca"),7.0,true)
 	else:
 		draw_circle(Vector2(-6,3),25,tint)
 		draw_circle(Vector2(7,4),18,tint)

@@ -1,30 +1,31 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_fbif2"]
-[ext_resource type="Resource" path="res://data/ingredients/mushroom.tres" id="2_gk383"]
-[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="3_fteov"]
-[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="4_tmxcy"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_31hx0"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_o50m8"]
+[ext_resource type="Resource" path="res://data/ingredients/mushroom.tres" id="2_52y1l"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="3_iqvnf"]
+[ext_resource type="Resource" path="res://data/seasonings/garlic.tres" id="4_ss3s3"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_wtakx"]
 
-[sub_resource type="Resource" id="Resource_63460"]
+[sub_resource type="Resource" id="Resource_wcr5e"]
 resource_name = "蘑菇"
-script = ExtResource("1_fbif2")
-ingredient = ExtResource("2_gk383")
+script = ExtResource("1_o50m8")
+ingredient = ExtResource("2_52y1l")
 shape_id = "slice"
 
-[sub_resource type="Resource" id="Resource_ohfix"]
+[sub_resource type="Resource" id="Resource_cvw23"]
 resource_name = "生抽"
-script = ExtResource("1_fbif2")
-ingredient = ExtResource("3_fteov")
+script = ExtResource("1_o50m8")
+ingredient = ExtResource("3_iqvnf")
 
-[sub_resource type="Resource" id="Resource_o7c13"]
+[sub_resource type="Resource" id="Resource_mrjkv"]
 resource_name = "大蒜"
-script = ExtResource("1_fbif2")
-ingredient = ExtResource("4_tmxcy")
+script = ExtResource("1_o50m8")
+ingredient = ExtResource("4_ss3s3")
 
 [resource]
 resource_name = "酱香蘑菇片"
-script = ExtResource("5_31hx0")
+script = ExtResource("5_wtakx")
 id = "soy_mushroom"
 display_name = "酱香蘑菇片"
-inputs = Array[ExtResource("1_fbif2")]([SubResource("Resource_63460"), SubResource("Resource_ohfix"), SubResource("Resource_o7c13")])
+cuisine_id = "cantonese"
+inputs = Array[ExtResource("1_o50m8")]([SubResource("Resource_wcr5e"), SubResource("Resource_cvw23"), SubResource("Resource_mrjkv")])

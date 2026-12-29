@@ -1,30 +1,31 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_rnvhu"]
-[ext_resource type="Resource" path="res://data/ingredients/cabbage.tres" id="2_bg8wu"]
-[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="3_0ok8k"]
-[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="4_b5n5w"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_ul0wi"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_1i12k"]
+[ext_resource type="Resource" path="res://data/ingredients/cabbage.tres" id="2_ej1s4"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="3_insl8"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="4_y6akc"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_vx3je"]
 
-[sub_resource type="Resource" id="Resource_pib7j"]
+[sub_resource type="Resource" id="Resource_6hk6o"]
 resource_name = "白菜"
-script = ExtResource("1_rnvhu")
-ingredient = ExtResource("2_bg8wu")
+script = ExtResource("1_1i12k")
+ingredient = ExtResource("2_ej1s4")
 
-[sub_resource type="Resource" id="Resource_t2a7x"]
+[sub_resource type="Resource" id="Resource_t8qvt"]
 resource_name = "豆腐"
-script = ExtResource("1_rnvhu")
-ingredient = ExtResource("3_0ok8k")
+script = ExtResource("1_1i12k")
+ingredient = ExtResource("3_insl8")
 
-[sub_resource type="Resource" id="Resource_il5x0"]
+[sub_resource type="Resource" id="Resource_0gvrn"]
 resource_name = "高汤"
-script = ExtResource("1_rnvhu")
-ingredient = ExtResource("4_b5n5w")
+script = ExtResource("1_1i12k")
+ingredient = ExtResource("4_y6akc")
 
 [resource]
 resource_name = "白菜豆腐煲"
-script = ExtResource("5_ul0wi")
+script = ExtResource("5_vx3je")
 id = "cabbage_tofu_stock"
 display_name = "白菜豆腐煲"
+cuisine_id = "cantonese"
 station = "pot"
-inputs = Array[ExtResource("1_rnvhu")]([SubResource("Resource_pib7j"), SubResource("Resource_t2a7x"), SubResource("Resource_il5x0")])
+inputs = Array[ExtResource("1_1i12k")]([SubResource("Resource_6hk6o"), SubResource("Resource_t8qvt"), SubResource("Resource_0gvrn")])

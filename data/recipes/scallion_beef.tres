@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_kxivo"]
+[ext_resource type="Resource" path="res://data/ingredients/beef.tres" id="2_m7y1r"]
+[ext_resource type="Resource" path="res://data/ingredients/scallion.tres" id="3_bkl0f"]
+[ext_resource type="Resource" path="res://data/seasonings/scallion_oil.tres" id="4_icug3"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_da1e5"]
+
+[sub_resource type="Resource" id="Resource_idlwq"]
+resource_name = "牛肉"
+script = ExtResource("1_kxivo")
+ingredient = ExtResource("2_m7y1r")
+shape_id = "slice"
+
+[sub_resource type="Resource" id="Resource_nw0t8"]
+resource_name = "大葱"
+script = ExtResource("1_kxivo")
+ingredient = ExtResource("3_bkl0f")
+shape_id = "segment"
+
+[sub_resource type="Resource" id="Resource_hd2uy"]
+resource_name = "葱油"
+script = ExtResource("1_kxivo")
+ingredient = ExtResource("4_icug3")
+
+[resource]
+resource_name = "葱爆牛肉"
+script = ExtResource("5_da1e5")
+id = "scallion_beef"
+display_name = "葱爆牛肉"
+cuisine_id = "shandong"
+inputs = Array[ExtResource("1_kxivo")]([SubResource("Resource_idlwq"), SubResource("Resource_nw0t8"), SubResource("Resource_hd2uy")])

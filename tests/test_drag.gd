@@ -61,6 +61,13 @@ func run() -> void:
 	scene.journal_path = ""
 	root.add_child(scene)
 	await process_frame
+	await process_frame
+	await click_button(find_button(scene,"选择川菜"))
+	await process_frame
+	if scene.game==null:
+		printerr("Native cuisine selection failed")
+		quit(1)
+		return
 	scene.spin_left=0.0
 	scene.game.reels = [["tofu","beef","egg","chicken"],["mushroom","tomato","onion","potato"],["beanpaste","chili","salt","stock"]]
 	scene.mark_refresh()
@@ -71,7 +78,7 @@ func run() -> void:
 		failures += 1
 		printerr("Native supply recipe query did not open")
 	else:
-		await click_button(find_button(scene,"全部图鉴"))
+		await click_button(find_button(scene,"料理图鉴"))
 		if scene.guide_mode!="journal":
 			failures += 1
 			printerr("Native journal tab did not open")

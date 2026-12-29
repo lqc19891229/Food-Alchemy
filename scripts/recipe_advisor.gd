@@ -5,39 +5,40 @@ const Food = preload("res://scripts/food_data.gd")
 const MAX_VARIANTS := 10000
 const MAX_COMBINATIONS := 10000
 
-static func query(inventory: Array) -> Array:
+static func query(inventory: Array, db: Resource = null) -> Array:
 	var results: Array = []
 	var bases: Dictionary = {}
-	for recipe in Food.RECIPES:
+	for recipe in (db.recipes if db!=null else Food.RECIPES):
 		if not recipe.has("from"):
-			bases[recipe.id] = variants(recipe)
-	for recipe in Food.RECIPES:
-		results.append(plan(recipe,inventory,bases))
+			bases[recipe.id] = variants(recipe,{},db)
+	for recipe in (db.recipes if db!=null else Food.RECIPES):
+		results.append(plan(recipe,inventory,bases,db))
 	return results
 
 static func _default_result(recipe: Dictionary) -> Dictionary:
 	return {"id":recipe.id,"available":false,"possible":false,"uncertain":false,"missing":[],"missing_count":0,"prep_count":0,"stages":[],"prior_name":"","dish":{}}
 
-static func plan(recipe: Dictionary, inventory: Array, bases: Dictionary = {}) -> Dictionary:
+static func plan(recipe: Dictionary, inventory: Array, bases: Dictionary = {}, db: Resource = null) -> Dictionary:
 	var best := _default_result(recipe)
+	if db!=null and Food.recipe_by_id(recipe.id,db).is_empty(): return best
 	var truncated := false
 	var attempts := 0
 	if not recipe.has("from"):
 		var base: Dictionary = bases.get(recipe.id,{})
-		if base.is_empty(): base = variants(recipe)
+		if base.is_empty(): base = variants(recipe,{},db)
 		truncated = base.truncated
 		for stage in base.stages:
 			attempts += 1
 			var candidate := _candidate(recipe,[stage],inventory,"")
 			if _better(candidate,best): best = candidate
 	else:
-		var parent := Food.recipe_by_id(recipe.from)
+		var parent := Food.recipe_by_id(recipe.from,db)
 		if parent.is_empty() or parent.has("from"): return best
 		# A completed predecessor is consumed as one card. Its old ingredients
 		# never re-enter the supply or satisfy fresh requirements.
 		for item in inventory:
 			if item.get("recipe_id","")==recipe.from and Food.can_recook(item,recipe.station):
-				var final := variants(recipe,item)
+				var final := variants(recipe,item,db)
 				truncated = truncated or final.truncated
 				for stage in final.stages:
 					attempts += 1
@@ -48,11 +49,11 @@ static func plan(recipe: Dictionary, inventory: Array, bases: Dictionary = {}) -
 		# Alternatively, make the predecessor from fresh cards and then recook.
 		# Match the flattened needs together, so stages cannot reuse a card.
 		var parents: Dictionary = bases.get(parent.id,{})
-		if parents.is_empty(): parents = variants(parent)
+		if parents.is_empty(): parents = variants(parent,{},db)
 		truncated = truncated or parents.truncated
 		if not parents.stages.is_empty() and attempts<MAX_COMBINATIONS:
 			# Cut forms change times, not a parent's tags, quality or recipe ID.
-			var finals := variants(recipe,parents.stages[0].dish)
+			var finals := variants(recipe,parents.stages[0].dish,db)
 			truncated = truncated or finals.truncated
 			for first in parents.stages:
 				for second in finals.stages:
@@ -108,7 +109,7 @@ static func _allocate(requirements: Array, inventory: Array) -> Dictionary:
 		if not found: missing.append(need)
 	return {"missing":missing,"prep_count":prep_count}
 
-static func variants(recipe: Dictionary,prior: Dictionary = {}) -> Dictionary:
+static func variants(recipe: Dictionary,prior: Dictionary = {},db: Resource = null) -> Dictionary:
 	var result := {"stages":[],"truncated":false}
 	if not Food.EQUIPMENT.has(recipe.station) or recipe.need.size()+int(not prior.is_empty())>Food.EQUIPMENT[recipe.station].capacity: return result
 	if recipe.get("from","")!="" and (prior.is_empty() or not Food.can_recook(prior,recipe.station) or prior.get("recipe_id","")!=recipe.from): return result
@@ -142,7 +143,7 @@ static func variants(recipe: Dictionary,prior: Dictionary = {}) -> Dictionary:
 				item = Food.cut_item(item,items.size()+1,shape)
 			items.append(item)
 			requirements.append({"key":key,"shape":shape,"name":item.name})
-		var dish := Food.cook(items,recipe.station,-1)
+		var dish := Food.cook(items,recipe.station,-1,db)
 		if dish.get("recipe_id","")==recipe.id:
 			result.stages.append({"recipe_id":recipe.id,"name":recipe.name,"station":recipe.station,"requirements":requirements,"prior_name":prior.get("name",""),"dish":dish})
 		var j := keys.size()-1

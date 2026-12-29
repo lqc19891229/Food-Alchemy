@@ -4,12 +4,13 @@ extends RefCounted
 const Database = preload("res://scripts/data/game_database.gd")
 const Ingredient = preload("res://scripts/data/ingredient_resource.gd")
 const Cut = preload("res://scripts/data/ingredient_cut_resource.gd")
+const Cuisine = preload("res://scripts/data/cuisine_resource.gd")
 const Recipe = preload("res://scripts/data/recipe_resource.gd")
 const Requirement = preload("res://scripts/data/recipe_input_resource.gd")
 const Store = preload("res://tools/resource_store.gd")
 const TABLE_DIR := "res://data/tables"
 const OUTPUT := "res://data/generated/game_data.tres"
-const RECIPE_HEADERS := ["id","name","station","prerequisite_recipe","ingredient_1","shape_1","ingredient_2","shape_2","ingredient_3","shape_3","ingredient_4","shape_4","bonus_base","bonus_per_spice","bonus_per_extra_heat","notes"]
+const RECIPE_HEADERS := ["id","name","station","prerequisite_recipe","ingredient_1","shape_1","ingredient_2","shape_2","ingredient_3","shape_3","ingredient_4","shape_4","bonus_base","bonus_per_spice","bonus_per_extra_heat","notes","cuisine_id"]
 const BALANCE_KEYS := ["dish_base_points","food_points","spice_points","cut_points","extra_heat_points","base_rerolls","guest_arrival_delay","payment_base","rating_per_coin","points_per_coin"]
 var errors: Array[String] = []
 var hashes: Dictionary = {}
@@ -100,6 +101,18 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 	errors.clear()
 	hashes.clear()
 	var db := Database.new()
+	var cuisine_ids: Dictionary = {}
+	for row in rows(folder,"cuisines",["id","name","description"]):
+		var id := check_id(row)
+		if cuisine_ids.has(id): error(row,"重复菜系 ID "+id); continue
+		var entry := Cuisine.new()
+		entry.id = id
+		entry.display_name = require_text(row,"name")
+		entry.resource_name = entry.display_name
+		entry.description = require_text(row,"description")
+		db.cuisine_entries.append(entry)
+		cuisine_ids[id] = true
+	if cuisine_ids.is_empty(): error({"_source":"cuisines.csv"},"至少需要一个菜系")
 	var catalog: Dictionary = {}
 	var pools: Array = [[],[],[]]
 	var spice_names: Dictionary = {}
@@ -108,15 +121,17 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 		var id := check_id(row)
 		if db.cut_forms.has(id): error(row,"重复切法 ID " + id); continue
 		db.cut_forms[id] = {"label":require_text(row,"label"),"prep":num(row,"prep_multiplier",0.1,10),"wok":num(row,"wok_multiplier",0.1,10),"pot":num(row,"pot_multiplier",0.1,10)}
-	for row in rows(folder,"ingredients",["id","name","category","tags","color","flavor_prefix","in_supply"]):
+	for row in rows(folder,"ingredients",["id","name","category","tags","color","flavor_prefix","in_supply","cuisine_id"]):
 		var id := check_id(row)
 		if catalog.has(id): error(row,"重复食材 ID " + id); continue
+		var owner: String = row.cuisine_id
+		if owner!="" and not cuisine_ids.has(owner): error(row,"未知菜系 "+owner)
 		var category: String = row.category
 		var group := ["main","side","spice"].find(category)
 		if group==-1: error(row,"category 只能是 main、side、spice")
 		var item_tags := tags(row.tags)
 		if item_tags.is_empty(): error(row,"至少需要一个风味标签")
-		catalog[id] = {"name":require_text(row,"name"),"kind":category,"cuts":{},"cut_order":[],"tags":item_tags,"color":color(row)}
+		catalog[id] = {"name":require_text(row,"name"),"cuisine_id":owner,"kind":category,"cuts":{},"cut_order":[],"tags":item_tags,"color":color(row)}
 		if category=="spice": spice_names[id] = require_text(row,"flavor_prefix")
 		if num(row,"in_supply",0,1,true)==1 and group!=-1: pools[group].append(id)
 	for row in rows(folder,"ingredient_cuts",["ingredient_id","shape_id","display_name"]):
@@ -129,10 +144,17 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 		catalog[key].cut_order.append(shape)
 	for i in range(3):
 		if pools[i].size()<4: error({"_source":"ingredients.csv"},"补给分类 %s 至少需要 4 个可抽取食材" % ["main","side","spice"][i])
-	var spicy := false
-	for key in pools[2]:
-		if catalog[key].tags.has("麻辣"): spicy = true
-	if not spicy: error({"_source":"ingredients.csv"},"调料池至少需要一种带有「麻辣」标签的调料")
+	# Each reel draws four distinct cards; every playable cuisine needs enough.
+	for owner in cuisine_ids:
+		var has_local_spice := false
+		for key in pools[2]:
+			if catalog[key].cuisine_id==owner: has_local_spice = true
+		if not has_local_spice: error({"_source":"ingredients.csv"}, "%s 至少需要一种可抽取的专属调料" % owner)
+		for i in range(3):
+			var n := 0
+			for key in pools[i]:
+				if catalog[key].cuisine_id in ["",owner]: n += 1
+			if n<4: error({"_source":"ingredients.csv"}, "%s 的 %s 补给池不足 4 种" % [owner,["main","side","spice"][i]])
 
 	for row in rows(folder,"equipment",["id","name","base_seconds","capacity","upgrade_name","upgrade_description","upgrade_base_cost","upgrade_cost_step","max_upgrade","time_multiplier","extra_rerolls"]):
 		var id := check_id(row)
@@ -161,6 +183,8 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 	for row in recipe_rows:
 		var id := check_id(row)
 		if recipe_ids.has(id): error(row,"重复菜谱 ID " + id); continue
+		var owner: String = row.cuisine_id
+		if owner!="" and not cuisine_ids.has(owner): error(row,"未知菜系 "+owner)
 		var station: String = row.station
 		if station not in ["wok","pot"]: error(row,"station 只能是 wok 或 pot")
 		var need: Array = []
@@ -174,6 +198,7 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 				if shape!="": error(row,"未填写 ingredient_%d 却指定了切法" % i)
 				continue
 			if not catalog.has(key): error(row,"不存在的食材 " + key); continue
+			if catalog[key].cuisine_id not in ["",owner]: error(row,"菜系不能使用其他菜系专属食材 "+key)
 			if shape!="" and not catalog[key].cuts.has(shape): error(row,"食材 %s 不支持切法 %s" % [key,shape])
 			if previous_shapes.has(key) and previous_shapes[key]!=shape: error(row,"重复食材 %s 必须使用一致切法" % key)
 			previous_shapes[key] = shape
@@ -185,7 +210,7 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 		if prior=="" and not fresh_food: error(row,"非复烹菜谱至少需要一个主料或配菜")
 		if db.equipment.has(station) and need.size()+int(prior!="")>db.equipment[station].capacity:
 			error(row,"菜谱超过 %s 的卡牌位置" % station)
-		var recipe := {"id":id,"name":require_text(row,"name"),"station":station,"need":need,"shapes":shapes,"bonus_base":int(num(row,"bonus_base",0,999,true)),"bonus_per_spice":int(num(row,"bonus_per_spice",0,999,true)),"bonus_per_extra_heat":int(num(row,"bonus_per_extra_heat",0,999,true)),"notes":row.notes}
+		var recipe := {"id":id,"name":require_text(row,"name"),"cuisine_id":owner,"station":station,"need":need,"shapes":shapes,"bonus_base":int(num(row,"bonus_base",0,999,true)),"bonus_per_spice":int(num(row,"bonus_per_spice",0,999,true)),"bonus_per_extra_heat":int(num(row,"bonus_per_extra_heat",0,999,true)),"notes":row.notes}
 		if prior!="": recipe["from"] = prior
 		recipe_ids[id] = recipe
 		recipe_sources[id] = row
@@ -196,6 +221,7 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 			if not recipe_ids.has(recipe.from): error(recipe_sources[recipe.id],"不存在的前置菜谱 " + recipe.from)
 			else:
 				var parent: Dictionary = recipe_ids[recipe.from]
+				if parent.cuisine_id not in ["",recipe.cuisine_id]: error(recipe_sources[recipe.id],"前置菜谱不属于本菜系或公共池")
 				if parent.has("from") or parent.station==recipe.station or recipe.from==recipe.id:
 					error(recipe_sources[recipe.id],"复烹仅能接续一道未复烹菜谱，且必须换锅")
 	# Match order is deterministic; reject same-specificity overlapping recipes.
@@ -205,6 +231,7 @@ func compile(folder: String = TABLE_DIR, recipe_override: Variant = null) -> Dic
 		a_keys.sort()
 		for j in range(i):
 			var b: Dictionary = recipes[j]
+			if a.cuisine_id!="" and b.cuisine_id!="" and a.cuisine_id!=b.cuisine_id: continue
 			if a.station!=b.station or a.get("from","")!=b.get("from","") or a.shapes.size()!=b.shapes.size(): continue
 			var b_keys: Array = b.need.duplicate(); b_keys.sort()
 			if a_keys!=b_keys: continue
@@ -257,6 +284,7 @@ func _build_entries(db: Resource, catalog: Dictionary, pools: Array, spice_names
 		var ingredient := Ingredient.new()
 		ingredient.id = id
 		ingredient.display_name = row.name
+		ingredient.cuisine_id = row.cuisine_id
 		ingredient.resource_name = row.name
 		ingredient.category = row.kind
 		ingredient.tags = PackedStringArray(row.tags)
@@ -275,6 +303,7 @@ func _build_entries(db: Resource, catalog: Dictionary, pools: Array, spice_names
 		var recipe := Recipe.new()
 		recipe.id = row.id
 		recipe.display_name = row.name
+		recipe.cuisine_id = row.cuisine_id
 		recipe.resource_name = row.name
 		recipe.station = row.station
 		recipe.bonus_base = row.bonus_base

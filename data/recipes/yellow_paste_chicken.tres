@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_0qygf"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="2_20rsv"]
+[ext_resource type="Resource" path="res://data/seasonings/yellow_bean_paste.tres" id="3_5lk4k"]
+[ext_resource type="Resource" path="res://data/seasonings/sugar.tres" id="4_5biro"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="5_dsqgq"]
+
+[sub_resource type="Resource" id="Resource_prl46"]
+resource_name = "鸡肉"
+script = ExtResource("1_0qygf")
+ingredient = ExtResource("2_20rsv")
+shape_id = "dice"
+
+[sub_resource type="Resource" id="Resource_mga32"]
+resource_name = "黄酱"
+script = ExtResource("1_0qygf")
+ingredient = ExtResource("3_5lk4k")
+
+[sub_resource type="Resource" id="Resource_6y55m"]
+resource_name = "白糖"
+script = ExtResource("1_0qygf")
+ingredient = ExtResource("4_5biro")
+
+[resource]
+resource_name = "黄酱鸡丁"
+script = ExtResource("5_dsqgq")
+id = "yellow_paste_chicken"
+display_name = "黄酱鸡丁"
+cuisine_id = "shandong"
+inputs = Array[ExtResource("1_0qygf")]([SubResource("Resource_prl46"), SubResource("Resource_mga32"), SubResource("Resource_6y55m")])

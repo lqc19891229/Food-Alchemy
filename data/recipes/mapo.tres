@@ -1,24 +1,25 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_i3c4t"]
-[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="2_koky5"]
-[ext_resource type="Resource" path="res://data/seasonings/beanpaste.tres" id="3_vuofw"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_da4nh"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_kx2xw"]
+[ext_resource type="Resource" path="res://data/ingredients/tofu.tres" id="2_wfx8q"]
+[ext_resource type="Resource" path="res://data/seasonings/beanpaste.tres" id="3_hc62j"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_m4br2"]
 
-[sub_resource type="Resource" id="Resource_wnom5"]
+[sub_resource type="Resource" id="Resource_mskbp"]
 resource_name = "豆腐"
-script = ExtResource("1_i3c4t")
-ingredient = ExtResource("2_koky5")
+script = ExtResource("1_kx2xw")
+ingredient = ExtResource("2_wfx8q")
 shape_id = "block"
 
-[sub_resource type="Resource" id="Resource_87tts"]
+[sub_resource type="Resource" id="Resource_sf8gm"]
 resource_name = "豆瓣酱"
-script = ExtResource("1_i3c4t")
-ingredient = ExtResource("3_vuofw")
+script = ExtResource("1_kx2xw")
+ingredient = ExtResource("3_hc62j")
 
 [resource]
 resource_name = "麻婆豆腐"
-script = ExtResource("4_da4nh")
+script = ExtResource("4_m4br2")
 id = "mapo"
 display_name = "麻婆豆腐"
-inputs = Array[ExtResource("1_i3c4t")]([SubResource("Resource_wnom5"), SubResource("Resource_87tts")])
+cuisine_id = "sichuan"
+inputs = Array[ExtResource("1_kx2xw")]([SubResource("Resource_mskbp"), SubResource("Resource_sf8gm")])

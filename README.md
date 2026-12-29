@@ -10,6 +10,21 @@
 
 无需外部插件、外部图片、额外字体包或网络连接（项目自带 CSV 数据管理插件）。使用系统字体回退显示简体中文（Windows 推荐微软雅黑，Linux 推荐 Noto Sans CJK SC）。原型自绘食材、厨具和食客图标。
 
+## 菜系航程（第一版）
+
+开局选择川菜、粤菜或鲁菜，本次三站航程固定所选菜系，结束后可重新选择。公共食材与公共菜谱所有菜系共享，专属资源仅在对应菜系出现。当前共 55 道经典菜谱：10 道公共菜、每个菜系 15 道专属菜，每局可制作 25 道经典菜（无限制的合法创意菜仍然可做）。
+
+| 菜系 | 专属食材 | 专属调料 |
+| --- | --- | --- |
+| 川菜 | 四季豆 | 辣椒、豆瓣酱、花椒、泡椒 |
+| 粤菜 | 虾仁 | 蚝油、豉汁、瑶柱 |
+| 鲁菜 | 大葱 | 甜面酱、葱油、黄酱 |
+
+- 三个菜系共用菜板、炒锅、炖锅、评分公式、设备升级及目标。本版本没有专属被动、天赋、专属工位或计分规则。
+- 每列仍抽 4 种不同卡，调料列至少出现 1 种所选菜系的专属调料。锁列、重抽、确认流程保持不变。
+- 食客的身份保持固定，偏好根据当前补给适配：优先保留原本偏好和忌口，无法满意时再调整。重抽会重新适配，确认补给后固定。当日生成 3 份原料不重复的示例料理，每道可满足对应食客；玩家仍需自行选择烹饪组合并及时上菜。此项不保证特定经典菜谱每次都能抽齐。
+- 图鉴可筛选本局菜谱、全部、公共或各菜系；可制作 / 缺料查询仅针对本局。所有菜系发现记录跨航程保存。
+
 ## 一场营业怎么玩
 
 - **补给机**：三列独立转轮（主料、配菜、调味），每列四张。先查看两位食客的需求，最多重抽两次，锁定的整列不会更换。点击「确认补给」进入营业。
@@ -33,16 +48,16 @@
 
 ## 内容与数据
 
-- 19 种基础食材（5 种主料、5 种配菜、9 种调味），39 道经典菜谱及不限菜谱的创意组合。新增白糖、陈醋、生抽；每次补给保证至少有一种麻辣调料。
-- 5 种食客模板，首站固定组合，后续站随机选择。
+- 29 种食材与调料（6 种主料、7 种配菜、16 种调味），55 道经典菜谱及不限菜谱的创意组合。
+- 5 种食客模板，首站固定身份组合，后续站随机选择；偏好在补给阶段适配。
 - 满意度由需求匹配、料理品质及忌口计算。升级每级令对应工位耗时乘 0.8；补给升级增加重抽次数。
 - 原型的视觉资源为程序绘制，没有沿用旧项目的任何场景、脚本、资产或缓存。玩法数值是可继续调整的测试值。
 
 ## 表格数据管理
 
-现在可以在 Excel、WPS 或 LibreOffice 中直接编辑 `data/tables/` 下的七张 UTF-8 CSV。菜谱每行一道菜，食材、切法、设备、食客和基础数值也已独立成表。保存后在 Godot 的「项目 → 工具 → Wok Express：导入 CSV 游戏数据」生成每种食材、调料和每道菜谱的独立 Resource，以及运行索引 `data/generated/game_data.tres`，然后重新运行游戏。独立 .tres、索引与表格一同提交。
+现在可以在 Excel、WPS 或 LibreOffice 中直接编辑 `data/tables/` 下的八张 UTF-8 CSV。菜谱每行一道菜，食材、切法、设备、食客和基础数值也已独立成表。保存后在 Godot 的「项目 → 工具 → Wok Express：导入 CSV 游戏数据」生成每个菜系、每种食材、调料和每道菜谱的独立 Resource，以及运行索引 `data/generated/game_data.tres`，然后重新运行游戏。独立 .tres、索引与表格一同提交。
 
-食材位于 `data/ingredients/`，调料位于 `data/seasonings/`，菜谱位于 `data/recipes/`。可单独在 Inspector 修改 Resource、选择可选图片，并通过「项目 → 工具 → Wok Express：将 Resource 回写 CSV」同步回表格。若两种编辑方式发生冲突，工具拒绝自动覆盖。
+菜系位于 `data/cuisines/`，食材位于 `data/ingredients/`，调料位于 `data/seasonings/`，菜谱位于 `data/recipes/`。可单独在 Inspector 修改 Resource、选择可选图片，并通过「项目 → 工具 → Wok Express：将 Resource 回写 CSV」同步回表格。若两种编辑方式发生冲突，工具拒绝自动覆盖。
 
 在 Godot 顶部「菜谱」页面也可直接使用可视化编辑器（或「项目 → 工具 → Wok Express：打开菜谱编辑器」）：搜索、创建、复制和删除菜谱，通过食材/切法下拉框编辑，实时预览前置成品工序、评分、食客匹配以及首次补给和锁列重抽可制作概率。通过「平衡总览」对所有菜谱按概率、分数及食客适配排序。点击「保存全部并导入」写回 CSV、独立 .tres 和索引；若外部表格在此期间发生变化则拒绝覆盖。
 
@@ -58,7 +73,8 @@
 | `scripts/food_data.gd` | 加工状态、菜谱匹配、风味、评分规则（读取数据资源） |
 | `scripts/recipe_journal.gd` | 发现记录、图鉴统计及独立 JSON 存档 |
 | `scripts/recipe_advisor.gd` | 当前库存、具体切法、复烹与缺料查询（共享真实匹配规则） |
-| `data/tables/` | 七张可编辑 CSV 源表 |
+| `data/tables/` | 八张可编辑 CSV 源表 |
+| `data/cuisines/` / `scripts/data/cuisine_resource.gd` | 菜系资源、名称和描述；食材与菜谱通过 cuisine_id 归属 |
 | `data/ingredients/` / `data/seasonings/` / `data/recipes/` | 独立的食材、调料、菜谱 Resource |
 | `data/generated/game_data.tres` | 运行时 Resource 索引及其他配置数据 |
 | `scripts/data/ingredient_resource.gd` / `scripts/data/recipe_resource.gd` | Inspector 可编辑的独立 Resource 类型 |
@@ -87,6 +103,7 @@ godot --headless --path . --script res://tests/test_data_import.gd
 godot --headless --path . --script res://tests/test_recipe_editor.gd
 godot --headless --path . --script res://tests/test_individual_resources.gd
 godot --headless --path . --script res://tests/test_recipe_journal.gd
+godot --headless --path . --script res://tests/test_cuisines.gd
 godot --headless --path . --script res://tools/import_data.gd -- --verify
 ```
 

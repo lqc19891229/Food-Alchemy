@@ -28,12 +28,13 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var db: Resource = Store.load_index(output)
-	check(db.ingredient_entries.size()==19 and db.recipe_entries.size()==39,"58 entries in index")
+	check(db.ingredient_entries.size()==29 and db.recipe_entries.size()==55 and db.cuisine_entries.size()==3,"87 entries in index")
 	check(Store.link_errors(db,output).is_empty(),"all index links are actual external resources")
 	check(db.mapped_signature==db.mapped_digest(),"saved mapped fingerprint matches")
-	check(DirAccess.get_files_at(folder.path_join("ingredients")).size()==10,"10 independent ingredients")
-	check(DirAccess.get_files_at(folder.path_join("seasonings")).size()==9,"9 independent seasonings")
-	check(DirAccess.get_files_at(folder.path_join("recipes")).size()==39,"39 independent recipes")
+	check(DirAccess.get_files_at(folder.path_join("ingredients")).size()==13,"13 independent ingredients")
+	check(DirAccess.get_files_at(folder.path_join("seasonings")).size()==16,"16 independent seasonings")
+	check(DirAccess.get_files_at(folder.path_join("recipes")).size()==55,"55 independent recipes")
+	check(DirAccess.get_files_at(folder.path_join("cuisines")).size()==3,"3 independent cuisines")
 	for entry in db.ingredient_entries:
 		check(FileAccess.file_exists(entry.resource_path),"individual ingredient "+entry.id)
 	for entry in db.recipe_entries:
@@ -57,6 +58,10 @@ func _initialize() -> void:
 	mapo.display_name = "测试麻婆豆腐"
 	mapo.bonus_base = 18
 	check(ResourceSaver.save(tofu,tofu_path)==OK and ResourceSaver.save(mapo,mapo_path)==OK,"Inspector-like individual changes saved")
+	var cuisine_path := folder.path_join("cuisines/sichuan.tres")
+	var cuisine: Resource = ResourceLoader.load(cuisine_path,"",ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	cuisine.description = "测试菜系描述"
+	check(ResourceSaver.save(cuisine,cuisine_path)==OK,"independent cuisine resource editable")
 	db = Store.load_index(output)
 	check(db.catalog.tofu.name=="测试豆腐","runtime index derives values from changed ingredient")
 	check(db.recipe_by_id("mapo").display_name=="测试麻婆豆腐","runtime index derives changed recipe")
@@ -77,6 +82,7 @@ func _initialize() -> void:
 	var compiled := Importer.new().compile(tables)
 	check(compiled.errors.is_empty() and compiled.data.catalog.tofu.name=="测试豆腐","ingredient CSV updated")
 	check(compiled.data.recipe_by_id("mapo").bonus_base==18,"recipe CSV updated")
+	check(compiled.data.cuisine_by_id("sichuan").description=="测试菜系描述","cuisine CSV updated from Inspector")
 	db = Store.load_index(output)
 	check(db.mapped_signature==db.mapped_digest() and Store.link_errors(db,output).is_empty(),"round trip keeps links and signature")
 	check(db.ingredient_by_id("tofu").icon!=null,"artwork preserved after Resource export")

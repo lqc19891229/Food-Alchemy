@@ -1,24 +1,25 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_2wpng"]
-[ext_resource type="Resource" path="res://data/ingredients/pork.tres" id="2_m4t3v"]
-[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="3_hdmla"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_6j6gg"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_2t47f"]
+[ext_resource type="Resource" path="res://data/ingredients/pork.tres" id="2_gnues"]
+[ext_resource type="Resource" path="res://data/seasonings/chili.tres" id="3_dcb8p"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="4_udi4c"]
 
-[sub_resource type="Resource" id="Resource_ggwrt"]
+[sub_resource type="Resource" id="Resource_xbm2j"]
 resource_name = "猪肉"
-script = ExtResource("1_2wpng")
-ingredient = ExtResource("2_m4t3v")
+script = ExtResource("1_2t47f")
+ingredient = ExtResource("2_gnues")
 shape_id = "strip"
 
-[sub_resource type="Resource" id="Resource_joiln"]
+[sub_resource type="Resource" id="Resource_t0ir1"]
 resource_name = "辣椒"
-script = ExtResource("1_2wpng")
-ingredient = ExtResource("3_hdmla")
+script = ExtResource("1_2t47f")
+ingredient = ExtResource("3_dcb8p")
 
 [resource]
 resource_name = "辣椒炒肉丝"
-script = ExtResource("4_6j6gg")
+script = ExtResource("4_udi4c")
 id = "chili_pork_strip"
 display_name = "辣椒炒肉丝"
-inputs = Array[ExtResource("1_2wpng")]([SubResource("Resource_ggwrt"), SubResource("Resource_joiln")])
+cuisine_id = "sichuan"
+inputs = Array[ExtResource("1_2t47f")]([SubResource("Resource_xbm2j"), SubResource("Resource_t0ir1")])

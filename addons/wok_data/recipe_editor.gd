@@ -306,13 +306,17 @@ func _render_form() -> void:
 	form_box.add_child(inspect)
 	_line(form_box,"菜谱 ID（修改后需同步引用）","id",row.id)
 	_line(form_box,"菜名","name",row.name)
+	form_box.add_child(_label("所属菜系"))
+	var cuisine_choices: Array = [{"id":"","label":"公共菜谱"}]
+	for cuisine in workspace.db.cuisines: cuisine_choices.append({"id":cuisine.id,"label":cuisine.name})
+	_option(form_box,"cuisine_id",row.get("cuisine_id",""),cuisine_choices,func(value): _set_field("cuisine_id",value,true))
 	form_box.add_child(_label("最终烹饪工位"))
 	_option(form_box,"station",row.station,[{"id":"wok","label":workspace.db.equipment.wok.name},{"id":"pot","label":workspace.db.equipment.pot.name}],func(value): _set_field("station",value,true))
 	form_box.add_child(_label("前置成品（可选）"))
 	var predecessors: Array = [{"id":"","label":"无 · 单阶段烹饪"}]
 	for i in range(workspace.rows.size()):
 		var prior: Dictionary = workspace.rows[i]
-		if i!=selected and prior.station!=row.station and prior.prerequisite_recipe.strip_edges()=="" and prior.id.strip_edges()!="":
+		if i!=selected and prior.station!=row.station and prior.prerequisite_recipe.strip_edges()=="" and prior.id.strip_edges()!="" and prior.get("cuisine_id","") in ["",row.get("cuisine_id","")]:
 			predecessors.append({"id":prior.id.strip_edges(),"label":prior.name+" · "+prior.id})
 	_option(form_box,"prerequisite_recipe",str(row.prerequisite_recipe).strip_edges(),predecessors,func(value): _set_field("prerequisite_recipe",value,true))
 	_section(form_box,"新增食材 / 调料")
@@ -369,7 +373,7 @@ func _ingredient_slot(row: Dictionary, index: int) -> void:
 	for group in ["main","side","spice"]:
 		for id in workspace.db.catalog:
 			var data: Dictionary = workspace.db.catalog[id]
-			if data.kind==group: choices.append({"id":id,"label":data.name+" · "+{"main":"主料","side":"配菜","spice":"调料"}[group]})
+			if data.kind==group and data.cuisine_id in ["",row.get("cuisine_id","")]: choices.append({"id":id,"label":data.name+" · "+{"main":"主料","side":"配菜","spice":"调料"}[group]})
 	_option(controls,key,ingredient,choices,func(value):
 		workspace.rows[selected][key] = value
 		workspace.rows[selected][shape_key] = ""
@@ -499,6 +503,11 @@ func _render_analysis(result: Dictionary, db: Resource) -> void:
 func _render_probability(probability: Dictionary) -> void:
 	_section(preview_box,"随机补给可制作概率")
 	var block := _card(preview_box)
+	if probability.has("by_cuisine"):
+		block.add_child(_label("公共菜谱各菜系补给概率（初抽 / 锁列重抽）",13))
+		for entry in probability.by_cuisine:
+			block.add_child(_label("%s  %.2f%% / %.2f%%" % [entry.name,100.0*entry.value.first,100.0*entry.value.locked],13))
+		block.add_child(_label("下方显示初次概率最低的菜系",12))
 	block.add_child(_label("初次抽取  %.2f%%" % (100.0*probability.first),19,Color("9dd8bf")))
 	block.add_child(_label("锁列 + %d 次重抽  %.2f%%" % [probability.rerolls,100.0*probability.locked],19,Color("dfc18f")))
 	for i in range(3):

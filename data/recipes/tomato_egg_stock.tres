@@ -1,36 +1,37 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_q4iwc"]
-[ext_resource type="Resource" path="res://data/ingredients/egg.tres" id="2_cwtvb"]
-[ext_resource type="Resource" path="res://data/ingredients/tomato.tres" id="3_yx557"]
-[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="4_oig5c"]
-[ext_resource type="Resource" path="res://data/seasonings/salt.tres" id="5_r2gcg"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_jrpmd"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_pyb7u"]
+[ext_resource type="Resource" path="res://data/ingredients/egg.tres" id="2_12d4d"]
+[ext_resource type="Resource" path="res://data/ingredients/tomato.tres" id="3_at022"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="4_5i8mn"]
+[ext_resource type="Resource" path="res://data/seasonings/salt.tres" id="5_bs4pw"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_o3p00"]
 
-[sub_resource type="Resource" id="Resource_0jk7k"]
+[sub_resource type="Resource" id="Resource_kwl3x"]
 resource_name = "鸡蛋"
-script = ExtResource("1_q4iwc")
-ingredient = ExtResource("2_cwtvb")
+script = ExtResource("1_pyb7u")
+ingredient = ExtResource("2_12d4d")
 
-[sub_resource type="Resource" id="Resource_wy6f1"]
+[sub_resource type="Resource" id="Resource_goj81"]
 resource_name = "番茄"
-script = ExtResource("1_q4iwc")
-ingredient = ExtResource("3_yx557")
+script = ExtResource("1_pyb7u")
+ingredient = ExtResource("3_at022")
 
-[sub_resource type="Resource" id="Resource_xub3n"]
+[sub_resource type="Resource" id="Resource_sl6d5"]
 resource_name = "高汤"
-script = ExtResource("1_q4iwc")
-ingredient = ExtResource("4_oig5c")
+script = ExtResource("1_pyb7u")
+ingredient = ExtResource("4_5i8mn")
 
-[sub_resource type="Resource" id="Resource_umqq7"]
+[sub_resource type="Resource" id="Resource_i4jes"]
 resource_name = "食盐"
-script = ExtResource("1_q4iwc")
-ingredient = ExtResource("5_r2gcg")
+script = ExtResource("1_pyb7u")
+ingredient = ExtResource("5_bs4pw")
 
 [resource]
 resource_name = "鲜香番茄蛋汤"
-script = ExtResource("6_jrpmd")
+script = ExtResource("6_o3p00")
 id = "tomato_egg_stock"
 display_name = "鲜香番茄蛋汤"
+cuisine_id = "cantonese"
 station = "pot"
-inputs = Array[ExtResource("1_q4iwc")]([SubResource("Resource_0jk7k"), SubResource("Resource_wy6f1"), SubResource("Resource_xub3n"), SubResource("Resource_umqq7")])
+inputs = Array[ExtResource("1_pyb7u")]([SubResource("Resource_kwl3x"), SubResource("Resource_goj81"), SubResource("Resource_sl6d5"), SubResource("Resource_i4jes")])

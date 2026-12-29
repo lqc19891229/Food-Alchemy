@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WokIngredientResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_28ris"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_nahva"]
+
+[sub_resource type="Resource" id="Resource_0u8av"]
+resource_name = "四季豆段"
+script = ExtResource("1_28ris")
+shape_id = "segment"
+display_name = "四季豆段"
+
+[sub_resource type="Resource" id="Resource_luy3l"]
+resource_name = "四季豆丝"
+script = ExtResource("1_28ris")
+shape_id = "strip"
+display_name = "四季豆丝"
+
+[resource]
+resource_name = "四季豆"
+script = ExtResource("2_nahva")
+id = "green_bean"
+display_name = "四季豆"
+cuisine_id = "sichuan"
+category = "side"
+tags = PackedStringArray("清淡", "鲜味")
+color = Color(0.5568628, 0.7372549, 0.40392157, 1)
+cuts = Array[ExtResource("1_28ris")]([SubResource("Resource_0u8av"), SubResource("Resource_luy3l")])

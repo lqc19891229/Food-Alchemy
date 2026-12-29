@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WokIngredientResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ingredient_cut_resource.gd" id="1_aqoxr"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_resource.gd" id="2_k4our"]
+
+[resource]
+resource_name = "黄酱"
+script = ExtResource("2_k4our")
+id = "yellow_bean_paste"
+display_name = "黄酱"
+cuisine_id = "shandong"
+category = "spice"
+tags = PackedStringArray("咸鲜", "香味")
+color = Color(0.7019608, 0.5411765, 0.28235295, 1)
+flavor_prefix = "黄酱"

@@ -18,6 +18,10 @@ func run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await process_frame
+	check(scene.game==null and scene.find_child("ChooseCuisine_sichuan",true,false)!=null and scene.find_child("ChooseCuisine_cantonese",true,false)!=null and scene.find_child("ChooseCuisine_shandong",true,false)!=null,"three cuisine choices before supply")
+	scene.choose_cuisine("sichuan")
+	await process_frame
+	await process_frame
 	check(is_instance_valid(scene.root_ui),"UI built")
 	check(scene.slot_previews.size()==12,"12 reel tiles")
 	scene.spin_left = 0.0
@@ -71,6 +75,18 @@ func run() -> void:
 	await process_frame
 	check(scene.guide_open,"guide overlay")
 	check(scene.guide_mode=="journal" and contains_label(scene.root_ui,"麻婆豆腐"),"discovered name visible in journal")
+	check(scene.guide_entries.size()==25,"journal defaults to the current cuisine")
+	scene.set_guide_cuisine("all")
+	await process_frame
+	await process_frame
+	check(scene.guide_entries.size()==55,"journal allows all cuisines")
+	scene.set_guide_cuisine("cantonese")
+	await process_frame
+	await process_frame
+	check(scene.guide_entries.size()==15,"journal filters exclusive cuisine recipes")
+	scene.set_guide_cuisine("current")
+	await process_frame
+	await process_frame
 	var elapsed: float = scene.game.elapsed
 	await process_frame
 	await process_frame
@@ -100,6 +116,10 @@ func run() -> void:
 	scene.reset_game()
 	await process_frame
 	await process_frame
-	check(scene.profile.has_recipe("mapo") and scene.game.day==1,"discovery persists across reset")
+	check(scene.profile.has_recipe("mapo") and scene.game==null,"discovery persists across reset and returns to selection")
+	scene.choose_cuisine("cantonese")
+	await process_frame
+	await process_frame
+	check(scene.game.cuisine_id=="cantonese" and scene.game.recipe_db.recipe_entries.size()==25 and scene.profile.has_recipe("mapo"),"new cuisine preserves journal")
 	print("UI smoke test: %d failures" % fails)
 	quit(1 if fails else 0)

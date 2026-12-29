@@ -4,7 +4,12 @@ extends RefCounted
 const REEL_SIZE := 4
 const GROUPS := ["main","side","spice"]
 
-static func roll_column(pool: Array, catalog: Dictionary, index: int, rng: RandomNumberGenerator) -> Array:
+## Preserve the legacy full-catalog spicy guarantee in tools; in an actual
+## cuisine run the same protection guarantees a local specialty seasoning.
+static func guaranteed(key: String, catalog: Dictionary, cuisine_id: String) -> bool:
+	return catalog[key].get("cuisine_id","")==cuisine_id if cuisine_id!="" else catalog[key].tags.has("麻辣")
+
+static func roll_column(pool: Array, catalog: Dictionary, index: int, rng: RandomNumberGenerator, cuisine_id: String = "") -> Array:
 	var remaining := pool.duplicate()
 	var result: Array = []
 	for i in range(REEL_SIZE):
@@ -12,11 +17,11 @@ static func roll_column(pool: Array, catalog: Dictionary, index: int, rng: Rando
 	if index == 2:
 		var spicy := false
 		for key in result:
-			if catalog[key].tags.has("麻辣"): spicy = true
+			if guaranteed(key,catalog,cuisine_id): spicy = true
 		if not spicy:
 			var options: Array = []
 			for key in pool:
-				if catalog[key].tags.has("麻辣"): options.append(key)
+				if guaranteed(key,catalog,cuisine_id): options.append(key)
 			if not options.is_empty():
 				result[rng.randi_range(0,result.size()-1)] = options[rng.randi_range(0,options.size()-1)]
 	return result
@@ -28,7 +33,7 @@ static func choose(n: int, k: int) -> float:
 		result *= float(n-i+1)/float(i)
 	return result
 
-static func column_probability(pool: Array, catalog: Dictionary, required: Array, index: int) -> float:
+static func column_probability(pool: Array, catalog: Dictionary, required: Array, index: int, cuisine_id: String = "") -> float:
 	var n := pool.size()
 	var k := required.size()
 	if k>REEL_SIZE or n<REEL_SIZE: return 0.0
@@ -42,9 +47,9 @@ static func column_probability(pool: Array, catalog: Dictionary, required: Array
 	var spicy := 0
 	var required_spicy := 0
 	for key in pool:
-		if catalog[key].tags.has("麻辣"): spicy += 1
+		if guaranteed(key,catalog,cuisine_id): spicy += 1
 	for key in required:
-		if catalog[key].tags.has("麻辣"): required_spicy += 1
+		if guaranteed(key,catalog,cuisine_id): required_spicy += 1
 	if spicy==0: return initial
 	# All-nonspicy initial draws replace one uniformly selected card with
 	# a uniformly selected spicy card. Account for both gains and losses.
@@ -77,7 +82,7 @@ static func recipe_probability(db: Resource, ingredients: Array, rerolls: int) -
 	var columns: Array = []
 	for i in range(3):
 		if groups[i].size()>REEL_SIZE: blocked.append("%s 需求超过 4 张" % ["主料","配菜","调料"][i])
-		var p := column_probability(db.pools[i],db.catalog,groups[i],i)
+		var p := column_probability(db.pools[i],db.catalog,groups[i],i,db.active_cuisine_id)
 		var eventual := 1.0-pow(1.0-p,1+maxi(rerolls,0))
 		columns.append({"first":p,"locked":eventual,"required":groups[i]})
 		first *= p

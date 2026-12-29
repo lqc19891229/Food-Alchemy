@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WokCuisineResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cuisine_resource.gd" id="1_7dxso"]
+
+[resource]
+resource_name = "粤菜"
+script = ExtResource("1_7dxso")
+id = "cantonese"
+display_name = "粤菜"
+description = "以鲜味、食材搭配及汤煲为特色。"

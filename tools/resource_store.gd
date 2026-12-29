@@ -2,7 +2,7 @@
 extends RefCounted
 ## Serialize every record to a real external resource; prepare all files before publishing.
 const Database = preload("res://scripts/data/game_database.gd")
-const MANAGED_DIRS := ["ingredients","seasonings","recipes"]
+const MANAGED_DIRS := ["ingredients","seasonings","recipes","cuisines"]
 
 static func root_for(output: String) -> String:
 	var parent := output.get_base_dir()
@@ -13,7 +13,7 @@ static func load_index(output: String) -> Resource:
 	return ResourceLoader.load(output,"",ResourceLoader.CACHE_MODE_IGNORE_DEEP)
 
 static func resource_path(root: String, entry: Resource, recipe: bool = false) -> String:
-	var group := "recipes" if recipe else ("seasonings" if entry.category=="spice" else "ingredients")
+	var group := "cuisines" if entry is WokCuisineResource else "recipes" if recipe else ("seasonings" if entry.category=="spice" else "ingredients")
 	return root.path_join(group).path_join(entry.id+".tres")
 
 static func is_managed(path: String, root: String) -> bool:
@@ -25,6 +25,8 @@ static func is_managed(path: String, root: String) -> bool:
 static func link_errors(db: Resource, output: String) -> Array:
 	var problems: Array = []
 	var root := root_for(output)
+	for entry in db.cuisine_entries:
+		if entry==null or entry.resource_path!=resource_path(root,entry): problems.append("菜系不是独立 Resource")
 	for entry in db.ingredient_entries:
 		if entry==null:
 			problems.append("索引含空食材"); continue
@@ -63,7 +65,7 @@ static func prepare(db: Resource, output: String, overwrite_resources: bool = fa
 		if old==null: return {"errors":["无法读取当前 Resource 索引，停止覆盖："+output]}
 		if (old.mapped_signature!=old.mapped_digest() or not link_errors(old,output).is_empty()) and not overwrite_resources:
 			return {"errors":["独立 Resource 已修改，不能直接覆盖。先执行「将 Resource 回写 CSV」，或明确选择以 CSV 覆盖。"]}
-		for entry in old.ingredient_entries+old.recipe_entries:
+		for entry in old.ingredient_entries+old.recipe_entries+old.cuisine_entries:
 			if entry!=null and is_managed(entry.resource_path,root):
 				old_paths.append(entry.resource_path)
 				expected[entry.resource_path] = current_hash(entry.resource_path)
@@ -75,6 +77,8 @@ static func prepare(db: Resource, output: String, overwrite_resources: bool = fa
 			if previous!=null: entry.icon = previous.icon
 	var paths: Array = []
 	var records: Array = []
+	for entry in db.cuisine_entries:
+		records.append({"entry":entry,"path":resource_path(root,entry),"previous":old.cuisine_by_id(entry.id) if old!=null else null,"kind":"cuisine"})
 	for entry in db.ingredient_entries:
 		records.append({"entry":entry,"path":resource_path(root,entry),"previous":old.ingredient_by_id(entry.id) if old!=null else null,"kind":"ingredient"})
 	# A prerequisite must be external before its dependent is saved.
@@ -127,6 +131,7 @@ static func prepare(db: Resource, output: String, overwrite_resources: bool = fa
 	return {"errors":[],"files":files,"remove":removed,"expected":expected}
 
 static func _unchanged_record(previous: Resource, next: Resource, kind: String, root: String) -> bool:
+	if kind=="cuisine": return previous.as_cuisine()==next.as_cuisine()
 	if kind=="ingredient":
 		return previous.as_catalog_entry()==next.as_catalog_entry() and previous.in_supply==next.in_supply and previous.flavor_prefix==next.flavor_prefix
 	if kind=="recipe":
@@ -141,7 +146,9 @@ static func _unchanged_record(previous: Resource, next: Resource, kind: String, 
 		if i>=previous.ingredient_entries.size() or previous.ingredient_entries[i].resource_path!=resource_path(root,next.ingredient_entries[i]): return false
 	for i in range(next.recipe_entries.size()):
 		if i>=previous.recipe_entries.size() or previous.recipe_entries[i].resource_path!=resource_path(root,next.recipe_entries[i],true): return false
-	return previous.ingredient_entries.size()==next.ingredient_entries.size() and previous.recipe_entries.size()==next.recipe_entries.size()
+	for i in range(next.cuisine_entries.size()):
+		if i>=previous.cuisine_entries.size() or previous.cuisine_entries[i].resource_path!=resource_path(root,next.cuisine_entries[i]): return false
+	return previous.cuisine_entries.size()==next.cuisine_entries.size() and previous.ingredient_entries.size()==next.ingredient_entries.size() and previous.recipe_entries.size()==next.recipe_entries.size()
 
 static func _preserve_uid(text: String, old_path: String) -> String:
 	if not FileAccess.file_exists(old_path): return text

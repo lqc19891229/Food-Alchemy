@@ -3,7 +3,7 @@ const Importer = preload("res://tools/data_importer.gd")
 const Store = preload("res://tools/resource_store.gd")
 const Food = preload("res://scripts/food_data.gd")
 const Model = preload("res://scripts/kitchen_model.gd")
-const TABLES := ["ingredients","ingredient_cuts","cut_forms","recipes","equipment","guests","balance"]
+const TABLES := ["cuisines","ingredients","ingredient_cuts","cut_forms","recipes","equipment","guests","balance"]
 var failures := 0
 var checks := 0
 

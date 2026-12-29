@@ -1,37 +1,38 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="WokRecipeResource" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_rbxw3"]
-[ext_resource type="Resource" path="res://data/ingredients/pork.tres" id="2_1dffl"]
-[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="3_7o6ea"]
-[ext_resource type="Resource" path="res://data/seasonings/sugar.tres" id="4_fvrjn"]
-[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="5_lm30o"]
-[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_ewjfa"]
+[ext_resource type="Script" path="res://scripts/data/recipe_input_resource.gd" id="1_ggp24"]
+[ext_resource type="Resource" path="res://data/ingredients/pork.tres" id="2_43vab"]
+[ext_resource type="Resource" path="res://data/seasonings/soy.tres" id="3_ihdwh"]
+[ext_resource type="Resource" path="res://data/seasonings/sugar.tres" id="4_p065g"]
+[ext_resource type="Resource" path="res://data/seasonings/stock.tres" id="5_klcvf"]
+[ext_resource type="Script" path="res://scripts/data/recipe_resource.gd" id="6_xr35x"]
 
-[sub_resource type="Resource" id="Resource_iuldc"]
+[sub_resource type="Resource" id="Resource_fujva"]
 resource_name = "猪肉"
-script = ExtResource("1_rbxw3")
-ingredient = ExtResource("2_1dffl")
+script = ExtResource("1_ggp24")
+ingredient = ExtResource("2_43vab")
 shape_id = "block"
 
-[sub_resource type="Resource" id="Resource_2emcy"]
+[sub_resource type="Resource" id="Resource_u1ctk"]
 resource_name = "生抽"
-script = ExtResource("1_rbxw3")
-ingredient = ExtResource("3_7o6ea")
+script = ExtResource("1_ggp24")
+ingredient = ExtResource("3_ihdwh")
 
-[sub_resource type="Resource" id="Resource_a65fx"]
+[sub_resource type="Resource" id="Resource_0wttr"]
 resource_name = "白糖"
-script = ExtResource("1_rbxw3")
-ingredient = ExtResource("4_fvrjn")
+script = ExtResource("1_ggp24")
+ingredient = ExtResource("4_p065g")
 
-[sub_resource type="Resource" id="Resource_llcrl"]
+[sub_resource type="Resource" id="Resource_ko1mb"]
 resource_name = "高汤"
-script = ExtResource("1_rbxw3")
-ingredient = ExtResource("5_lm30o")
+script = ExtResource("1_ggp24")
+ingredient = ExtResource("5_klcvf")
 
 [resource]
 resource_name = "红烧肉"
-script = ExtResource("6_ewjfa")
+script = ExtResource("6_xr35x")
 id = "soy_pork_pot"
 display_name = "红烧肉"
+cuisine_id = "shandong"
 station = "pot"
-inputs = Array[ExtResource("1_rbxw3")]([SubResource("Resource_iuldc"), SubResource("Resource_2emcy"), SubResource("Resource_a65fx"), SubResource("Resource_llcrl")])
+inputs = Array[ExtResource("1_ggp24")]([SubResource("Resource_fujva"), SubResource("Resource_u1ctk"), SubResource("Resource_0wttr"), SubResource("Resource_ko1mb")])
