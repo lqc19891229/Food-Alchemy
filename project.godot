@@ -3,7 +3,8 @@ config_version=5
 
 [application]
 config/name="食物炼金术 | Food Alchemy"
-run/main_scene="res://main.tscn"
+config/version="0.2.0"
+run/main_scene="res://restoration.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [display]
