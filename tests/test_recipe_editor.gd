@@ -90,9 +90,51 @@ func _run() -> void:
 	var editor := Editor.new()
 	editor.workspace.folder = folder
 	editor.workspace.output = output
-	root.add_child(editor)
-	editor.size = Vector2(1350,800)
-	await process_frame
+	# Reproduce the editor's host container instead of sizing the child directly.
+	var host := VBoxContainer.new()
+	root.add_child(host)
+	host.size = Vector2(1350,650)
+	host.add_child(editor)
+	for frame in range(5): await process_frame
+	check(editor.size.y>=640,"editor fills main-screen container vertically: "+str(editor.size))
+	check(editor.recipe_list.size.y>=320,"recipe list uses remaining height: "+str(editor.recipe_list.size))
+	check(editor.form_scroll.size.y>=440,"form scroll expands: "+str(editor.form_scroll.size))
+	check(editor.preview_scroll.size.y>=400,"preview scroll expands: "+str(editor.preview_scroll.size))
+	check(not editor.compact and editor.form_panel.visible and editor.preview_panel.visible,"wide layout shows both work panes")
+	for i in range(1,5):
+		var slot: Control = editor.form_box.get_node("IngredientSlot%d"%i)
+		check(slot.size.x<=editor.form_scroll.size.x and slot.size.y>=30,"compact ingredient row within scroll width")
+		var a: Rect2 = editor.fields["ingredient_%d"%i].get_global_rect()
+		var b: Rect2 = editor.fields["shape_%d"%i].get_global_rect()
+		check(a.end.x<=b.position.x and slot.get_global_rect().encloses(b),"ingredient and cut are on one non-overlapping row")
+	# Simulate narrower editor main-screen and switch to preview without losing selection.
+	host.size = Vector2(830,500)
+	for frame in range(5): await process_frame
+	check(editor.compact and editor.form_panel.visible and not editor.preview_panel.visible,"compact editor shows form only")
+	editor._toggle_preview()
+	for frame in range(3): await process_frame
+	check(editor.preview_panel.visible and not editor.form_panel.visible and editor.preview_scroll.size.y>=250,"compact preview is reachable")
+	editor.preview_tabs.current_tab = 1
+	check(editor.last_analysis.has("probability"),"supply tab retains analysis")
+	editor.preview_tabs.current_tab = 2
+	check(editor.last_analysis.has("guests"),"guest tab retains analysis")
+	editor.preview_tabs.current_tab = 0
+	editor._toggle_preview()
+	host.size = Vector2(1350,650)
+	for frame in range(4): await process_frame
+	editor.cuisine_filter.select(2)
+	editor.cuisine_filter.item_selected.emit(2)
+	check(editor.recipe_list.item_count==15,"cuisine filter shows 15 exclusive recipes")
+	editor.cuisine_filter.select(1)
+	editor.cuisine_filter.item_selected.emit(1)
+	check(editor.recipe_list.item_count==10,"public recipe filter shows 10")
+	editor.cuisine_filter.select(0)
+	editor.cuisine_filter.item_selected.emit(0)
+	editor.search.text = "豆腐"
+	editor.search.text_changed.emit("豆腐")
+	check(editor.recipe_list.item_count>5 and editor.recipe_list.item_count<55,"search matches ingredient names as well as recipe names")
+	editor.search.clear()
+	editor.search.text_changed.emit("")
 	check(editor.loaded and editor.recipe_list.item_count==55,"editor loads list")
 	check(editor.last_analysis.get("dish",{}).get("points",0)==30,"editor initial score")
 	editor._open_overview()
@@ -111,6 +153,18 @@ func _run() -> void:
 	check(editor.dirty and editor.workspace.rows.size()==56,"editor creates draft")
 	_edit_text(editor,"id","test_egg_salt")
 	_edit_text(editor,"name","测试盐炒蛋")
+	var name_field: Control = editor.fields["name"]
+	var first_ingredient: Control = editor.fields["ingredient_1"]
+	editor._open_picker(1)
+	editor.picker_search.text = "egg"
+	editor.picker_search.text_changed.emit("egg")
+	check(editor.picker_list.item_count==1,"ingredient picker filters by ID")
+	editor._accept_picker()
+	editor.picker.hide()
+	check(editor.workspace.rows[editor.selected].ingredient_1=="egg","ingredient picker updates correct slot")
+	check(editor.fields["name"]==name_field and editor.fields["ingredient_1"]==first_ingredient,"ingredient changes preserve existing form controls")
+	editor._set_slot_ingredient(1,"")
+	check(editor.workspace.rows[editor.selected].ingredient_1=="" and editor.fields["shape_1"].disabled,"clear empties slot and disables cut selection")
 	_select_option(editor,"ingredient_1","egg")
 	_select_option(editor,"ingredient_2","salt")
 	editor.fields["bonus_base"].value = 18
@@ -153,8 +207,8 @@ func _run() -> void:
 	check(editor.dirty and FileAccess.get_sha256(source)==external_hash,"external file conflict protected")
 	editor._reload()
 	check(not editor.dirty and editor.workspace.rows[55].name=="测试盐炒蛋","reload restores external data")
-	root.remove_child(editor)
-	editor.free()
+	root.remove_child(host)
+	host.free()
 	Store.remove_tree(folder)
 	print("Recipe editor: %d checks, %d failures" % [checks,failures])
 	quit(0 if failures==0 else 1)

@@ -19,6 +19,22 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(scene.game==null and scene.find_child("ChooseCuisine_sichuan",true,false)!=null and scene.find_child("ChooseCuisine_cantonese",true,false)!=null and scene.find_child("ChooseCuisine_shandong",true,false)!=null,"three cuisine choices before supply")
+	# Validate actual container geometry after deferred minimum-size/layout passes.
+	for frame in range(4): await process_frame
+	var previous_card := Rect2()
+	for id in ["sichuan","cantonese","shandong"]:
+		var card: Control = scene.find_child("CuisineCard_"+id,true,false)
+		var rect := card.get_global_rect()
+		check(rect.size.x>=412 and rect.size.y<=500,"cuisine card fits visible region "+id+" "+str(rect))
+		check(not previous_card.intersects(rect),"cuisine cards do not overlap "+id)
+		previous_card = rect
+		var last_bottom := rect.position.y
+		for prefix in ["CuisineDescription_","CuisineSpices_","CuisineFood_","CuisineCount_","ChooseCuisine_"]:
+			var control: Control = scene.find_child(prefix+id,true,false)
+			var area := control.get_global_rect()
+			check(rect.encloses(area),"cuisine field contained: "+prefix+id+" "+str(area))
+			check(area.position.y>=last_bottom,"cuisine field does not overlap: "+prefix+id)
+			last_bottom = area.end.y
 	scene.choose_cuisine("sichuan")
 	await process_frame
 	await process_frame

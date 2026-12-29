@@ -318,34 +318,76 @@ func build_cuisine_selection() -> void:
 	txt(root_ui,Rect2(40,192,1360,46),"每个菜系共享基础食材，并拥有自己的专属食材、调味和菜谱。",20,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
 	var cuisines: Array = Food.DATABASE.cuisines
 	var scroll := ScrollContainer.new()
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	put(scroll,root_ui,Rect2(84,265,1272,500))
 	var lineup := HBoxContainer.new()
 	lineup.add_theme_constant_override("separation",18)
 	scroll.add_child(lineup)
-	for i in range(cuisines.size()):
-		var cuisine: Dictionary = cuisines[i]
+	for cuisine in cuisines:
 		var scope := Food.DATABASE.for_cuisine(cuisine.id)
-		var tile := panel(lineup,Rect2(0,0,412,474),PANEL,EDGE,16)
-		tile.custom_minimum_size = Vector2(412,474)
 		var accent: Color = {"sichuan":RED,"cantonese":GREEN,"shandong":GOLD}.get(cuisine.id,GOLD)
-		txt(tile,Rect2(24,21,364,50),cuisine.name,36,accent,HORIZONTAL_ALIGNMENT_CENTER)
-		txt(tile,Rect2(26,79,360,65),cuisine.description,20,TEXT,HORIZONTAL_ALIGNMENT_CENTER,true)
+		var tile := PanelContainer.new()
+		tile.name = "CuisineCard_"+cuisine.id
+		tile.custom_minimum_size = Vector2(412,474)
+		tile.add_theme_stylebox_override("panel",style(PANEL,EDGE,16))
+		lineup.add_child(tile)
+		var body := _cuisine_column(tile,20,10)
+		_cuisine_label(body,cuisine.name,36,accent,52,HORIZONTAL_ALIGNMENT_CENTER)
+		var description := _cuisine_label(body,cuisine.description,20,TEXT,64,HORIZONTAL_ALIGNMENT_CENTER)
+		description.name = "CuisineDescription_"+cuisine.id
 		var spices: Array = []
 		var foods: Array = []
 		for item in scope.ingredient_entries:
 			if item.cuisine_id!=cuisine.id: continue
 			if item.category=="spice": spices.append(item.display_name)
 			else: foods.append(item.display_name)
-		panel(tile,Rect2(20,158,372,147),Color("172731"),EDGE,8)
-		txt(tile,Rect2(34,167,344,29),"专属调料",16,MUTED)
-		txt(tile,Rect2(34,199,344,52),"、".join(spices),19,accent,HORIZONTAL_ALIGNMENT_LEFT,true)
-		txt(tile,Rect2(34,254,344,40),"专属食材： "+"、".join(foods),17,TEXT,HORIZONTAL_ALIGNMENT_LEFT,true)
-		txt(tile,Rect2(24,323,364,35),"本局 %d 道经典菜谱" % scope.recipe_entries.size(),21,TEXT,HORIZONTAL_ALIGNMENT_CENTER)
-		var pick := btn(tile,Rect2(24,389,364,57),"选择"+cuisine.name,choose_cuisine.bind(cuisine.id),false,true)
+		var details := PanelContainer.new()
+		details.add_theme_stylebox_override("panel",style(Color("172731"),EDGE,8))
+		body.add_child(details)
+		var details_body := _cuisine_column(details,12,5)
+		_cuisine_label(details_body,"专属调料",16,MUTED,22)
+		var spice_names := _cuisine_label(details_body,"、".join(spices),19,accent,42)
+		spice_names.name = "CuisineSpices_"+cuisine.id
+		details_body.add_child(HSeparator.new())
+		_cuisine_label(details_body,"专属食材",16,MUTED,22)
+		var food_names := _cuisine_label(details_body,"、".join(foods),19,TEXT,28)
+		food_names.name = "CuisineFood_"+cuisine.id
+		var count := _cuisine_label(body,"本局 %d 道经典菜谱" % scope.recipe_entries.size(),20,TEXT,32,HORIZONTAL_ALIGNMENT_CENTER)
+		count.name = "CuisineCount_"+cuisine.id
+		var spacer := Control.new()
+		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.add_child(spacer)
+		var pick := btn(body,Rect2(0,0,364,57),"选择"+cuisine.name,choose_cuisine.bind(cuisine.id),false,true)
+		pick.custom_minimum_size.y = 57
 		pick.name = "ChooseCuisine_"+cuisine.id
 	txt(root_ui,Rect2(40,778,1360,56),"菜系在本次航程固定。全部菜系使用相同的工位、烹饪和计分规则。",17,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+
+# Container layout keeps wrapped labels and their siblings in flow, even when
+# the font fallback or the contents change.
+func _cuisine_column(parent: Container, inset: int, separation: int) -> VBoxContainer:
+	var margin := MarginContainer.new()
+	for edge in ["margin_left","margin_right","margin_top","margin_bottom"]:
+		margin.add_theme_constant_override(edge,inset)
+	parent.add_child(margin)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation",separation)
+	margin.add_child(content)
+	return content
+
+func _cuisine_label(parent: VBoxContainer, value: String, font_size: int, color: Color, height: float, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size",font_size)
+	label.add_theme_color_override("font_color",color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = alignment
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.custom_minimum_size.y = height
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
 
 func build_header() -> void:
 	panel(root_ui,Rect2(0,0,1440,76),Color("14222e"),Color("344957"),0)

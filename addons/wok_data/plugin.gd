@@ -8,8 +8,13 @@ var result_dialog: AcceptDialog
 
 func _enter_tree() -> void:
 	recipe_editor = RecipeEditor.new()
-	get_editor_interface().get_editor_main_screen().add_child(recipe_editor)
-	recipe_editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	recipe_editor.ui_scale = get_editor_interface().get_editor_scale()
+	recipe_editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	recipe_editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var main_screen := get_editor_interface().get_editor_main_screen()
+	main_screen.add_child(recipe_editor)
+	if not main_screen is Container:
+		recipe_editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	recipe_editor.hide()
 	recipe_editor.data_saved.connect(func(): get_editor_interface().get_resource_filesystem().scan())
 	recipe_editor.inspect_resource.connect(func(path):
