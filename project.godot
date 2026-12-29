@@ -1,13 +1,22 @@
-; Food Alchemy — Godot 4.6 compatible
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
+
 config/name="食物炼金术 | Food Alchemy"
 config/version="0.2.0"
 run/main_scene="res://restoration.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [display]
+
 window/size/viewport_width=1360
 window/size/viewport_height=820
 window/size/window_width_override=1360
@@ -15,6 +24,7 @@ window/size/window_height_override=820
 window/stretch/mode="canvas_items"
 
 [rendering]
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.043,0.071,0.082,1)
+environment/defaults/default_clear_color=Color(0.043, 0.071, 0.082, 1)
