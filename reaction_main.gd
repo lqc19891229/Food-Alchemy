@@ -43,7 +43,7 @@ func _ready():
 	theme_lab=make_theme()
 	theme=theme_lab
 	load_state()
-	if inv.is_empty(): refill(false)
+	if needs_initial_refill(): refill(false)
 	reset_samples()
 	render()
 
@@ -319,6 +319,14 @@ func slot_button(parent:Node,txt:String,action:Callable,id:String="",selected:bo
 		b.add_theme_stylebox_override("normal",style(Color("#2a4045"),ACCENT if selected else Color(Data.COLORS[data.items[id].kind])))
 	return b
 
+func needs_initial_refill()->bool:return inv.is_empty()
+
+func raw_filter_label()->String:return "元素"
+func show_legacy_composition()->bool:return true
+
+func version_label()->String:
+	return "V0.4"
+
 func render():
 	var scroll_pos=stock_scroll.scroll_vertical if is_instance_valid(stock_scroll) else 0
 	if is_instance_valid(view): remove_child(view); view.queue_free()
@@ -335,7 +343,7 @@ func render():
 	var processed=0
 	for id in research.reactor.derived_ids:
 		if data.known.has(id):processed+=1
-	label(stats,"V0.4  衍生食材 %d/%d" % [processed,research.reactor.derived_ids.size()],13,MUTED)
+	label(stats,"%s  衍生食材 %d/%d" % [version_label(),processed,research.reactor.derived_ids.size()],13,MUTED)
 	button(h,"美食收藏",open_collection); button(h,"配方图鉴",open_book); button(h,"帮助",open_help)
 	var body=row(root,10); body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var left=panel(body); left.get_parent().custom_minimum_size.x=300
@@ -369,7 +377,7 @@ func render():
 	for n in inv.values(): total+=int(n)
 	label(rh,"%d份" % total,16,MUTED)
 	var filters=row(right,4)
-	for pair in [["all","全部"],["raw","元素"],["food","食材"],["other","基质/剂"]]:
+	for pair in [["all","全部"],["raw",raw_filter_label()],["food","食材"],["other","基质/剂"]]:
 		button(filters,pair[1],set_filter.bind(pair[0]),true,filter_kind==pair[0]).size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	stock_scroll=ScrollContainer.new(); stock_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL; stock_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;right.add_child(stock_scroll)
 	var grid=GridContainer.new(); grid.columns=2; grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL;grid.add_theme_constant_override("h_separation",5);grid.add_theme_constant_override("v_separation",5);stock_scroll.add_child(grid)
@@ -385,7 +393,7 @@ func render():
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.custom_minimum_size=Vector2(98,56);b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.add_theme_color_override("font_color",Color(Data.COLORS[k]));b.add_theme_stylebox_override("normal",style(Color("#23353b"),Color(Data.COLORS[k])))
 		b.tooltip_text=item.name+"\n"+item_detail(id)
-		if item.has("composition"):
+		if show_legacy_composition() and item.has("composition"):
 			var comp:Array[String]=[]
 			for component in Data.STRUCT:
 				if item.composition.get(component,0)>0:comp.append(Data.NAMES[component]+str(item.composition[component]))
