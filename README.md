@@ -1,10 +1,16 @@
-# 食物炼金术 Food Alchemy — V0.7
+# 食物炼金术 Food Alchemy — V0.8
 
 公元2367年，人类只依靠营养液和营养棒，忘记了传统食品。食品炼金术士通过化学元素、分子构建、组织打印、加工反应和料理复原重新发现全球饮食文化。
 
 ## 运行
-Godot 4.6 导入 project.godot，F5 启动 engineering.tscn。建议1360×820。
-V0.1–V0.6 仍可开启 main.tscn、restoration.tscn、matrix.tscn、reaction.tscn、element.tscn、bond.tscn 按 F6 运行。V0.7 使用独立存档，不自动迁移旧版进度。
+Godot 4.6 导入 project.godot，F5 启动 tissue.tscn。建议1360×820。
+V0.1–V0.7 仍可开启 main.tscn、restoration.tscn、matrix.tscn、reaction.tscn、element.tscn、bond.tscn、engineering.tscn 按 F6 运行。V0.8 使用独立存档，不自动迁移旧版进度。
+
+## V0.8：动态组织
+- 蛋白质、淀粉、纤维增加2/4/6单体代表链；可配置淀粉α(1→6)支链，按拓扑消耗单体、回收缩合水，不同型号各自库存。
+- 组织类别与8项质感指标从配比、链长、支链及缔合、铺设、分散、孔隙、分层工艺推导；取消直接组织选择及任意质感参数编辑。
+- 动态组织截面概念示意，打印样品保留制造参数，通用加工重新计算组织属性。
+- 71个参考配方兼容、保留命名料理路径及全部旧版场景；详见 docs/TISSUE_SYSTEM_V08.md。
 
 ## V0.7：分子工程
 - 官能团实时识别（13类结构特征）、6项游戏属性评分、碳链/环/分支分析；编辑器加入容量显示、自动成键、撤销/重做。
