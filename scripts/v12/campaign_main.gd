@@ -36,7 +36,7 @@ func guide()->Dictionary:
 			var hint="从空白开始，添加一个 O，隐式 H 自动补足。验证后保存生产蓝图。" if t=="water" else "重置旧骨架，从空白按参考添加原子和键（H 自动补足），保存元素直构蓝图。"
 			return {"title":"研发 · "+name,"step":1,"hint":hint,"action":"打开分子研发"}
 		"factory":
-			return {"title":"生产 · "+name,"step":2,"hint":"真实工厂入库 %d / %d U。布置成键器、绑定蓝图，运行并确认入库。"%[int(produced.get(t,0)),QUOTAS[t]],"action":"打开真实工厂"}
+			return {"title":"生产 · "+name,"step":2,"hint":"真实库存入库 %d / %d U。运行后点击确认生产入库；独立练习不计入主线。"%[int(produced.get(t,0)),QUOTAS[t]],"action":"打开真实工厂"}
 		"print":return {"title":"打印 · 豆腐","step":3,"hint":"载入豆腐参考；补齐材料，再打印豆腐。已生产的水优先用于组装。","action":"载入豆腐参考"}
 		"process":return {"title":"加工 · 豆腐丁","step":4,"hint":"库存选豆腐，选择切分工艺；使用标准参数完成反应。","action":"打开加工台"}
 		"season":return {"title":"调味 · 麻辣风味","step":5,"hint":"先合成辣、麻、鲜，再将辣＋麻合为麻辣制剂。豆腐丁＋制剂＋辣，最后加鲜。","action":"打开调味台"}

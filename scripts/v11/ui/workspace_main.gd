@@ -44,7 +44,10 @@ func button(parent:Node,txt:String,action:Callable,active:bool=true,highlight:bo
 func compact_button(parent:Node,txt:String,action:Callable,active:bool=true,highlight:bool=false)->Button:
 	var b=button(parent,txt,action,active,highlight)
 	b.add_theme_font_size_override("font_size",13);b.custom_minimum_size.y=30
-	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Fixed toolbar actions must keep their full text minimum width.
+	# Ellipsis gave compact buttons an almost-zero minimum width, so
+	# expanding OptionButtons and spacers could consume all their text.
+	b.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
 	return b
 
 func fit_column(parent:Node,width:int=0,ratio:float=1)->VBoxContainer:

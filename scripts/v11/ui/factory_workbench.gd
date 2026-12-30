@@ -21,6 +21,7 @@ func setup(owner_lab):
 	add_top_controls(top)
 	undo_ui=lab.compact_button(top,"撤销",undo_layout,false);undo_ui.tooltip_text="Ctrl+Z"
 	redo_ui=lab.compact_button(top,"重做",redo_layout,false);redo_ui.tooltip_text="Ctrl+Y"
+	add_mode_banner()
 	var middle=lab.row(self,8);middle.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var palette=lab.panel(middle);palette.get_parent().custom_minimum_size.x=174
 	lab.label(palette,"设备",18,lab.ACCENT)
@@ -55,6 +56,8 @@ func setup(owner_lab):
 	lab.button(actions,"返回打印",func():lab.popup.hide();timer.stop();lab.render())
 	timer=Timer.new();timer.wait_time=0.18;add_child(timer);timer.timeout.connect(step_once)
 	load_lesson(model.lesson_ids()[mode_select.selected])
+
+func add_mode_banner():pass
 
 func select_tool(t:String):
 	tool=t;selected=Vector2i(-1,-1);side_tabs.current_tab=0;refresh_inspector();refresh()

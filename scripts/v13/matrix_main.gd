@@ -13,7 +13,7 @@ func _ready():
 func make_machine():return SpatialFactory.new()
 func save_path()->String:return SAVE_V13
 func save_version()->int:return 13
-func version_label()->String:return "V0.13 反应矩阵"
+func version_label()->String:return "V0.13.1 反应矩阵"
 func reset_programs():
 	# Legacy water program remains available only in isolated machine lessons.
 	blueprints={};research_targets={};program_records.clear()
