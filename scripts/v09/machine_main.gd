@@ -124,17 +124,20 @@ func commit_machine(s:Dictionary)->bool:
 func record_machine_program(_device:Dictionary,_recipe:Dictionary,_runs:int):pass
 
 func record_machine(id:String,m:Dictionary):
-	if id=="factory" or not id in Machine.LESSONS:return
+	if id=="factory" or not id in machine.lesson_ids():return
 	var old=machine_records.get(id,{})
 	machine_records[id]={"ticks":mini(int(old.get("ticks",m.ticks)),int(m.ticks)),"energy":mini(int(old.get("energy",m.energy)),int(m.energy)),"area":mini(int(old.get("area",m.area)),int(m.area)),"input":mini(int(old.get("input",m.input)),int(m.input))}
 	save_state()
 
+func make_machine_editor():return MachineEditor.new()
+func machine_window_title()->String:return "炼金机器 · 工程工作台"
+
 func open_machine():
 	if is_instance_valid(popup):popup.hide();popup.queue_free()
-	popup=AcceptDialog.new();popup.title="炼金机器 · 工程工作台";popup.ok_button_text="关闭"
+	popup=AcceptDialog.new();popup.title=machine_window_title();popup.ok_button_text="关闭"
 	popup.size=Vector2i(1170,730);add_child(popup)
 	var sc=ScrollContainer.new();sc.custom_minimum_size=Vector2(1110,635);sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;popup.add_child(sc)
-	var editor=MachineEditor.new();editor.size_flags_horizontal=Control.SIZE_EXPAND_FILL;sc.add_child(editor)
+	var editor=make_machine_editor();editor.size_flags_horizontal=Control.SIZE_EXPAND_FILL;sc.add_child(editor)
 	editor.setup(self)
 	popup.popup_centered()
 	var window=popup
@@ -197,13 +200,13 @@ func load_state():
 			var key=tissue.material_key(i,Tissue.default_config())
 			polymer_stock[key]=int(polymer_stock.get(key,0))+available
 	sync_model()
-	for id in Machine.LESSONS:
+	for id in machine.lesson_ids():
 		if saved.get("machine_layouts",{}).has(id):
 			machine_layouts[id]=machine.clean_layout(saved.machine_layouts[id])
 		if saved.get("machine_records",{}).has(id):
 			machine_records[id]=saved.machine_records[id]
 	machine_lesson=str(saved.get("machine_lesson","water"))
-	if not machine_lesson in Machine.LESSONS:machine_lesson="water"
+	if not machine_lesson in machine.lesson_ids():machine_lesson="water"
 	for key in saved.get("blueprints",{}):
 		var b=saved.blueprints[key]
 		if b is Dictionary and valid_saved_blueprint(b):blueprints[key]=b
@@ -258,7 +261,7 @@ func render_lab(center:VBoxContainer):
 		render_seasoning(center);return
 	var sc=scroll_col(center)
 	label(sc,"分子 → 动态组织 → 食物打印",20,ACCENT)
-	button(sc,"炼金机器 · 工程工作台",open_machine,true,true)
+	button(sc,machine_window_title(),open_machine,true,true)
 	var select=OptionButton.new();select.size_flags_horizontal=Control.SIZE_EXPAND_FILL;sc.add_child(select)
 	select.add_item("载入分子参考样本…")
 	var refs:Array=[]

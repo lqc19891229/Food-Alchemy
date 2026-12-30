@@ -1,7 +1,7 @@
 extends Control
 signal cell_clicked(position:Vector2i,remove:bool)
 const Model=preload("res://scripts/v09/machine_model.gd")
-const COLORS={"input":Color("#457b8e"),"belt":Color("#516478"),"bond":Color("#a48645"),"break":Color("#a15c65"),"polymer":Color("#795e9b"),"split":Color("#5074a6"),"tissue":Color("#478b86"),"output":Color("#3e8963")}
+const COLORS={"input":Color("#457b8e"),"belt":Color("#516478"),"bond":Color("#a48645"),"break":Color("#a15c65"),"polymer":Color("#795e9b"),"split":Color("#5074a6"),"tissue":Color("#478b86"),"output":Color("#3e8963"),"buffer":Color("#617b9a"),"router":Color("#3b8d96"),"gate":Color("#ac7458"),"recycle":Color("#568762")}
 var model=Model.new()
 var layout:Dictionary={}
 var runtime:Dictionary={}
@@ -41,15 +41,15 @@ func _draw():
 			var center=cell.get_center()
 			draw_rect(cell,Color("#1b303b"))
 			if layout.has(k):
-				var d=layout[k];var color=COLORS[d.type]
+				var d=layout[k];var color=COLORS.get(d.type,Color("#596575"))
 				draw_rect(cell.grow(-2),color)
-				var txt=Model.SHORT[d.type]
+				var txt=model.device_short(d.type)
 				var fs=clampi(int(step*0.36),10,20)
 				draw_string(font,center+Vector2(-font.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x/2,4),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color.WHITE)
-				if d.type!="output":
+				if not model.sink_device(d.type):
 					var direction=Vector2(Model.DIRS[d.dir]);var tip=center+direction*step*0.40
 					draw_colored_polygon(PackedVector2Array([tip,tip-direction*7+direction.orthogonal()*4,tip-direction*7-direction.orthogonal()*4]),Color("#e2eee9"))
-				if d.type=="split":
+				if model.side_port(d.type):
 					var direction=Vector2(Model.DIRS[posmod(d.dir+1,4)]);var tip=center+direction*step*0.40
 					draw_colored_polygon(PackedVector2Array([tip,tip-direction*7+direction.orthogonal()*4,tip-direction*7-direction.orthogonal()*4]),Color("#e4bd69"))
 				if not runtime.is_empty() and runtime.boxes.has(k):

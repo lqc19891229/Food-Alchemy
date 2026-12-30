@@ -7,8 +7,10 @@ var interpreter=Program.new()
 var program_records:Dictionary={}
 var research_targets:Dictionary={}
 
+func make_machine():return ProgramMachine.new()
+
 func _ready():
-	machine=ProgramMachine.new()
+	machine=make_machine()
 	reset_programs()
 	super._ready()
 

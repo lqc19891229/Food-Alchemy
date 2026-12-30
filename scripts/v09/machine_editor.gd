@@ -27,24 +27,25 @@ func setup(owner_lab):
 	add_theme_constant_override("separation",6)
 	var top=lab.row(self,6)
 	mode_select=OptionButton.new();mode_select.size_flags_horizontal=Control.SIZE_EXPAND_FILL;top.add_child(mode_select)
-	for id in Model.LESSONS:mode_select.add_item(model.lesson(id).title)
-	mode_select.select(Model.LESSONS.find(lab.machine_lesson) if lab.machine_lesson in Model.LESSONS else 0)
-	mode_select.item_selected.connect(func(i):load_lesson(Model.LESSONS[i]))
+	for id in model.lesson_ids():mode_select.add_item(model.lesson(id).title)
+	mode_select.select(model.lesson_ids().find(lab.machine_lesson) if lab.machine_lesson in model.lesson_ids() else 0)
+	mode_select.item_selected.connect(func(i):load_lesson(model.lesson_ids()[i]))
 	buttons.example=lab.button(top,"载入示例",func():
 		if lesson_id=="factory":return
 		layout=model.example(lesson_id);selected=Vector2i(-1,-1);changed_layout()
 	)
 	lab.button(top,"恢复初始",func():layout=model.starter(lesson_id);selected=Vector2i(-1,-1);changed_layout())
+	add_top_controls(top)
 	task_info=lab.wrap_label(self,"",14,lab.INK)
 	var middle=lab.row(self,12)
 	var left=lab.col(middle,6);left.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	board=Board.new();left.add_child(board)
+	board=Board.new();board.model=model;left.add_child(board)
 	board.cell_clicked.connect(on_cell)
-	lab.wrap_label(left,"白箭头＝主输出，分离器金色箭头＝侧输出；左键布置或选择，右键拆除。",12,lab.MUTED)
+	lab.wrap_label(left,board_hint(),12,lab.MUTED)
 	var right=lab.col(middle,6);right.custom_minimum_size.x=360;right.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var palette=GridContainer.new();palette.columns=2;right.add_child(palette)
-	for t in Model.DEVICE_NAMES:
-		lab.button(palette,Model.DEVICE_NAMES[t],func():tool=t;selected=Vector2i(-1,-1);refresh_inspector();refresh()).size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	for t in model.device_names():
+		lab.button(palette,model.device_names()[t],func():tool=t;selected=Vector2i(-1,-1);refresh_inspector();refresh()).size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	inspector=lab.col(right,5)
 	status=lab.wrap_label(right,"",14,lab.GOLD)
 	info=lab.wrap_label(right,"",13,lab.MUTED)
@@ -57,7 +58,15 @@ func setup(owner_lab):
 	buttons.commit=lab.button(actions,"确认生产入库",commit,true,true)
 	lab.button(actions,"返回打印",func():lab.popup.hide();timer.stop();lab.render())
 	timer=Timer.new();timer.wait_time=0.18;add_child(timer);timer.timeout.connect(step_once)
-	load_lesson(Model.LESSONS[mode_select.selected])
+	load_lesson(model.lesson_ids()[mode_select.selected])
+
+func board_hint()->String:return "白箭头＝主输出，分离器金色箭头＝侧输出；左键布置或选择，右键拆除。"
+func lesson_text(lesson:Dictionary,id:String)->String:
+	return lesson.hint+"\n目标："+(model.describe_counts(goal) if id!="factory" else context.food_name+" · "+("草稿有效" if context.food_valid else "草稿不能打印，仍可生产分子和模块"))
+func best_text(best:Dictionary)->String:return "\n教学最佳：%d 周期 / %d 能耗 / %d 格 / %d 投入（分别记录）"%[best.ticks,best.energy,best.area,best.input]
+func add_top_controls(_top:Node):pass
+func add_device_controls(_k:String,_d:Dictionary):pass
+func refresh_extra():pass
 
 func load_lesson(id:String):
 	timer.stop();lesson_id=id;lab.machine_lesson=id;selected=Vector2i(-1,-1)
@@ -68,7 +77,7 @@ func load_lesson(id:String):
 	buttons.example.disabled=id=="factory"
 	layout=model.clean_layout(lab.machine_layouts.get(id,model.starter(id)))
 	runtime={}
-	task_info.text=lesson.hint+"\n目标："+(model.describe_counts(goal) if id!="factory" else context.food_name+" · "+("草稿有效" if context.food_valid else "草稿不能打印，仍可生产分子和模块"))
+	task_info.text=lesson_text(lesson,id)
 	refresh_inspector();refresh();lab.save_state()
 
 func changed_layout(rebuild:bool=true):
@@ -103,7 +112,7 @@ func refresh_inspector():
 	clear_inspector()
 	var k=model.key(selected);var existing=layout.has(k)
 	var d=layout[k] if existing else model.device(tool,direction,default_setting(tool))
-	lab.label(inspector,("设备 "+str(selected.x+1)+","+str(selected.y+1)+" · " if existing else "放置工具 · ")+Model.DEVICE_NAMES[d.type],17,lab.ACCENT)
+	lab.label(inspector,("设备 "+str(selected.x+1)+","+str(selected.y+1)+" · " if existing else "放置工具 · ")+model.device_names()[d.type],17,lab.ACCENT)
 	var r=lab.row(inspector,5)
 	lab.button(r,"旋转90°",func():
 		if existing:layout[k].dir=posmod(int(layout[k].dir)+1,4);changed_layout()
@@ -122,7 +131,7 @@ func refresh_inspector():
 			var available:Array=[]
 			for material in options:
 				if int(supply.get(material,0))>0:available.append(material)
-			options=available if lesson_id!="factory" else options
+			options=available if lesson_id!="factory" and not model.device_names().has("recycle") else options
 			if not options.has(d.setting):options.push_front(d.setting)
 		"bond":
 			options=model.bond_options(context)
@@ -153,7 +162,12 @@ func refresh_inspector():
 		n.value_changed.connect(func(v):layout[k].amount=int(v);changed_layout(false))
 		var interval=SpinBox.new();interval.min_value=1;interval.max_value=4;interval.value=d.interval
 		var timing=lab.row(inspector,5);lab.label(timing,"供料间隔（周期）",14);timing.add_child(interval)
-		interval.value_changed.connect(func(v):layout[k].interval=int(v);changed_layout(false))
+		interval.value_changed.connect(func(v):
+			layout[k].interval=int(v)
+			if layout[k].has("phase"):
+				layout[k].phase=mini(int(layout[k].phase),int(v)-1);changed_layout()
+			else:changed_layout(false)
+		)
 		lab.wrap_label(inspector,"供料库存："+str(supply.get(d.setting,0)),13,lab.MUTED)
 	elif d.type in ["bond","polymer","tissue"]:
 		var modes=["balanced","fast","eco"];var ms=OptionButton.new();inspector.add_child(ms)
@@ -165,6 +179,7 @@ func refresh_inspector():
 	elif d.type=="split":lab.wrap_label(inspector,"匹配材料走右侧，其余从主输出口离开。",13)
 	elif d.type=="break":lab.wrap_label(inspector,"将已识别分子包变为元素计数；不接受聚合物或食品。",13)
 	elif d.type=="output":lab.wrap_label(inspector,"收集所有到达的物料。训练不会发放真实库存。",13)
+	add_device_controls(k,d)
 
 func ensure_runtime():
 	if not runtime.is_empty():return
@@ -172,12 +187,14 @@ func ensure_runtime():
 		context=lab.machine_context();supply=lab.machine_supply()
 	runtime=model.start(layout,supply,context,goal)
 
+func store_result():lab.record_machine(lesson_id,model.metrics(runtime))
+
 func step_once():
 	ensure_runtime()
 	if not runtime.finished:model.tick(runtime)
 	if runtime.finished:
 		timer.stop()
-		if runtime.success and lesson_id!="factory":lab.record_machine(lesson_id,model.metrics(runtime))
+		if runtime.success and lesson_id!="factory":store_result()
 	refresh()
 
 func toggle_run():
@@ -188,7 +205,7 @@ func toggle_run():
 
 func fast_run():
 	timer.stop();ensure_runtime();model.run(runtime)
-	if runtime.success and lesson_id!="factory":lab.record_machine(lesson_id,model.metrics(runtime))
+	if runtime.success and lesson_id!="factory":store_result()
 	refresh()
 
 func reset_sim():
@@ -215,7 +232,7 @@ func refresh():
 		if runtime.boxes.has(k):
 			var box=runtime.boxes[k]
 			info.text+="\n设备缓冲："+model.describe_counts(box.in,3)+" · 出口："+model.describe_counts(box.out,2)
-			if runtime.layout[k].type=="split":info.text+=" · 侧口："+model.describe_counts(box.side,2)
+			if model.side_port(runtime.layout[k].type):info.text+=" · 侧口："+model.describe_counts(box.side,2)
 			var r=runtime.recipes.get(k,{})
 			if r.has("steps") and not box.out.is_empty():
 				var completed_steps=clampi(floori(float(r.actions)*(r.duration-int(box.delay))/maxi(1,int(r.duration))),0,int(r.actions))
@@ -223,7 +240,8 @@ func refresh():
 				if completed_steps<int(r.actions):info.text+=" · 下一步："+r.steps[completed_steps]
 		metrics_info.text="能耗 %d · 占地 %d · 设备 %d · 投入单位 %d · 传输 %d"%[m.energy,m.area,m.devices,m.input,m.moves]
 	if not runtime.is_empty() and lesson_id!="factory":metrics_info.text+="\n目标达成率 %d%%"%model.metrics(runtime).quality
-	if not best.is_empty():metrics_info.text+="\n教学最佳：%d 周期 / %d 能耗 / %d 格 / %d 投入（分别记录）"%[best.ticks,best.energy,best.area,best.input]
+	if not best.is_empty():metrics_info.text+=best_text(best)
+	refresh_extra()
 	buttons.step.disabled=not runtime.is_empty() and runtime.finished
 	buttons.play.disabled=buttons.step.disabled;buttons.play.text="自动运行" if timer.is_stopped() else "暂停"
 	buttons.fast.disabled=buttons.step.disabled

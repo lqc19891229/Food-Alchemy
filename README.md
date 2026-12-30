@@ -1,10 +1,18 @@
-# 食物炼金术 Food Alchemy — V0.10
+# 食物炼金术 Food Alchemy — V0.11
 
 公元2367年，人类只依靠营养液和营养棒，忘记了传统食品。食品炼金术士通过化学元素、分子构建、组织打印、加工反应和料理复原重新发现全球饮食文化。
 
 ## 运行
-Godot 4.6 导入根目录 `project.godot`，F5 启动 `scenes/program.tscn`。建议1360×820。
-V0.1–V0.9 的独立场景均在 `scenes/`，选中对应场景按 F6 运行；各版本存档相互独立，不自动迁移。
+Godot 4.6 导入根目录 `project.godot`，F5 启动 `scenes/factory.tscn`。建议1360×820。
+V0.1–V0.10 的独立场景均在 `scenes/`，选中对应场景按 F6 运行；各版本存档相互独立，不自动迁移。
+
+## V0.11：炼金工厂
+- 12种设备：新增缓冲仓、分流器、条件闸、回收站，与原有10×10工厂网格、分子程序及动态组织兼容。
+- 除入库机外可设置1–4周期的循环间隔、相位及运行次数上限；输出传输独立于执行时序。确定性轮转调度，所有供料器领取同一共享库存。
+- 缓冲仓按容量暂存并分包；分流器可轮流或主口优先，条件闸读取共享仓指定物料数量决定主/侧输出；回收站于周期末返还物料供下一周期再使用。
+- 3个新增挑战（双线共享供料、闭环原子回收、条件库存与余量），各有独立初始物料、订单与示例解；以一次达标方案的周期、能耗、面积、新投入评价1–3星；可载入最佳完整布局继续优化。保留4个既有教学。
+- 真实生产延续预览/确认事务，新投入、总领取、回收量和再利用量独立统计，回收不能凭空创造物料。V0.11 独立存档。
+- 实现说明：`docs/FACTORY_SYSTEM_V11.md`。
 
 ## V0.10：分子程序
 - 实验台从空白或已研究的前体出发，记录实际添加、删除、替换原子与单/双/三键、断键操作；每步检查简化价态，撤销重做同步回滚程序。
@@ -71,16 +79,19 @@ V0.1–V0.9 的独立场景均在 `scenes/`，选中对应场景按 F6 运行；
 
 ## 文件
 - `project.godot`：项目入口与窗口配置。
-- `scenes/`：10个版本独立场景，最新入口为 `program.tscn`。
+- `scenes/`：11个版本独立场景，最新入口为 `factory.tscn`。
 - `scripts/v01/`…`scripts/v04/`：初版、复原、合成矩阵、加工反应。
 - `scripts/v05/`…`scripts/v08/`：元素、化学键、分子工程、动态组织。
 - `scripts/v09/`：机器网格、设备、物料调度与模拟。
-- `scripts/v10/`：操作解释器、录制画布、实验台、程序化生产及新版控制器。
+- `scripts/v10/`：操作解释器、录制画布、实验台、程序化生产及控制器。
+- `scripts/v11/`：循环与条件调度、共享仓库、挑战评级及工厂界面。
 - `assets/`：共享资源；`docs/`：设计文档；`tests/`：自动化回归测试。
 
 ## 验证
 导入后在项目根目录运行（Linux 建议设置独立 XDG_DATA_HOME，以免测试重置正常游玩的存档）：
 ```
+godot --headless --path . --script res://tests/test_factory.gd
+godot --headless --path . --script res://tests/test_factory_campaign.gd
 godot --headless --path . --script res://tests/test_program.gd
 godot --headless --path . --script res://tests/test_program_campaign.gd
 godot --headless --path . --script res://tests/test_element.gd

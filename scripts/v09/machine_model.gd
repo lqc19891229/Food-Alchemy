@@ -9,6 +9,13 @@ const ENERGY={"input":1,"belt":1,"bond":3,"break":3,"polymer":4,"split":1,"tissu
 const LESSONS=["water","starch","fat","gel","factory"]
 var chemistry=Tissue.new()
 
+func lesson_ids()->Array:return LESSONS.duplicate()
+func device_names()->Dictionary:return DEVICE_NAMES.duplicate()
+func device_short(t:String)->String:return SHORT.get(t,"?")
+func side_port(t:String)->bool:return t=="split"
+func sink_device(t:String)->bool:return t=="output"
+
+
 func key(pos:Vector2i)->String:return "%d,%d"%[pos.x,pos.y]
 func pos(k:String)->Vector2i:
 	var a=k.split(",")
