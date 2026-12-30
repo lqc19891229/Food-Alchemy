@@ -160,6 +160,7 @@ func render_archive_sidebar(parent:VBoxContainer):
 	button(parent,"补充实验原料",refill.bind(true),true)
 
 func extra_header_actions(head:Node):
+	compact_button(head,"V0.16",func():save_state();get_tree().change_scene_to_file("res://scenes/basis_lab.tscn"))
 	compact_button(head,"V0.14",func():save_state();get_tree().change_scene_to_file("res://scenes/culinary.tscn"))
 	compact_button(head,"自由实验",func():save_state();get_tree().change_scene_to_file("res://scenes/workbench.tscn"))
 
