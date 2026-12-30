@@ -73,6 +73,7 @@ func guide_action():
 		_:super.guide_action()
 
 func extra_header_actions(head:Node):
+	compact_button(head,"V0.15",func():save_state();get_tree().change_scene_to_file("res://scenes/archive_lab.tscn"))
 	compact_button(head,"V0.13",func():save_state();get_tree().change_scene_to_file("res://scenes/reaction_matrix.tscn"))
 	compact_button(head,"自由实验",func():save_state();get_tree().change_scene_to_file("res://scenes/workbench.tscn"))
 

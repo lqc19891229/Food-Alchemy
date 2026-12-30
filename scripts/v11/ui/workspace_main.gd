@@ -83,13 +83,15 @@ func render():
 	render_archive_sidebar(archive)
 	var center=fit_column(body,0,1.0)
 	render_workspace_center(center)
-	if mode!="lab" or seasoning:
+	if workspace_inventory_visible():
 		var right=panel(body);right.get_parent().custom_minimum_size.x=310
 		render_inventory(right,true)
 		if is_instance_valid(stock_scroll):stock_scroll.set_deferred("scroll_vertical",scroll_pos)
 	var footer=row(root,8)
 	var msg=wrap_label(footer,message if message!="" else "准备就绪 · 当前档案："+current().name,13,MUTED);msg.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	compact_button(footer,"重置进度",confirm_reset)
+
+func workspace_inventory_visible()->bool:return mode!="lab" or seasoning
 
 func workspace_navigation()->Array:
 	return [["组织打印","print"],["调味合成","season"],["加工反应","reaction"],["料理装配","assembly"],["分子研发","molecule"],["炼金工厂","factory"]]

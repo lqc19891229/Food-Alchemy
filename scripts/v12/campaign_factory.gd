@@ -127,5 +127,5 @@ func commit():
 		var after=int(lab.produced.get(id,0))
 		if after>before:
 			var finished=lab.stage()!="factory"
-			status.text="主线入库 +%d U · %d/%d U%s"%[after-before,after,lab.QUOTAS[id]," · 任务完成！" if finished else ""]
+			status.text="主线入库 +%d U · %d/%d U%s"%[after-before,after,lab.quota(id)," · 任务完成！" if finished else ""]
 			mode_banner.text=status.text+(" 下一步："+lab.guide().title if finished else "")

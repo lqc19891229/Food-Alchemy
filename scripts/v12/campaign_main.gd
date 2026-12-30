@@ -13,16 +13,18 @@ func save_path()->String:return SAVE_V12
 func save_version()->int:return 12
 func make_machine_editor():return CampaignFactory.new()
 func target()->String:return TARGETS[archive_index] if archive_index<TARGETS.size() else ""
+func campaign_targets()->Array:return TARGETS
+func quota(id:String)->int:return int(QUOTAS.get(id,0))
 func engineering_ready()->bool:
 	var id=target()
-	return id=="" or completed.has(current().id) or (verified.has(id) and int(produced.get(id,0))>=QUOTAS[id])
+	return id=="" or completed.has(current().id) or (verified.has(id) and int(produced.get(id,0))>=quota(id))
 
 func stage()->String:
 	if completed.has(current().id):return "complete"
 	var id=target()
 	if id!="":
 		if not verified.has(id):return "research"
-		if int(produced.get(id,0))<QUOTAS[id]:return "factory"
+		if int(produced.get(id,0))<quota(id):return "factory"
 	if archive_index==0:
 		for k in ["print","process","season"]:
 			if not tutorial.get(k,false):return k
@@ -36,7 +38,7 @@ func guide()->Dictionary:
 			var hint="从空白开始，添加一个 O，隐式 H 自动补足。验证后保存生产蓝图。" if t=="water" else "重置旧骨架，从空白按参考添加原子和键（H 自动补足），保存元素直构蓝图。"
 			return {"title":"研发 · "+name,"step":1,"hint":hint,"action":"打开分子研发"}
 		"factory":
-			return {"title":"生产 · "+name,"step":2,"hint":"真实库存入库 %d / %d U。运行后点击确认生产入库；独立练习不计入主线。"%[int(produced.get(t,0)),QUOTAS[t]],"action":"打开真实工厂"}
+			return {"title":"生产 · "+name,"step":2,"hint":"真实库存入库 %d / %d U。运行后点击确认生产入库；独立练习不计入主线。"%[int(produced.get(t,0)),quota(t)],"action":"打开真实工厂"}
 		"print":return {"title":"打印 · 豆腐","step":3,"hint":"载入豆腐参考；补齐材料，再打印豆腐。已生产的水优先用于组装。","action":"载入豆腐参考"}
 		"process":return {"title":"加工 · 豆腐丁","step":4,"hint":"库存选豆腐，选择切分工艺；使用标准参数完成反应。","action":"打开加工台"}
 		"season":return {"title":"调味 · 麻辣风味","step":5,"hint":"先合成辣、麻、鲜，再将辣＋麻合为麻辣制剂。豆腐丁＋制剂＋辣，最后加鲜。","action":"打开调味台"}
@@ -88,7 +90,7 @@ func after_program_saved(key:String):
 
 func save_program(source:String,ops:Array,mode:String,name:String="")->String:
 	var key=super.save_program(source,ops,mode,name)
-	if key!="" and source=="" and blueprints[key].target in TARGETS:
+	if key!="" and source=="" and blueprints[key].target in campaign_targets():
 		verified[blueprints[key].target]=true
 		save_state();render()
 	return key
@@ -108,7 +110,7 @@ func guide_layout()->Dictionary:
 	# Limit each feeder to the same batch count, preventing one species
 	# from filling the shared belt before the other species arrives.
 	for k in a:
-		if a[k].type=="input":a[k].max_runs=QUOTAS[id]
+		if a[k].type=="input":a[k].max_runs=quota(id)
 	return a
 
 func machine_context()->Dictionary:
@@ -120,14 +122,14 @@ func machine_context()->Dictionary:
 func commit_machine(s:Dictionary)->bool:
 	var before=small.duplicate();var tofu=int(inv.get("b03_veg",0))
 	if not super.commit_machine(s):return false
-	for id in TARGETS:
+	for id in campaign_targets():
 		if not verified.has(id):continue
 		var runs=0
 		for k in s.layout:
 			if s.layout[k].type=="bond" and s.recipes.get(k,{}).get("target","")==id and s.recipes[k].get("source","")=="":
 				runs+=int(s.boxes[k].runs)
 		var n=mini(runs,mini(int(s.output.get("m:"+id,0)),maxi(0,int(small.get(id,0))-int(before.get(id,0)))))
-		produced[id]=mini(QUOTAS[id],int(produced.get(id,0))+n)
+		produced[id]=mini(quota(id),int(produced.get(id,0))+n)
 	if int(inv.get("b03_veg",0))>tofu and archive_index==0:tutorial.print=true
 	save_state();render();return true
 
@@ -177,10 +179,10 @@ func extend_save(saved:Dictionary):
 func restore_extra(saved:Dictionary):
 	super.restore_extra(saved)
 	var c=saved.get("campaign",{})
-	for id in TARGETS:
+	for id in campaign_targets():
 		if c.get("verified",{}).get(id,false):
 			verified[id]=true
-			produced[id]=clampi(int(c.get("produced",{}).get(id,0)),0,QUOTAS[id])
+			produced[id]=clampi(int(c.get("produced",{}).get(id,0)),0,quota(id))
 	for k in ["print","process","season"]:
 		if c.get("tutorial",{}).get(k,false):tutorial[k]=true
 
