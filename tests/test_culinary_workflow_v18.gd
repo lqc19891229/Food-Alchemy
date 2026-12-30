@@ -77,6 +77,28 @@ func run():
 	act(m,"煎制",["mince","oil","paste"],Workflow.COOK)
 	act(m,"炖煮",["tofu","mince","oil","paste","pepper"],Workflow.COOK)
 	check(m.evaluate(a).complete,"correct sequence")
+	var finished_id:int=m.groups[0].id
+	m.select_station(Workflow.PRINTER)
+	var batch:Dictionary=m.print_batch(["salt","egg"])
+	check(batch.ok and batch.ids.size()==2,"mixed batch printing")
+	check(m.evaluate_sample(a,finished_id).complete,"loose unused salt and egg do not affect dish")
+	var before:Dictionary=m.counts()
+	check(not m.print_batch(["salt","not_material"]).ok and m.counts()==before,"atomic invalid batch")
+	m.select_station(Workflow.PREP)
+	check(m.apply("搅拌",[batch.ids[1]]).ok,"unrelated experiment")
+	check(m.evaluate_sample(a,finished_id).score==100,"unrelated processing not counted")
+	check(m.remove_group(batch.ids[0]) and not m.counts().has("salt"),"remove just selected salt")
+	check(m.undo() and m.counts().has("salt"),"undo removal")
+	check(m.remove_group(batch.ids[0]),"remove salt again")
+	check(m.remove_group(m.groups.back().id),"remove unrelated egg product")
+	check(m.evaluate_sample(a,finished_id).complete and m.sample_recipe(finished_id).events.size()==3,"only selected dish ancestry saved")
+	# Restore the original simple experiment before legacy full-stock checks.
+	while m.groups.size()>1:
+		m.remove_group(m.groups.back().id)
+	# Fresh model avoids the deliberately retained audit events from the other experiment.
+	m=Model.new()
+	route(m,a.variants[0])
+
 	m.select_station(Workflow.PRINTER)
 	check(m.print_material("sugar"),"extra material print")
 	check(not m.evaluate(a).complete,"wrong flavor must fail")
@@ -117,6 +139,13 @@ func run():
 	act(wrong,"煎制",["mince","oil","paste"],Workflow.COOK)
 	act(wrong,"炖煮",["tofu","mince","oil","paste","pepper"],Workflow.COOK)
 	check(not wrong.evaluate(a).complete,"wrong preparation shape is not accepted")
+	var salted=Model.new()
+	print_all(salted,["tofu","mince","oil","paste","pepper","salt"])
+	act(salted,"切丁",["tofu"],Workflow.PREP)
+	act(salted,"煎制",["mince","oil","paste"],Workflow.COOK)
+	act(salted,"炖煮",["tofu","mince","oil","paste","pepper","salt"],Workflow.COOK)
+	check(salted.evaluate_sample(a,salted.groups[0].id).complete,"optional salt incorporated in dish")
+
 	# Distinguish the same operation on different devices for intermediate and final assembly.
 	var sushi=archives[3]
 	var mixed=Model.new()
@@ -144,11 +173,28 @@ func run():
 	for station in Workflow.STATIONS:
 		scene.switch_device(station)
 		await process_frame
+		await process_frame
 		var minimum:Vector2=scene.root.get_combined_minimum_size()
 		check(minimum.x<=1332 and minimum.y<=800,"layout "+station+" "+str(minimum))
+		check(scene.header_bar.size.y<=64,"header compact "+station+" "+str(scene.header_bar.size))
+		check(scene.nav_bar.size.y<=65,"device navigation compact "+station+" "+str(scene.nav_bar.size))
+		check(scene.scroll_views[1].size.y>=450,"working panel height usable "+str(scene.scroll_views[1].size))
+
 	scene.switch_device(Workflow.PRINTER)
-	scene.add_material("tofu")
+	for b in scene.materials_list.find_children("*","CheckBox",true,false):
+		if b.text.begins_with("豆腐 "):b.button_pressed=true
+	scene.category="调味料"
+	scene.refresh_materials()
+	for b in scene.materials_list.find_children("*","CheckBox",true,false):
+		if b.text.begins_with("盐 "):b.button_pressed=true
+	check(scene.print_selection.size()==2 and not scene.print_button.disabled,"cross-category selection")
+	scene.print_checked()
+	check(scene.model.groups.size()==2 and scene.selected.size()==2,"batch print and select")
 	var sample:int=scene.model.groups[0].id
+	var salt_id:int=scene.model.groups[1].id
+	scene.remove_sample(salt_id)
+	check(scene.model.groups.size()==1 and scene.selected==[sample],"UI removes exactly one group")
+
 	scene.switch_device(Workflow.PREP)
 	scene.perform("切丁")
 	check(scene.model.groups[0].name=="豆腐丁","UI prep action")
@@ -158,8 +204,21 @@ func run():
 	scene.model=Model.new()
 	route(scene.model,scene.archives[0].variants[0])
 	scene.switch_device(Workflow.COOK)
+	var final_id:int=scene.model.groups[0].id
+	scene.switch_device(Workflow.PRINTER)
+	scene.add_material("salt")
+	scene.switch_device(Workflow.COOK)
+	scene.clear_selected()
+	scene.inventory_checks[final_id].button_pressed=true
+	check(scene.selected==[final_id],"inventory checkbox selects intended group")
+	check(not scene.tasting_button.disabled,"selected dish button enabled")
 	scene.try_dish()
-	check(scene.completed.has("mapo"),"UI complete")
+	check(scene.completed.has("mapo"),"UI completes with unused salt")
+	check(not scene.recipes.mapo.materials.has("salt"),"UI saves only selected dish")
+	await process_frame
+	await process_frame
+	check(scene.header_bar.size.y<=64,"header stable after report")
+	print("V18.1 header/nav/working panel heights: ",scene.header_bar.size.y," / ",scene.nav_bar.size.y," / ",scene.scroll_views[1].size.y)
 	scene.show_atlas()
 	await process_frame
 	check(scene.viewing_atlas,"atlas view")

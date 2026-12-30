@@ -38,6 +38,8 @@ static func archives()->Array:
 	var all:Array=Base.archives()
 	for a in all:
 		for v in a.variants:
+			# A small amount of added salt is a reasonable optional seasoning for this dish.
+			if a.id=="mapo" and "salt" not in v.optional:v.optional.append("salt")
 			for chain in v.chains:
 				for s in chain:
 					if s.op=="切分":s.op=cut_for(s.ids[0])
