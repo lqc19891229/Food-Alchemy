@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="食物炼金术 | Food Alchemy"
-config/version="0.19"
-run/main_scene="res://scenes/custom_workshop.tscn"
+config/version="0.20"
+run/main_scene="res://scenes/refined_workshop.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [display]

@@ -12,16 +12,37 @@ func archive_index(id:String)->int:
 		if archives[i].id==id:return i
 	return -1
 
+# Virtual entry points let later versions reuse the workshop without changing V19 saves.
+func new_workshop_model():
+	return WorkshopModel.new()
+
+func workshop_save_path()->String:
+	return SAVE_V19
+
+func workshop_save_version()->int:
+	return 19
+
+func workshop_version_label()->String:
+	return "V0.19"
+
+func workshop_migration_path()->String:
+	return ""
+
 func load_state():
-	model=WorkshopModel.new()
-	if not FileAccess.file_exists(SAVE_V19):
+	model=new_workshop_model()
+	var path:String=workshop_save_path()
+	var version:int=workshop_save_version()
+	if not FileAccess.file_exists(path) and not workshop_migration_path().is_empty() and FileAccess.file_exists(workshop_migration_path()):
+		path=workshop_migration_path()
+		version=19
+	if not FileAccess.file_exists(path):
 		super.load_state()
 		device=Workflow.PRINTER
 		model.select_station(device)
 		status="欢迎来到深空定制工坊。请选择一份私人委托。"
 		return
-	var s=JSON.parse_string(FileAccess.get_file_as_string(SAVE_V19))
-	if not s is Dictionary or int(s.get("version",0))!=19:return
+	var s=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not s is Dictionary or int(s.get("version",0))!=version:return
 	for a in archives:
 		var id:String=a.id
 		if s.get("completed",{}).get(id,false)==true:completed[id]=true
@@ -50,9 +71,9 @@ func load_state():
 	else:status="工坊已就绪，请选择委托。"
 
 func save_state():
-	var f=FileAccess.open(SAVE_V19,FileAccess.WRITE)
+	var f=FileAccess.open(workshop_save_path(),FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"version":19,"completed":completed,"best":best,"attempts":attempts,"recipes":recipes,"credits":model.credits,"feedstock":model.feedstock,"loan":model.loan,"delivered":model.delivered,"active_order":model.active_order,"inspected":inspected,"groups":model.groups,"events":model.events,"undo_stack":model.undo_stack,"next_id":model.next_id,"selected":selected,"device":device}))
+		f.store_string(JSON.stringify({"version":workshop_save_version(),"completed":completed,"best":best,"attempts":attempts,"recipes":recipes,"credits":model.credits,"feedstock":model.feedstock,"loan":model.loan,"delivered":model.delivered,"active_order":model.active_order,"inspected":inspected,"groups":model.groups,"events":model.events,"undo_stack":model.undo_stack,"next_id":model.next_id,"selected":selected,"device":device}))
 
 func open_workshop():
 	in_workshop=true
@@ -181,7 +202,7 @@ func render():
 		super.render()
 		var header:HBoxContainer=header_bar
 		header.get_child(0).text="深空定制工坊 / "+Workflow.station_name(device)
-		header.get_child(1).text="V0.19 · 原料 %d · 信用点 %d"%[model.feedstock,model.credits]
+		header.get_child(1).text="%s · 原料 %d · 信用点 %d"%[workshop_version_label(),model.feedstock,model.credits]
 		var old:Button=header.get_child(3)
 		header.remove_child(old)
 		old.queue_free()
@@ -224,7 +245,7 @@ func render_shop():
 	title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	title.clip_text=true
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	var balance=make_label(header,"V0.19   信用点 %d   ·   打印原料 %d   ·   声望 %d"%[model.credits,model.feedstock,model.reputation],15,MUTED)
+	var balance=make_label(header,"%s   信用点 %d   ·   打印原料 %d   ·   声望 %d"%[workshop_version_label(),model.credits,model.feedstock,model.reputation],15,MUTED)
 	balance.autowrap_mode=TextServer.AUTOWRAP_OFF
 	btn(header,"返回工坊" if viewing_atlas else "世界美食图鉴",show_atlas)
 	line(root)
