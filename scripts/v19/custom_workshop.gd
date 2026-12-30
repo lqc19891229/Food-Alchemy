@@ -28,13 +28,19 @@ func workshop_version_label()->String:
 func workshop_migration_path()->String:
 	return ""
 
+func workshop_migration_version()->int:
+	return 19
+
+func workshop_room_path()->String:
+	return ROOM
+
 func load_state():
 	model=new_workshop_model()
 	var path:String=workshop_save_path()
 	var version:int=workshop_save_version()
 	if not FileAccess.file_exists(path) and not workshop_migration_path().is_empty() and FileAccess.file_exists(workshop_migration_path()):
 		path=workshop_migration_path()
-		version=19
+		version=workshop_migration_version()
 	if not FileAccess.file_exists(path):
 		super.load_state()
 		device=Workflow.PRINTER
@@ -271,16 +277,18 @@ func render_shop():
 	var center=section(body,550,true)
 	make_label(center,"工坊",22,GOLD)
 	make_label(center,"2367 年 · 标准营养食品普及，古地球料理成为稀缺的定制品。",13,MUTED)
-	if ResourceLoader.exists(ROOM):
+	var room_path:String=workshop_room_path()
+	if ResourceLoader.exists(room_path):
+		var room_texture:Texture2D=load(room_path)
 		var frame=AspectRatioContainer.new()
-		frame.ratio=1672.0/941.0
+		frame.ratio=float(room_texture.get_width())/float(room_texture.get_height())
 		frame.custom_minimum_size.y=290
 		frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		center.add_child(frame)
 		var room=TextureRect.new()
 		room.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		room.stretch_mode=TextureRect.STRETCH_SCALE
-		room.texture=load(ROOM)
+		room.texture=room_texture
 		frame.add_child(room)
 		# Image-aligned interactive regions, with direct labelled buttons below as a fallback.
 		room_hotspot(room,Rect2(0.03,0.34,0.18,0.47),"委托终端",func():inspect_order(model.active_order if not model.active_order.is_empty() else inspected),true)
