@@ -1,10 +1,17 @@
-# 食物炼金术 Food Alchemy — V0.8
+# 食物炼金术 Food Alchemy — V0.9
 
 公元2367年，人类只依靠营养液和营养棒，忘记了传统食品。食品炼金术士通过化学元素、分子构建、组织打印、加工反应和料理复原重新发现全球饮食文化。
 
 ## 运行
-Godot 4.6 导入 project.godot，F5 启动 tissue.tscn。建议1360×820。
-V0.1–V0.7 仍可开启 main.tscn、restoration.tscn、matrix.tscn、reaction.tscn、element.tscn、bond.tscn、engineering.tscn 按 F6 运行。V0.8 使用独立存档，不自动迁移旧版进度。
+Godot 4.6 导入 project.godot，F5 启动 machine.tscn。建议1360×820。
+V0.1–V0.8 仍可开启 main.tscn、restoration.tscn、matrix.tscn、reaction.tscn、element.tscn、bond.tscn、engineering.tscn、tissue.tscn 按 F6 运行。V0.9 使用独立存档，不自动迁移旧版进度。
+
+## V0.9：炼金机器
+- 10×10方向端口网格，8种设备，布置/旋转/拆除、调整供料数量与周期、主/侧输出、循环执行及阻塞提示。
+- 成键、组装、组织设备支持均衡/高速/节能模式；单步、暂停、快速模拟与效率记录。
+- 4个独立教学关卡（水分子、淀粉回收、脂质、凝胶），初始布局与可选示例，多种有效解法。
+- 自由生产接入真实游戏库存和V0.8打印草稿：先模拟再确认事务，回收未输出物料，实际食材入库。
+- 布局、教学最佳和旧食品系统全部保留。详见 docs/MACHINE_SYSTEM_V09.md。
 
 ## V0.8：动态组织
 - 蛋白质、淀粉、纤维增加2/4/6单体代表链；可配置淀粉α(1→6)支链，按拓扑消耗单体、回收缩合水，不同型号各自库存。
