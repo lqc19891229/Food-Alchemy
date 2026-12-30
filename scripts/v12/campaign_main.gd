@@ -67,6 +67,7 @@ func open_machine():
 	super.open_machine()
 
 func extra_header_actions(head:Node):
+	if save_version()==12:compact_button(head,"V0.13",func():save_state();get_tree().change_scene_to_file("res://scenes/reaction_matrix.tscn"))
 	compact_button(head,"自由实验",func():save_state();get_tree().change_scene_to_file("res://scenes/workbench.tscn"))
 
 func render_archive_sidebar(parent:VBoxContainer):
