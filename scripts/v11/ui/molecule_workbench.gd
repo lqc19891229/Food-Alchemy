@@ -2,6 +2,7 @@ extends "res://scripts/v10/program_editor.gd"
 var tool_buttons:Dictionary={}
 var side_tabs:TabContainer
 var source_select:OptionButton
+var reference_select:OptionButton
 var available_sources:Array=[]
 var known_steps:Array=[]
 const RefCanvas=preload("res://scripts/v11/ui/reference_canvas.gd")
@@ -48,7 +49,7 @@ func setup(owner_lab):
 	program_info=lab.wrap_label(p,"",14,lab.GOLD)
 	instructions=ItemList.new();instructions.custom_minimum_size.y=340;instructions.size_flags_vertical=Control.SIZE_EXPAND_FILL;instructions.size_flags_horizontal=Control.SIZE_EXPAND_FILL;p.add_child(instructions)
 	var ref=lab.tab_scroll(side_tabs,"参考")
-	var refs=OptionButton.new();refs.fit_to_longest_item=false;ref.add_child(refs);refs.add_item("选择目标参考…")
+	var refs=OptionButton.new();reference_select=refs;refs.fit_to_longest_item=false;ref.add_child(refs);refs.add_item("选择目标参考…")
 	var ids=lab.bonds.catalog.keys()
 	for id in ids:refs.add_item(lab.bonds.catalog[id].name)
 	var preview=RefCanvas.new();ref.add_child(preview)
@@ -79,6 +80,11 @@ func setup(owner_lab):
 		canvas.start_source(draft.source);canvas.restore_snapshot(draft.snapshot);canvas.undo_stack=draft.get("undo",[]).duplicate(true);canvas.redo_stack=draft.get("redo",[]).duplicate(true)
 	else:canvas.start_source("")
 	source_select.select(available_sources.find(canvas.source));starting=false;refresh()
+
+func show_reference(id:String):
+	var i=lab.bonds.catalog.keys().find(id)+1
+	if i>0:
+		reference_select.select(i);reference_select.item_selected.emit(i);side_tabs.current_tab=1
 
 func add_tool(parent:Node,title:String,id:String,action:Callable):
 	var b=lab.compact_button(parent,title,action);b.toggle_mode=true;tool_buttons[id]=b

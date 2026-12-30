@@ -131,9 +131,12 @@ func open_program_dialog(source:String,ops:Array):
 	var refresh=func():info.text=plan_text(interpreter.plan({"target":p.target,"source":source,"mode":modes[mode.selected],"ops":ops}))
 	mode.item_selected.connect(func(_i):refresh.call());refresh.call()
 	button(c,"验证并保存",func():
-		if save_program(source,ops,modes[mode.selected],name.text)!="":open_production()
+		var key=save_program(source,ops,modes[mode.selected],name.text)
+		if key!="":after_program_saved(key)
 		else:info.text="保存失败：程序无效或已达上限。"
 	)
+
+func after_program_saved(_key:String):open_production()
 
 func open_research():
 	var c=dialog("分子研发 · 程序优化")

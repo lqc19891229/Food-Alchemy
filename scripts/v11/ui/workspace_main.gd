@@ -69,6 +69,7 @@ func render():
 	space(head)
 	label(head,"档案复原  %d / %d"%[completed.size(),research.archives.size()],15,GOLD)
 	compact_button(head,"收藏",open_collection);compact_button(head,"图鉴",open_book);compact_button(head,"帮助",open_help)
+	extra_header_actions(head)
 	var nav=row(root,6)
 	for p in [["组织打印","print"],["调味合成","season"],["加工反应","reaction"],["料理装配","assembly"],["分子研发","molecule"],["炼金工厂","factory"]]:
 		var dest=p[1]
@@ -89,6 +90,9 @@ func render():
 	var footer=row(root,8)
 	var msg=wrap_label(footer,message if message!="" else "准备就绪 · 当前档案："+current().name,13,MUTED);msg.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	compact_button(footer,"重置进度",confirm_reset)
+
+func extra_header_actions(head:Node):
+	compact_button(head,"主线模式",func():save_state();get_tree().change_scene_to_file("res://scenes/campaign.tscn"))
 
 func navigate(dest:String):
 	match dest:

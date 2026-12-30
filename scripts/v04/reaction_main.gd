@@ -464,6 +464,8 @@ func render_reaction(center:VBoxContainer):
 	button(buttons,"清空",func():lab_slots.clear();render(),not lab_slots.is_empty())
 	refresh_reaction_preview()
 
+func can_taste()->bool:return not report.is_empty() and report.get("complete",false) and reaction==""
+
 func render_assembly(center:VBoxContainer):
 	label(center,"食品结构装配",21,ACCENT)
 	wrap_label(center,"先选一个结构槽，再从库存点击食材。选择装配工艺后扫描复原度。",14,MUTED)
@@ -482,7 +484,7 @@ func render_assembly(center:VBoxContainer):
 	wrap_label(center,"样品风味： "+data.flavor_text(sum),15,GOLD)
 	var actions=row(center)
 	button(actions,"扫描复原报告",report_sample,true,true).size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	button(actions,"邀请试吃",taste_sample,not report.is_empty() and report.get("complete",false) and reaction=="",true)
+	button(actions,"邀请试吃",taste_sample,can_taste(),true)
 	var box=panel(center,true);var report_col=scroll_col(box)
 	if reaction!="":
 		label(report_col,"首次试吃反馈" if first_taste else "试吃反馈",20,ACCENT)
