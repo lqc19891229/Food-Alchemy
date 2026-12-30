@@ -1,10 +1,17 @@
-# 食物炼金术 Food Alchemy — V0.11
+# 食物炼金术 Food Alchemy — V0.11.1
 
 公元2367年，人类只依靠营养液和营养棒，忘记了传统食品。食品炼金术士通过化学元素、分子构建、组织打印、加工反应和料理复原重新发现全球饮食文化。
 
 ## 运行
-Godot 4.6 导入根目录 `project.godot`，F5 启动 `scenes/factory.tscn`。建议1360×820。
-V0.1–V0.10 的独立场景均在 `scenes/`，选中对应场景按 F6 运行；各版本存档相互独立，不自动迁移。
+Godot 4.6 导入根目录 `project.godot`，F5 启动 `scenes/workbench.tscn`。建议1360×820。
+V0.1–V0.11 的独立场景均在 `scenes/`，选中对应场景按 F6 运行；主版本存档相互独立。V0.11.1 仅改界面，沿用 V0.11 存档。
+
+## V0.11.1：工作台与操作体验
+- 顶部统一工作台导航；档案改为紧凑选择器与可展开线索，组织打印不再挤入无用食材库存，打印配比与样品预览并排，直接输入精确份数。
+- 加工、调味、装配显示可搜索和筛选的库存；实验库存独立可查。打印、调味与加工功能及数据不变。
+- 分子研发与炼金工厂均使用三栏大画布：左侧分类工具、中央画布、右侧独立滚动的详情标签页，顶部/底部固定常用操作。分子参考独立查看结构和键级，当前会话草稿可恢复；重置前确认。
+- 工厂支持布局撤销/重做（最多50次）、选中工具反馈、R旋转、Delete删除、Ctrl+Z/Ctrl+Y；工厂模拟及进度与 V0.11 完全兼容。
+- 新入口 `scenes/workbench.tscn`，新版 UI 脚本集中在 `scripts/v11/ui/`；原 V0.11 场景 `scenes/factory.tscn` 仍可运行。
 
 ## V0.11：炼金工厂
 - 12种设备：新增缓冲仓、分流器、条件闸、回收站，与原有10×10工厂网格、分子程序及动态组织兼容。
@@ -79,7 +86,7 @@ V0.1–V0.10 的独立场景均在 `scenes/`，选中对应场景按 F6 运行�
 
 ## 文件
 - `project.godot`：项目入口与窗口配置。
-- `scenes/`：11个版本独立场景，最新入口为 `factory.tscn`。
+- `scenes/`：12个独立场景，最新入口为 `workbench.tscn`。
 - `scripts/v01/`…`scripts/v04/`：初版、复原、合成矩阵、加工反应。
 - `scripts/v05/`…`scripts/v08/`：元素、化学键、分子工程、动态组织。
 - `scripts/v09/`：机器网格、设备、物料调度与模拟。
@@ -90,6 +97,8 @@ V0.1–V0.10 的独立场景均在 `scenes/`，选中对应场景按 F6 运行�
 ## 验证
 导入后在项目根目录运行（Linux 建议设置独立 XDG_DATA_HOME，以免测试重置正常游玩的存档）：
 ```
+godot --headless --path . --script res://tests/test_workbench.gd
+godot --headless --path . --script res://tests/test_workbench_campaign.gd
 godot --headless --path . --script res://tests/test_factory.gd
 godot --headless --path . --script res://tests/test_factory_campaign.gd
 godot --headless --path . --script res://tests/test_program.gd

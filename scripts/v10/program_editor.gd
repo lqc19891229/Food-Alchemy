@@ -85,8 +85,7 @@ func refresh():
 	var p=lab.bonds.describe(canvas.graph());selected_id=""
 	var replay=canvas.program.replay(canvas.source,canvas.operations)
 	program_info.text="已记录 %d / %d 步 · "%[canvas.operations.size(),canvas.program.MAX_STEPS]+("可执行 · 能耗 %d / 周期 %d"%[replay.energy,replay.cycles] if replay.ok else replay.reason)
-	instructions.clear()
-	for i in range(canvas.operations.size()):instructions.add_item("%03d  %s"%[i+1,canvas.program.op_text(canvas.operations[i])])
+	refresh_instruction_list()
 	blueprint_button.disabled=true
 	if not p.ok:
 		group_info.text="官能团：等待完整骨架";property_info.text="属性：待验证"
@@ -110,6 +109,10 @@ func refresh():
 	var trial=lab.sample_plan(canvas.source,canvas.operations,int(amount.value))
 	stock_label.text="库存 "+str(lab.small.get(selected_id,0))+" · "+("投入："+lab.cost_text(trial.cost)+(" · 前体 "+str(int(amount.value))+"份" if canvas.source!="" else "")+(" · 回收："+lab.cost_text(trial.recovered) if not trial.recovered.is_empty() else "") if trial.ok else trial.reason)
 	construct.text="试制并入库";construct.disabled=not trial.ok or not lab.has_elements(trial.get("cost",{})) or (canvas.source!="" and int(lab.small.get(canvas.source,0))<int(amount.value))
+func refresh_instruction_list():
+	instructions.clear()
+	for i in range(canvas.operations.size()):instructions.add_item("%03d  %s"%[i+1,canvas.program.op_text(canvas.operations[i])])
+
 func synthesize():
 	var ok=lab.construct_graph(canvas.graph(),int(amount.value)) if selected_id=="" else lab.run_sample(canvas.source,canvas.operations,int(amount.value));refresh()
 	if not ok:result.text="未入库：元素不足或研究记录已达上限。"
