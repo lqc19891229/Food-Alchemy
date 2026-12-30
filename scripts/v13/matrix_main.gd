@@ -69,6 +69,7 @@ func confirm_reset():
 	d.confirmed.connect(func():reset_progress();d.queue_free());d.canceled.connect(d.queue_free);d.popup_centered()
 
 func extra_header_actions(head:Node):
+	compact_button(head,"V0.14",func():save_state();get_tree().change_scene_to_file("res://scenes/culinary.tscn"))
 	compact_button(head,"V0.12",func():save_state();get_tree().change_scene_to_file("res://scenes/campaign.tscn"))
 	super.extra_header_actions(head)
 

@@ -74,18 +74,15 @@ func render():
 	compact_button(head,"收藏",open_collection);compact_button(head,"图鉴",open_book);compact_button(head,"帮助",open_help)
 	extra_header_actions(head)
 	var nav=row(root,6)
-	for p in [["组织打印","print"],["调味合成","season"],["加工反应","reaction"],["料理装配","assembly"],["分子研发","molecule"],["炼金工厂","factory"]]:
+	for p in workspace_navigation():
 		var dest=p[1]
-		var active=(dest=="print" and mode=="lab" and not seasoning) or (dest=="season" and mode=="lab" and seasoning) or dest==mode
+		var active=workspace_nav_active(dest)
 		var b=button(nav,p[0],func():navigate(dest),true,active);b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var body=row(root,10);body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var archive=panel(body);archive.get_parent().custom_minimum_size.x=246
 	render_archive_sidebar(archive)
 	var center=fit_column(body,0,1.0)
-	if mode=="lab" and not seasoning:render_lab(center)
-	elif mode=="lab":render_seasoning(center)
-	elif mode=="reaction":render_reaction(center)
-	else:render_assembly(center)
+	render_workspace_center(center)
 	if mode!="lab" or seasoning:
 		var right=panel(body);right.get_parent().custom_minimum_size.x=310
 		render_inventory(right,true)
@@ -93,6 +90,18 @@ func render():
 	var footer=row(root,8)
 	var msg=wrap_label(footer,message if message!="" else "准备就绪 · 当前档案："+current().name,13,MUTED);msg.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	compact_button(footer,"重置进度",confirm_reset)
+
+func workspace_navigation()->Array:
+	return [["组织打印","print"],["调味合成","season"],["加工反应","reaction"],["料理装配","assembly"],["分子研发","molecule"],["炼金工厂","factory"]]
+
+func workspace_nav_active(dest:String)->bool:
+	return (dest=="print" and mode=="lab" and not seasoning) or (dest=="season" and mode=="lab" and seasoning) or dest==mode
+
+func render_workspace_center(center:VBoxContainer):
+	if mode=="lab" and not seasoning:render_lab(center)
+	elif mode=="lab":render_seasoning(center)
+	elif mode=="reaction":render_reaction(center)
+	else:render_assembly(center)
 
 func extra_header_actions(head:Node):
 	compact_button(head,"主线模式",func():save_state();get_tree().change_scene_to_file("res://scenes/campaign.tscn"))
