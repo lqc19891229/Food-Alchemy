@@ -8,7 +8,7 @@ func verify(game:Control,desc:String)->bool:
 	return min_size.x<=1360 and min_size.y<=820
 func run():
 	root.size=Vector2i(1360,820)
-	var game=load("res://main.tscn").instantiate()
+	var game=load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	if not await verify(game,"Initial UI"): quit(1);return
 	game.inv={"b03_veg":1,"guai":1,"yuxiang":1,"jiang":1}

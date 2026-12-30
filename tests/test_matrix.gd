@@ -1,5 +1,5 @@
 extends SceneTree
-const RD=preload("res://matrix_restoration.gd")
+const RD=preload("res://scripts/v03/matrix_restoration.gd")
 var failures=0
 func check(ok:bool,desc:String):
 	if not ok:
@@ -84,7 +84,7 @@ func run():
 	check(r.process("b03_veg","压延")=="","invalid process")
 	check(not r.evaluate(2,["tender_pork","b08_mea"],"分层").complete,"essential flavor cannot be skipped")
 	check(not r.evaluate(0,[d.predict(["b03_veg","mala","spi","uma"]),"b03_mea"],"混合").complete,"unprocessed tofu rejected")
-	var game=load("res://matrix.tscn").instantiate()
+	var game=load("res://scenes/matrix.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	game.reset_progress()
@@ -124,7 +124,7 @@ func run():
 	root.remove_child(game)
 	game.queue_free()
 	await process_frame
-	var loaded=load("res://matrix.tscn").instantiate()
+	var loaded=load("res://scenes/matrix.tscn").instantiate()
 	root.add_child(loaded)
 	await process_frame
 	check(loaded.completed==saved and loaded.archive_index==solutions.size()-1,"save/load completed archives")

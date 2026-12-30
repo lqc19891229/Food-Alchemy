@@ -1,10 +1,18 @@
-# 食物炼金术 Food Alchemy — V0.9
+# 食物炼金术 Food Alchemy — V0.10
 
 公元2367年，人类只依靠营养液和营养棒，忘记了传统食品。食品炼金术士通过化学元素、分子构建、组织打印、加工反应和料理复原重新发现全球饮食文化。
 
 ## 运行
-Godot 4.6 导入 project.godot，F5 启动 machine.tscn。建议1360×820。
-V0.1–V0.8 仍可开启 main.tscn、restoration.tscn、matrix.tscn、reaction.tscn、element.tscn、bond.tscn、engineering.tscn、tissue.tscn 按 F6 运行。V0.9 使用独立存档，不自动迁移旧版进度。
+Godot 4.6 导入根目录 `project.godot`，F5 启动 `scenes/program.tscn`。建议1360×820。
+V0.1–V0.9 的独立场景均在 `scenes/`，选中对应场景按 F6 运行；各版本存档相互独立，不自动迁移。
+
+## V0.10：分子程序
+- 实验台从空白或已研究的前体出发，记录实际添加、删除、替换原子与单/双/三键、断键操作；每步检查简化价态，撤销重做同步回滚程序。
+- 只读参考分子提供原子编号与键级；终点经解释器重放并识别后才可保存程序、解锁分子研究。支持最多128条指令、90份生产程序。
+- 生产蓝图存储真实操作序列，按程序步骤分配能耗和处理周期，按原子/前体消耗与回收结算；批量队列仍采用原子事务。
+- 炼金机器的成键器只绑定已验证程序，不再直接选择任意研究库分子。内置水教学程序；其余步骤由玩家研究获得。保留4个教学关卡、自由生产和分离回收。
+- 研发面板比较直接构建和前体变换的效率；进度及程序保存在独立 V0.10 存档。保留档案快捷组装，但不会授予程序解锁。
+- 所有运行脚本按版本放入 `scripts/v01`…`scripts/v10`，场景集中在 `scenes/`，UID 随脚本迁移。详见 `docs/PROGRAM_SYSTEM_V10.md`。
 
 ## V0.9：炼金机器
 - 10×10方向端口网格，8种设备，布置/旋转/拆除、调整供料数量与周期、主/侧输出、循环执行及阻塞提示。
@@ -62,18 +70,19 @@ V0.1–V0.8 仍可开启 main.tscn、restoration.tscn、matrix.tscn、reaction.t
 反应参数均为虚构游戏单位；没有现实食品加工指导。
 
 ## 文件
-- element_chemistry.gd / element_profiles.gd：V0.5 分子成本、组织规则、70种基础食材标准及通用反应。
-- element_main.gd / element.tscn：V0.5 默认界面和独立存档。
-- reaction_rules.gd：反应匹配、衍生品属性、参数分支、多产物规则。
-- reaction_restoration.gd：复用V0.3 数据及旧档案，新增3个反应导向档案。
-- reaction_main.gd / reaction.tscn：V0.4 操作界面和独立存档。
-- matrix_data.gd / matrix_restoration.gd / matrix_main.gd / matrix.tscn：V0.3。
-- restoration_data.gd / restoration_main.gd / restoration.tscn：V0.2。
-- data.gd / main.gd / main.tscn：V0.1。
+- `project.godot`：项目入口与窗口配置。
+- `scenes/`：10个版本独立场景，最新入口为 `program.tscn`。
+- `scripts/v01/`…`scripts/v04/`：初版、复原、合成矩阵、加工反应。
+- `scripts/v05/`…`scripts/v08/`：元素、化学键、分子工程、动态组织。
+- `scripts/v09/`：机器网格、设备、物料调度与模拟。
+- `scripts/v10/`：操作解释器、录制画布、实验台、程序化生产及新版控制器。
+- `assets/`：共享资源；`docs/`：设计文档；`tests/`：自动化回归测试。
 
 ## 验证
 导入后在项目根目录运行（Linux 建议设置独立 XDG_DATA_HOME，以免测试重置正常游玩的存档）：
 ```
+godot --headless --path . --script res://tests/test_program.gd
+godot --headless --path . --script res://tests/test_program_campaign.gd
 godot --headless --path . --script res://tests/test_element.gd
 godot --headless --path . --script res://tests/test_element_campaign.gd
 godot --headless --path . --script res://tests/test_reaction.gd

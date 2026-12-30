@@ -1,5 +1,5 @@
 extends SceneTree
-const RD=preload("res://reaction_restoration.gd")
+const RD=preload("res://scripts/v04/reaction_restoration.gd")
 var failures=0
 func check(ok:bool,desc:String):
 	if not ok:
@@ -73,7 +73,7 @@ func run():
 	var salted_fish=d.predict(["fried_fish","sal"])
 	var solutions=[[tofu,"b03_mea"],["wrapper",meat,"cut_cabbage"],[lean,fat],[rice,"sliced_salmon"],["bun",burger,"lettuce"],[hummus,"tahini","olive_oil"],["taco_shell",beef,"lettuce"],[salted_fish,"fries"],["yogurt","apple_slice"],["icecream","mango_puree"]]
 	var ops=["混合","包裹","分层","分层","分层","混合","包裹","混合","分层","分层"]
-	var game=load("res://engineering.tscn").instantiate()
+	var game=load("res://scenes/engineering.tscn").instantiate()
 	root.add_child(game);await process_frame
 	game.reset_progress()
 	for i in range(solutions.size()):

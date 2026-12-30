@@ -1,5 +1,5 @@
 extends SceneTree
-const Model=preload("res://engineering_model.gd")
+const Model=preload("res://scripts/v07/engineering_model.gd")
 var failures=0
 func check(ok:bool,desc:String):
 	if not ok:failures+=1;printerr("FAIL: "+desc)
@@ -36,7 +36,7 @@ func run():
 	check(fast.energy>eco.energy and fast.cycles<eco.cycles and fast.cost==eco.cost,"efficiency tradeoff")
 	var p=b.blueprint_plan("oleic","stearic",3,"eco")
 	check(p.ok and p.recovered.H==6 and p.consume.stearic==3,"hydrogen conservation")
-	var game=load("res://engineering.tscn").instantiate();root.add_child(game);await process_frame
+	var game=load("res://scenes/engineering.tscn").instantiate();root.add_child(game);await process_frame
 	game.reset_progress()
 	var direct=game.save_blueprint(b.catalog.glucose.graph,"","fast")
 	var convert=game.save_blueprint(b.catalog.fructose.graph,"glucose","eco")
@@ -88,7 +88,7 @@ func run():
 	game.open_research();await process_frame
 	game.open_modules();await process_frame
 	game.save_state();game.queue_free();await process_frame
-	var reload=load("res://engineering.tscn").instantiate();root.add_child(reload);await process_frame
+	var reload=load("res://scenes/engineering.tscn").instantiate();root.add_child(reload);await process_frame
 	check(reload.blueprints.size()==2 and reload.production_records.size()==2 and reload.milestones.has("queue"),"reload blueprint records")
 	check(reload.data.items.has(sample),"reload custom")
 	reload.open_book();reload.load_custom(sample);reload.refill(false)

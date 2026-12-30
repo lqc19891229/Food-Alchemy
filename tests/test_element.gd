@@ -5,7 +5,7 @@ func check(ok:bool,desc:String):
 func _initialize():call_deferred("run")
 func run():
 	root.size=Vector2i(1360,820)
-	var game=load("res://element.tscn").instantiate()
+	var game=load("res://scenes/element.tscn").instantiate()
 	root.add_child(game);await process_frame
 	game.reset_progress()
 	var c=game.chemistry
@@ -68,7 +68,7 @@ func run():
 	game.save_state()
 	var saved_elements=game.elements.duplicate();var saved_stock=game.molecules.duplicate()
 	root.remove_child(game);game.queue_free();await process_frame
-	var loaded=load("res://element.tscn").instantiate();root.add_child(loaded);await process_frame
+	var loaded=load("res://scenes/element.tscn").instantiate();root.add_child(loaded);await process_frame
 	check(loaded.elements==saved_elements and loaded.molecules==saved_stock,"element and molecule save")
 	check(loaded.inv.has(plan.primary) and loaded.data.items.has(plan.primary),"custom result save")
 	check(loaded.data.items[plan.primary].name=="晶化果肉测试","renamed sample survives save")

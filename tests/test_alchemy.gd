@@ -1,5 +1,5 @@
 extends SceneTree
-const Data=preload("res://data.gd")
+const Data=preload("res://scripts/v01/data.gd")
 var failures:int=0
 
 func check(ok:bool,desc:String):
@@ -33,7 +33,7 @@ func run():
 			check(found,"modifier fits "+o.name)
 		check(d.matches(foods,o),"canonical solution "+o.name)
 		check(not d.matches([],o),"empty delivery "+o.name)
-	var game=load("res://main.tscn").instantiate()
+	var game=load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	await process_frame

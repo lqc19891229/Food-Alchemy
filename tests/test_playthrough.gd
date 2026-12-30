@@ -22,7 +22,7 @@ func ensure(id:String,need:int=1):
 		game.synthesize()
 	return true
 func run():
-	game=load("res://main.tscn").instantiate()
+	game=load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.rng.seed=2186
 	game.restart()
@@ -42,7 +42,7 @@ func run():
 				var missing=[];var cost=0;var counts=game.count_list(raw)
 				for id in counts:
 					for n in range(maxi(0,counts[id]-available.get(id,0))):
-						missing.append(id);cost+=maxi(1,(3 if id in preload("res://data.gd").CODES else 2)-(1 if "discount" in game.techniques else 0))
+						missing.append(id);cost+=maxi(1,(3 if id in preload("res://scripts/v01/data.gd").CODES else 2)-(1 if "discount" in game.techniques else 0))
 				if missing.size()>3 or cost>game.credits: continue
 				var score=points*100+pay-cost*2
 				if best.is_empty() or score>best.score: best={"p":p,"orders":ids,"missing":missing,"score":score}

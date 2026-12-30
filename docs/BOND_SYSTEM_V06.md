@@ -33,6 +33,6 @@
 没有模拟完整化学价/形式电荷、自由基、共振、互变异构、手性、反应动力学、三维分子构象、真实聚合或食品安全。“价态通过”不是稳定性、可合成性或安全性证明。食品打印与感官评分都是科幻游戏模型。实验台的研究骨架包括不作为食品模块输入的研究用物质。
 
 ## 操作与回归
-默认场景 bond.tscn；独立存档 food_alchemy_bond_v06.json。旧 element.tscn 仍可 F6 启动并读写 V0.5 存档。
+默认场景 scenes/bond.tscn；独立存档 food_alchemy_bond_v06.json。旧 scenes/element.tscn 仍可 F6 启动并读写 V0.5 存档。
 - tests/test_bond.gd：化合价、30骨架识别、异构体、库存、水回收、自定义风味、存档与重复打印、界面打开。
 - tests/test_bond_campaign.gd：十份料理档案完整通关。

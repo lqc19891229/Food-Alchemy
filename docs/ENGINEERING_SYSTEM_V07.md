@@ -43,6 +43,6 @@
 V0.8 再推进组织自动生成与更丰富的大分子链长/交联模型；V0.9 再考虑动态加工反应网络。生产队列是批处理调度，不是逐原子自动化编程语言。
 
 ## 6. 运行、存档与测试
-- F5 启动 engineering.tscn，V0.7 独立存档 food_alchemy_engineering_v07.json，不自动迁移旧存档。V0.6 bond.tscn 可F6运行。
+- F5 启动 scenes/engineering.tscn，V0.7 独立存档 food_alchemy_engineering_v07.json，不自动迁移旧存档。V0.6 scenes/bond.tscn 可F6运行。
 - tests/test_engineering.gd：所有骨架与官能团、异构/前体路线、守恒、效率策略、队列原子性、脂质子库存/样品、编辑回退和界面、存档重载。
 - tests/test_engineering_campaign.gd：原十份全球料理完整通关。

@@ -1,5 +1,5 @@
 extends SceneTree
-const Model=preload("res://tissue_model.gd")
+const Model=preload("res://scripts/v08/tissue_model.gd")
 var failures=0
 func check(ok:bool,desc:String):
 	if not ok:failures+=1;printerr("FAIL: "+desc)
@@ -29,7 +29,7 @@ func run():
 	check(b.derive(v,layer).structure==7 and b.derive(v,layer).metrics.layering>0,"layering")
 	var gelatin=b.derive([65,0,20,12,0,2,0,1],{"network":2})
 	check(gelatin.structure==4,"gel derived")
-	var game=load("res://tissue.tscn").instantiate();root.add_child(game);await process_frame
+	var game=load("res://scenes/tissue.tscn").instantiate();root.add_child(game);await process_frame
 	game.reset_progress()
 	var direct=game.save_blueprint(game.bonds.catalog.glucose.graph,"","fast")
 	var convert=game.save_blueprint(game.bonds.catalog.fructose.graph,"glucose","eco")
@@ -74,7 +74,7 @@ func run():
 	game.open_production();await process_frame
 	game.open_bond_editor();await process_frame
 	game.save_state();game.queue_free();await process_frame
-	var again=load("res://tissue.tscn").instantiate();root.add_child(again);await process_frame
+	var again=load("res://scenes/tissue.tscn").instantiate();root.add_child(again);await process_frame
 	check(again.polymer_stock[original_key]==1 and again.chemistry.custom.has(id),"saved stock and sample")
 	check(again.blueprints.size()==2 and again.production_records.size()==2,"saved V0.7 production data")
 	again.load_custom(id);again.refill(false)

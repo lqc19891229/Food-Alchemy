@@ -1,5 +1,5 @@
 extends SceneTree
-const M=preload("res://machine_model.gd")
+const M=preload("res://scripts/v09/machine_model.gd")
 var failures=0
 func check(ok:bool,desc:String):
 	if not ok:failures+=1;printerr("FAIL: "+desc)
@@ -67,7 +67,7 @@ func run():
 	var x={"1,1":model.device("input",0,"m:water",1),"2,1":model.device("break",0),"3,1":model.device("bond",0,"water"),"4,1":model.device("output")}
 	var reroute=model.start(x,{"m:water":2},l.context,{"m:water":2});model.run(reroute)
 	check(reroute.success and conserved(model,reroute),"break and rebuild")
-	var game=load("res://machine.tscn").instantiate();root.add_child(game);await process_frame
+	var game=load("res://scenes/machine.tscn").instantiate();root.add_child(game);await process_frame
 	game.reset_progress()
 	var before=game.machine_supply()
 	var real=model.start(model.example("water"),before,game.machine_context(),{})
@@ -127,7 +127,7 @@ func run():
 	check(game.popup.size.x<=1360 and game.popup.size.y<=820,"popup viewport")
 	check(editor.get_combined_minimum_size().x<=game.popup.size.x,"editor fits width")
 	game.save_state();game.queue_free();await process_frame
-	var reload=load("res://machine.tscn").instantiate();root.add_child(reload);await process_frame
+	var reload=load("res://scenes/machine.tscn").instantiate();root.add_child(reload);await process_frame
 	check(reload.machine_layouts.has("water") and reload.machine_records.has("water"),"layout and scores persist")
 	check(int(reload.inv.get(ctx.food,0))==quantity,"food persists")
 	print("MACHINE TEST: ",failures," failures")

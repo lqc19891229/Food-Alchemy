@@ -1,5 +1,5 @@
 extends SceneTree
-const Model=preload("res://bond_model.gd")
+const Model=preload("res://scripts/v06/bond_model.gd")
 var failures=0
 func check(ok:bool,desc:String):
 	if not ok:failures+=1;printerr("FAIL: "+desc)
@@ -19,7 +19,7 @@ func run():
 	check(not b.analyze({"atoms":["O","C"],"edges":[[0,1,1],[0,1,1]]}).ok,"duplicate")
 	var p=b.module_plan([0,0,1,0,0,1,0,0],{"glucose":4})
 	check(p.cost.is_empty() and p.consume.glucose==4 and p.output[0]==2,"alpha/beta consumes monomers and recovers water")
-	var game=load("res://bond.tscn").instantiate();root.add_child(game);await process_frame
+	var game=load("res://scenes/bond.tscn").instantiate();root.add_child(game);await process_frame
 	game.reset_progress()
 	var before=game.elements.duplicate()
 	check(game.construct_graph(b.catalog.glucose.graph,2),"manual glucose")
@@ -55,7 +55,7 @@ func run():
 	check(is_instance_valid(game.popup),"editor opens")
 	game.open_modules();await process_frame;game.open_flavor_editor();await process_frame
 	game.save_state();game.queue_free();await process_frame
-	var reload=load("res://bond.tscn").instantiate();root.add_child(reload);await process_frame
+	var reload=load("res://scenes/bond.tscn").instantiate();root.add_child(reload);await process_frame
 	check(reload.chemistry.custom.size()==saved.size() and reload.unknown_graphs.size()==1,"reload")
 	reload.open_book();reload.load_custom(custom);reload.refill(false)
 	check(reload.build_missing() and reload.execute_print() and reload.chemistry.custom.size()==saved.size(),"repeat saved isomer sample")
