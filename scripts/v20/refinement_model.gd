@@ -137,7 +137,7 @@ func evaluate_variant(v:Dictionary)->Dictionary:
 			var sorted_ids:Array=s.ids.duplicate()
 			sorted_ids.sort()
 			var key:String=str([s.station,s.op,sorted_ids])
-			needed[key]=true
+			needed[key]=s.duplicate(true)
 			if blocked:
 				if key not in unresolved:unresolved.append(key)
 				continue
@@ -207,4 +207,7 @@ func evaluate_variant(v:Dictionary)->Dictionary:
 	elif not extras.is_empty():hint="尝试去除不符合档案的材料。"
 	elif not excess.is_empty():hint="尝试减少用量偏多的材料。"
 	elif extra_steps>0:hint="尝试撤销不必要的加工；装盘和合理的辅助切配不扣分。"
-	return {"score":score,"food":food_score,"season":season_score,"process":process_score,"complete":complete,"feedback":feedback,"hint":hint,"checkpoints":needed.size(),"matched":needed.size()-failed,"extra_steps":extra_steps}
+	var failed_steps:Array=[]
+	for key in unresolved:failed_steps.append(needed[key].duplicate(true))
+	return {"score":score,"food":food_score,"season":season_score,"process":process_score,"complete":complete,"feedback":feedback,"hint":hint,"checkpoints":needed.size(),"matched":needed.size()-failed,"extra_steps":extra_steps,
+		"diagnostics":{"missing_food":missing_food,"missing_season":missing_season,"extras":extras,"excess":excess,"shortages":shortages,"required_steps":needed.values(),"failed_steps":failed_steps,"first_failure":first_failure,"final_ok":valid_final}}

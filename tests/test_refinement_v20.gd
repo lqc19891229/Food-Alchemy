@@ -79,6 +79,7 @@ func _initialize():
 func run():
 	var archives:Array=R.archives()
 	var total:int=0
+	var sensory_routes:int=0
 	for a in archives:
 		for v in a.variants:
 			var m=Model.new()
@@ -91,6 +92,15 @@ func run():
 			check(r.complete and r.score==100,"perfect "+a.id+" "+str(r))
 			check(m.delivery(a,int(m.groups[0].id)).ok,"deliver "+a.id)
 			total+=1
+			var sensory_model=load("res://scripts/v22/investigation_model.gd").new()
+			sensory_model.reputation=10
+			check(sensory_model.accept(a.id),"V22 accept "+a.id)
+			if route(sensory_model,v):
+				var sr:Dictionary=sensory_model.evaluate_sample(a,int(sensory_model.groups[0].id))
+				check(sr.complete and sr.score==100 and sr.sensory.values().all(func(value):return value==100),"V22 route and report "+a.id)
+				sensory_routes+=1
+			else:check(false,"V22 route "+a.id)
+	check(sensory_routes==28,"all V22 sensory routes")
 	# The same actual substitution is accepted in cooking oil roles, but not
 	# when the archive specifically calls for olive oil.
 	var mapo:Dictionary=archives[0]

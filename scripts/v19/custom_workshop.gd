@@ -34,6 +34,12 @@ func workshop_migration_version()->int:
 func workshop_room_path()->String:
 	return ROOM
 
+func workshop_extra_state()->Dictionary:
+	return {}
+
+func load_workshop_extra(_state:Dictionary):
+	pass
+
 func load_state():
 	model=new_workshop_model()
 	var path:String=workshop_save_path()
@@ -60,6 +66,7 @@ func load_state():
 	model.loan=maxi(0,int(s.get("loan",0)))
 	model.delivered=s.get("delivered",{})
 	model.reputation=model.delivered.size()
+	load_workshop_extra(s)
 	var order_id:String=str(s.get("active_order",""))
 	var i:int=archive_index(order_id)
 	inspected=str(s.get("inspected",""))
@@ -79,7 +86,9 @@ func load_state():
 func save_state():
 	var f=FileAccess.open(workshop_save_path(),FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"version":workshop_save_version(),"completed":completed,"best":best,"attempts":attempts,"recipes":recipes,"credits":model.credits,"feedstock":model.feedstock,"loan":model.loan,"delivered":model.delivered,"active_order":model.active_order,"inspected":inspected,"groups":model.groups,"events":model.events,"undo_stack":model.undo_stack,"next_id":model.next_id,"selected":selected,"device":device}))
+		var state:Dictionary={"version":workshop_save_version(),"completed":completed,"best":best,"attempts":attempts,"recipes":recipes,"credits":model.credits,"feedstock":model.feedstock,"loan":model.loan,"delivered":model.delivered,"active_order":model.active_order,"inspected":inspected,"groups":model.groups,"events":model.events,"undo_stack":model.undo_stack,"next_id":model.next_id,"selected":selected,"device":device}
+		state.merge(workshop_extra_state(),true)
+		f.store_string(JSON.stringify(state))
 
 func open_workshop():
 	in_workshop=true
