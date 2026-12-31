@@ -43,7 +43,7 @@ func print_batch(ids:Array)->Dictionary:
 		if not Data.CATALOG.has(id):
 			return {"ok":false,"ids":[],"reason":"存在未知材料。"}
 		if not unlocked(id):
-			return {"ok":false,"ids":[],"reason":Rules.label(id)+" 尚未解锁，请先扫描食材样本。"}
+			return {"ok":false,"ids":[],"reason":Rules.label(id)+" 尚未解锁，请先扫描食材样本或完成食材研发。"}
 	return super.print_batch(ids)
 
 func sample_state()->Dictionary:

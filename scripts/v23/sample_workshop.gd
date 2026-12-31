@@ -74,7 +74,7 @@ func render():
 
 func render_printer(parent:VBoxContainer):
 	btn(parent,"切换至样本扫描（%d 待扫描）"%model.pending_samples.size(),open_samples.bind("scan"))
-	make_label(parent,"仅可打印已解锁蓝图；锁定食材可在样本终端接收、扫描。",13,GOLD)
+	make_label(parent,"仅可打印已解锁蓝图；锁定食材需扫描样本或完成研发。",13,GOLD)
 	super.render_printer(parent)
 
 func refresh_materials():
@@ -85,7 +85,7 @@ func refresh_materials():
 		if not model.unlocked(id):
 			card.disabled=true
 			card.text+="\n"+("待扫描" if model.sample_pending(id) else "未解锁")
-			card.tooltip_text=Refinement.label(id)+" · "+("已有待扫描样本" if model.sample_pending(id) else "需要获取并扫描样本")
+			card.tooltip_text=Refinement.label(id)+" · "+("已有待扫描样本" if model.sample_pending(id) else "需要扫描样本或完成研发")
 			card.icon=null
 
 func toggle_print(id:String,checked:bool):
