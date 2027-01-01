@@ -9,7 +9,7 @@ Godot 4.6 导入根目录 `project.godot`，F5 启动 `scenes/position_workshop.
 ## 开发工具：配方表管理器
 - 在 Godot 中打开 **项目 → 工具 → 食物炼金术：配方表管理器**，或者选中 `scenes/recipe_manager.tscn` 按 F6。F5 仍启动正常游戏。
 - 支持按产物、ID、等级、料理用途、多个基质筛选；自由组合查询可查看精确位置的产物，以及相同基质配比的其他排列。可直接编辑七格、输入排列编码、修改用途、交换两条配方、撤销和重做。
-- 保存会直接写入游戏读取的 `data/position_recipes.tres`，不会修改玩家存档。重复或空配方、升级发现数不足、委托开放时无可行路线都会阻止保存；外部修改冲突也不会覆盖。
+- 保存会直接写入游戏读取的 `data/position_recipes.tres`，不会修改玩家存档。重复、空配方等数据错误禁止保存；升级发现数不足或委托开放时无可行路线以黄色警告显示，可确认后保存；外部修改冲突不会覆盖。
 - 当前只管理已有 66 个食材的配方，每个食材一条，不新增/删除 ID。Excel 为设计快照，资源文件为正式数据。运行前请关闭并重启游戏；要分享修改，将更新后的资源提交到 GitHub。
 - 使用说明：`docs/RECIPE_MANAGER.md`；测试：`godot --headless --path . --script tests/test_recipe_manager.gd`（隔离 XDG_DATA_HOME）。
 

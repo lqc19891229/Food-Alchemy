@@ -102,11 +102,12 @@ func filter_rows(query:String,required:Array,stage:int)->Array:
 	result.sort_custom(func(a,b):return level(a[1])<level(b[1]) or (level(a[1])==level(b[1]) and str(a[0])<str(b[0])))
 	return result
 
-## Block errors, including changes that would lock an order or the progression loop.
-## Alternate routes may unlock later, provided at least one route is available on time.
+## Structural errors block saving. Game balance and progression risks are advisory,
+## but require explicit confirmation before saving. Expected late alternatives are notes.
 func validate()->Dictionary:
 	var errors:Array[String]=[]
 	var warnings:Array[String]=[]
+	var notes:Array[String]=[]
 	var counts:Array=[0,0,0,0,0,0,0]
 	var known:Dictionary=catalog()
 	var ids:Dictionary={}
@@ -132,7 +133,7 @@ func validate()->Dictionary:
 	for id in known:
 		if not ids.has(id):errors.append("缺少食材："+R.label(id))
 	for i in range(6):
-		if counts[i]<Position.TARGETS[i]:errors.append("Lv.%d 仅有 %d 条配方，升级需要 %d 条。"%[i+1,counts[i],Position.TARGETS[i]])
+		if counts[i]<Position.TARGETS[i]:warnings.append("Lv.%d 仅有 %d 条配方，升级需要 %d 条。"%[i+1,counts[i],Position.TARGETS[i]])
 	for a in R.archives()+Position.training_archives():
 		var gate:int=Position.order_level(a.id)
 		var viable:int=0
@@ -147,15 +148,18 @@ func validate()->Dictionary:
 				required=maxi(required,material_level)
 			min_level=mini(min_level,required)
 			if required<=gate:viable+=1
-		if viable==0:errors.append(a.name+"：委托 Lv.%d 开放，但最早配方需 Lv.%d。"%[gate,min_level])
-		elif viable<a.variants.size():warnings.append(a.name+"：%d/%d 条路线在 Lv.%d 可用，其余更晚。"%[viable,a.variants.size(),gate])
-	return {"ok":errors.is_empty(),"errors":errors,"warnings":warnings,"counts":counts}
+		if viable==0:warnings.append(a.name+"：委托 Lv.%d 开放，但最早配方需 Lv.%d。"%[gate,min_level])
+		elif viable<a.variants.size():notes.append(a.name+"：%d/%d 条路线在 Lv.%d 可用，其余更晚。"%[viable,a.variants.size(),gate])
+	return {"ok":errors.is_empty(),"errors":errors,"warnings":warnings,"notes":notes,"counts":counts}
 
-func save()->bool:
+func save(accept_warnings:bool=false)->bool:
 	last_error=""
 	var check:Dictionary=validate()
 	if not check.ok:
 		last_error=check.errors[0]
+		return false
+	if not check.warnings.is_empty() and not accept_warnings:
+		last_error="存在游戏进度警告，请确认后保存。未修改原文件。"
 		return false
 	if not FileAccess.file_exists(source_path) or FileAccess.get_sha256(source_path)!=source_hash:
 		last_error="磁盘上的配方已被其他程序修改，请重新读取，未覆盖原文件。"

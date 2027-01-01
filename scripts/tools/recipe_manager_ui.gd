@@ -48,6 +48,9 @@ var status:Label
 var diagnostics:RichTextLabel
 var reload_dialog:ConfirmationDialog
 var audit_dialog:AcceptDialog
+var warning_dialog:ConfirmationDialog
+var warning_details:RichTextLabel
+var pending_save_rows:Array=[]
 
 func style(bg:Color,border:Color,margin:int=8)->StyleBoxFlat:
 	var s=StyleBoxFlat.new()
@@ -270,6 +273,19 @@ func _ready():
 	diagnostics.fit_content=false
 	diagnostics.scroll_active=true
 	audit_dialog.add_child(diagnostics)
+	warning_dialog=ConfirmationDialog.new()
+	warning_dialog.title="配方存在游戏进度警告"
+	warning_dialog.min_size=Vector2i(680,410)
+	warning_dialog.ok_button_text="仍然保存"
+	warning_dialog.cancel_button_text="返回修改"
+	add_child(warning_dialog)
+	warning_details=RichTextLabel.new()
+	warning_details.custom_minimum_size=Vector2(650,340)
+	warning_details.scroll_active=true
+	warning_details.add_theme_color_override("default_color",GOLD)
+	warning_dialog.add_child(warning_details)
+	warning_dialog.confirmed.connect(confirm_warning_save)
+	warning_dialog.canceled.connect(cancel_warning_save)
 	reload_dialog=ConfirmationDialog.new()
 	reload_dialog.title="重新读取配方"
 	reload_dialog.dialog_text="未保存的修改将丢失，确定重新读取磁盘？"
@@ -418,9 +434,12 @@ func refresh_summary():
 	var check:Dictionary=manager.validate()
 	var stages:Array[String]=[]
 	for i in range(7):stages.append("Lv.%d: %d"%[i+1,check.counts[i]])
-	summary.text="  ·  ".join(stages)+"    |    "+("未保存" if manager.dirty() else "已保存")+"    |    "+("校验通过" if check.ok else "%d 个阻止保存的问题"%check.errors.size())
-	summary.modulate=GREEN if check.ok else RED
+	var has_warnings:bool=not check.warnings.is_empty()
+	var state:String="%d 个阻止保存的问题"%check.errors.size() if not check.ok else ("%d 个进度警告（可确认后保存）"%check.warnings.size() if has_warnings else "校验通过")
+	summary.text="  ·  ".join(stages)+"    |    "+("未保存" if manager.dirty() else "已保存")+"    |    "+state
+	summary.modulate=RED if not check.ok else (GOLD if has_warnings else GREEN)
 	save_btn.disabled=not manager.dirty() or not check.ok
+	save_btn.text="确认后保存" if has_warnings and check.ok else "保存至游戏"
 	undo_btn.disabled=manager.undo_stack.is_empty()
 	redo_btn.disabled=manager.redo_stack.is_empty()
 
@@ -442,15 +461,50 @@ func reload_table():
 		status.text="已重新读取游戏配方资源。"
 	else:status.text=manager.last_error
 func save_table():
-	if manager.save():status.text="已保存到 data/position_recipes.tres；重新运行游戏后生效。"
+	var check:Dictionary=manager.validate()
+	if not check.ok:
+		status.text=check.errors[0]
+		refresh_all()
+		return
+	if not manager.dirty():return
+	if not check.warnings.is_empty():
+		pending_save_rows=manager.rows.duplicate(true)
+		var lines:Array[String]=["以下问题可能使玩家无法完成委托或继续升级。", "配方数据本身有效，可以作为开发中的配方保存。确认后不会自动修改委托等级或升级条件。", ""]
+		for warning in check.warnings:lines.append("• "+warning)
+		warning_details.text="\n".join(lines)
+		warning_dialog.popup_centered()
+		return
+	write_table(false)
+
+func confirm_warning_save():
+	if pending_save_rows.is_empty():return
+	var same:bool=pending_save_rows==manager.rows
+	pending_save_rows.clear()
+	if not same:
+		save_table()
+		return
+	write_table(true)
+
+func cancel_warning_save():
+	pending_save_rows.clear()
+	status.text="已取消保存，保留当前草稿。"
+
+func write_table(accept_warnings:bool):
+	if manager.save(accept_warnings):
+		status.text="已保存配方；重新运行游戏后生效。"+(" 当前仍有进度警告。请在正式发布前修复。" if accept_warnings else "")
 	else:status.text=manager.last_error
 	refresh_all()
+
 func show_audit():
 	var check:Dictionary=manager.validate()
-	var lines:Array[String]=["校验通过，可以安全保存。" if check.ok else "存在阻止保存的问题："]
+	var lines:Array[String]=["存在阻止保存的数据错误：" if not check.ok else ("配方数据有效，但有进度警告，可以确认后保存。" if not check.warnings.is_empty() else "校验通过，可以安全保存。")]
 	for error in check.errors:lines.append("• "+error)
 	if not check.warnings.is_empty():
-		lines.append("\n部分替代路线较晚开放（不阻止保存）：")
+		lines.append("\n游戏进度警告（确认后允许保存）：")
 		for warning in check.warnings:lines.append("• "+warning)
+	if not check.notes.is_empty():
+		lines.append("\n部分替代路线较晚开放（仅供参考）：")
+		for note in check.notes:lines.append("• "+note)
 	diagnostics.text="\n".join(lines)
+	diagnostics.modulate=RED if not check.ok else (GOLD if not check.warnings.is_empty() else GREEN)
 	audit_dialog.popup_centered()
