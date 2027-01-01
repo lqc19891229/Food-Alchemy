@@ -6,7 +6,10 @@ var history_forward:Dictionary={}
 const HISTORY_LIMIT=24
 
 func _init():
-	research_documents=Structure.documents()
+	research_documents=structure_catalog().documents()
+
+func structure_catalog():return Structure
+func tile_label(token:String)->String:return Research.label(token)
 
 func orientations(id:String)->Array:
 	if not research_projects.has(id):return []
@@ -122,7 +125,7 @@ func spatial_diagnostics(id:String,issues:Dictionary)->Dictionary:
 	var failures:Array=[]
 	var port_slots:Dictionary={}
 	var checked:int=0
-	for rule in Structure.rules(id):
+	for rule in structure_catalog().rules(id):
 		var first:Array=slots_for(b,rule[1])
 		var bad:Array=[]
 		var satisfied:bool=true
@@ -157,10 +160,10 @@ func spatial_diagnostics(id:String,issues:Dictionary)->Dictionary:
 		satisfied=satisfied and bad.is_empty()
 		if satisfied:checked+=1
 		else:
-			var message:String=Structure.description(rule)
+			var message:String=structure_catalog().description(rule)
 			failures.append(message)
 			for i in bad:mark(issues,i,1,message)
-	return {"failures":failures,"passed":checked,"total":Structure.rules(id).size(),"ports":port_slots}
+	return {"failures":failures,"passed":checked,"total":structure_catalog().rules(id).size(),"ports":port_slots}
 
 func evaluate_research(id:String)->Dictionary:
 	var r:Dictionary=super.evaluate_research(id)
@@ -183,11 +186,11 @@ func evaluate_research(id:String)->Dictionary:
 		if i not in linked:mark(issues,i,2,"未与中央核心连通")
 	for pair in r.pairs:
 		for i in slots_for(b,pair[0])+slots_for(b,pair[1]):
-			mark(issues,i,1,"缺少必要邻接："+Research.label(pair[0])+" / "+Research.label(pair[1]))
+			mark(issues,i,1,"缺少必要邻接："+tile_label(pair[0])+" / "+tile_label(pair[1]))
 	var space:Dictionary=spatial_diagnostics(id,issues)
 	# V24 clues are optional; a biological identity still requires its source record.
-	r.documents=Structure.hard_docs(p).filter(func(doc):return not knowledge.has(doc))
-	r["optional_docs"]=Structure.display_docs(p).filter(func(doc):return doc not in Structure.hard_docs(p) and not knowledge.has(doc))
+	r.documents=structure_catalog().hard_docs(p).filter(func(doc):return not knowledge.has(doc))
+	r["optional_docs"]=structure_catalog().display_docs(p).filter(func(doc):return doc not in structure_catalog().hard_docs(p) and not knowledge.has(doc))
 	r["structure"]=space
 	r["issues"]=issues
 	r["linked"]=linked
@@ -200,7 +203,7 @@ func complete_research(id:String)->Dictionary:
 	var r:Dictionary=super.complete_research(id)
 	if r.ok and not already:
 		researched[id]["angles"]=orientations(id).duplicate()
-		researched[id]["documents"]=Structure.display_docs(research_projects[id]).filter(func(doc):return knowledge.has(doc))
+		researched[id]["documents"]=structure_catalog().display_docs(research_projects[id]).filter(func(doc):return knowledge.has(doc))
 	if not r.ok and research_projects.has(id):r.reason="研发未通过：检查核心、连接、组织规则与必要资料。"
 	return r
 

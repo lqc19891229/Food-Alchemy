@@ -44,6 +44,8 @@ func token_name(token:String)->String:
 	if not tile_names.has(token):tile_names[token]=Research.label(token)
 	return tile_names[token]
 
+func token_color(token:String)->Color:return Research.family(token)
+
 func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#0e1a22"))
 	for x in range(0,int(size.x),18):draw_line(Vector2(x,0),Vector2(x,size.y),Color("#1c2c35"))
@@ -52,7 +54,7 @@ func _draw():
 	for i in range(coordinates.size()):
 		var poly:PackedVector2Array=points(i)
 		var token:String=str(tokens[i])
-		var fill:Color=Color("#243944") if token.is_empty() else Research.family(token)
+		var fill:Color=Color("#243944") if token.is_empty() else token_color(token)
 		if i==hover:fill=fill.lightened(0.17)
 		draw_colored_polygon(poly,fill)
 		var border:Color=Color("#e5bf83") if i==0 or i==hover else Color("#70918e")

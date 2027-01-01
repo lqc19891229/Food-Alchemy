@@ -17,6 +17,22 @@ var selection_note:Label
 var live_structure:Label
 var module_grid:GridContainer
 
+func lab_catalog():return Lab
+func space_catalog():return Structure
+func lab_layers()->Array:return ["化学工程","生物工程","食材复原"]
+func palette_tokens(p:Dictionary)->Array:
+	var tokens:Array=Lab.ELEMENTS.keys() if p.layer=="化学工程" else model.research_projects.keys().filter(func(id):return model.allowed_layer(p.layer,id))
+	if p.layer=="食材复原":tokens.append(p.core)
+	return tokens
+func new_lab_board():return V24Board.new()
+func lab_nav_label()->String:return ""
+func graph_label()->String:return "依赖网络"
+func show_parent_navigation()->bool:return true
+func lab_left_hint()->String:return "研发完成后模块永久复用。已有打印蓝图也可练习，不重复获得奖励。"
+func palette_heading()->String:return "模块库"
+func validate_label()->String:return "验证组织 / 研发"
+func palette_tooltip(token:String)->String:return lab_catalog().label(token)+(" · 已解锁" if model.available_token(token) else " · 需完成前置研发或文献")
+
 func new_workshop_model():return V24Model.new()
 func workshop_save_path()->String:return SAVE_V24
 func workshop_save_version()->int:return 24
@@ -48,7 +64,7 @@ func select_tile(token:String):
 	inspect_mode=false
 	super.select_tile(token)
 	if is_instance_valid(lab_choice):
-		lab_choice.text="操作：擦除" if token=="" else "放置："+Lab.label(token)
+		lab_choice.text="操作：擦除" if token=="" else "放置："+lab_catalog().label(token)
 
 func inspect_only():
 	inspect_mode=true
@@ -69,7 +85,7 @@ func refresh_selection():
 	if is_instance_valid(action_rotate):action_rotate.disabled=not filled
 	if is_instance_valid(action_copy):action_copy.disabled=not filled
 	if is_instance_valid(selection_note):
-		selection_note.text="选中格位："+(str(selected_slot)+" · "+Lab.label(b[selected_slot])+" · 方向 "+str(int(model.orientations(research_id)[selected_slot])+1) if filled else ("空格 "+str(selected_slot) if selected_slot>=0 else "未选择"))
+		selection_note.text="选中格位："+(str(selected_slot)+" · "+lab_catalog().label(b[selected_slot])+" · 方向 "+str(int(model.orientations(research_id)[selected_slot])+1) if filled else ("空格 "+str(selected_slot) if selected_slot>=0 else "未选择"))
 
 func change_tile(slot:int,token:String,remove:bool=false):
 	var b:Array=model.project_board(research_id)
@@ -96,7 +112,7 @@ func copy_selected():
 	if selected_slot<0 or selected_slot>=b.size() or b[selected_slot]=="":return
 	select_tile(b[selected_slot])
 	chosen_angle=int(model.orientations(research_id)[selected_slot])
-	lab_choice.text="复制："+Lab.label(chosen_tile)+" · 方向 "+str(chosen_angle+1)
+	lab_choice.text="复制："+lab_catalog().label(chosen_tile)+" · 方向 "+str(chosen_angle+1)
 
 func undo_board():
 	if model.undo_lab(research_id):refresh_board()
@@ -118,7 +134,7 @@ func refresh_live():
 		hex_board.set_diagnostics(r,model.orientations(research_id))
 	if is_instance_valid(lab_count):lab_count.text="已放置 %d / %d 格 · 成分 %d%%"%[b.size()-b.count(""),b.size(),r.match]
 	if is_instance_valid(live_structure):
-		live_structure.text="核心 %s · 连通 %s · 邻接 %s · 组织 %d/%d"%["通过" if r.core else "不符","通过" if r.connected else "不全","通过" if r.pairs.is_empty() else "不符",r.structure.passed,r.structure.total]
+		live_structure.text="核心 %s · 连通 %s · 邻接 %s · 空间结构 %d/%d"%["通过" if r.core else "不符","通过" if r.connected else "不全","通过" if r.pairs.is_empty() else "不符",r.structure.passed,r.structure.total]
 	if is_instance_valid(action_undo):action_undo.disabled=not model.can_undo(research_id)
 	if is_instance_valid(action_redo):action_redo.disabled=not model.can_redo(research_id)
 	if is_instance_valid(lab_feedback):
@@ -142,7 +158,7 @@ func validate_lab():
 		create_tween().tween_property(hex_board,"modulate",Color.WHITE,0.55)
 
 func show_pattern():
-	if model.knowledge.has(Structure.engineering_id(model.research_projects[research_id])):
+	if model.knowledge.has(space_catalog().engineering_id(model.research_projects[research_id])):
 		reveal_pattern=true
 		render()
 
@@ -166,7 +182,7 @@ func render_network(main:HBoxContainer):
 		present[id]=true
 		for token in model.research_projects[id].tiles:
 			if model.research_projects.has(token):queue.append(token)
-	for layer in ["化学工程","生物工程","食材复原"]:
+	for layer in lab_layers():
 		var col=section(main,245,true)
 		make_label(col,layer,20,GOLD)
 		if layer=="化学工程":make_label(col,"基础物质 →",13,MUTED)
@@ -184,7 +200,7 @@ func render_network(main:HBoxContainer):
 			b.name="Graph_"+id.replace(":","_")
 			var dep:Array[String]=[]
 			for token in p.tiles:
-				if model.research_projects.has(token):dep.append(Lab.label(token)+(" ✓" if model.available_token(token) else " ○"))
+				if model.research_projects.has(token):dep.append(lab_catalog().label(token)+(" ✓" if model.available_token(token) else " ○"))
 			if not dep.is_empty():make_label(content,"依赖："+ "、".join(dep),13,MUTED)
 			var users:Array[String]=[]
 			for target in present:
@@ -196,9 +212,9 @@ func render_network(main:HBoxContainer):
 
 func render_research_docs(parent:VBoxContainer,p:Dictionary):
 	make_label(parent,"文献与线索",19,GOLD)
-	for id in Structure.display_docs(p):
+	for id in space_catalog().display_docs(p):
 		var d:Dictionary=model.research_documents[id]
-		var mandatory:bool=id in Structure.hard_docs(p)
+		var mandatory:bool=id in space_catalog().hard_docs(p)
 		var box_panel=PanelContainer.new()
 		parent.add_child(box_panel)
 		var vb=box(box_panel)
@@ -209,13 +225,13 @@ func render_research_docs(parent:VBoxContainer,p:Dictionary):
 		else:
 			btn(vb,"临时领取残页",claim_document.bind(id)).name="Doc_"+id.replace(":","_")
 	if model.knowledge.has(p.docs[0]):make_label(parent,p.clue,13,INK)
-	var full:bool=model.knowledge.has(Structure.engineering_id(p))
+	var full:bool=model.knowledge.has(space_catalog().engineering_id(p))
 	if full and reveal_pattern:
 		var lines:Array[String]=[]
-		for token in p.tiles:lines.append("%s ×%d"%[Lab.label(token),p.tiles[token]])
-		make_label(parent,"核心："+Lab.label(p.core)+"\n模块："+ "、".join(lines),13,GOLD)
-		for pair in p.pairs:make_label(parent,"相邻："+Lab.label(pair[0])+" / "+Lab.label(pair[1]),12,MUTED)
-		for rule in Structure.rules(p.id):make_label(parent,Structure.description(rule),12,GOLD)
+		for token in p.tiles:lines.append("%s ×%d"%[lab_catalog().label(token),p.tiles[token]])
+		make_label(parent,"核心："+lab_catalog().label(p.core)+"\n模块："+ "、".join(lines),13,GOLD)
+		for pair in p.pairs:make_label(parent,"相邻："+lab_catalog().label(pair[0])+" / "+lab_catalog().label(pair[1]),12,MUTED)
+		for rule in space_catalog().rules(p.id):make_label(parent,space_catalog().description(rule),12,GOLD)
 	elif full:btn(parent,"查看完整工程标注",show_pattern)
 	else:make_label(parent,"可直接试验；完整工程资料只提供提示。",12,MUTED)
 	var prereqs:Array=[]
@@ -223,7 +239,7 @@ func render_research_docs(parent:VBoxContainer,p:Dictionary):
 		if (token.begins_with("m:") or token.begins_with("t:")) and not model.available_token(token):prereqs.append(token)
 	if not prereqs.is_empty():
 		make_label(parent,"缺少可复用模块",14,GOLD)
-		for token in prereqs:btn(parent,"研发 "+Lab.label(token),jump_project.bind(token))
+		for token in prereqs:btn(parent,"研发 "+lab_catalog().label(token),jump_project.bind(token))
 
 func render_lab():
 	scroll_views.clear()
@@ -254,11 +270,12 @@ func render_lab():
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	make_label(header,"文献 %d/%d · 研发 %d/%d"%[model.knowledge.size(),model.research_documents.size(),model.researched.size(),model.research_projects.size()],14,MUTED).autowrap_mode=TextServer.AUTOWRAP_OFF
 	btn(header,"返回工作台",close_lab)
-	btn(header,"返回上级研发",return_project,not back_projects.is_empty())
-	btn(header,"返回棋盘" if dependency_open else "依赖网络",switch_graph)
+	if show_parent_navigation():btn(header,"返回上级研发",return_project,not back_projects.is_empty())
+	btn(header,"返回棋盘" if dependency_open else graph_label(),switch_graph)
 	var nav=HBoxContainer.new()
 	root.add_child(nav)
-	for layer in ["化学工程","生物工程","食材复原"]:
+	if lab_nav_label()!="":make_label(nav,lab_nav_label(),15,GOLD).size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	for layer in lab_layers():
 		var b=btn(nav,layer,choose_layer.bind(layer),research_layer!=layer)
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y=42
@@ -283,14 +300,14 @@ func render_lab():
 		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		if done:b.add_theme_color_override("font_color",GREEN)
 	var p:Dictionary=model.research_projects[research_id]
-	make_label(center,p.title+" · %d格"%Lab.coords(p.radius).size(),22,GOLD)
+	make_label(center,p.title+" · %d格"%lab_catalog().coords(p.radius).size(),22,GOLD)
 	if p.material!="":
 		var h=HBoxContainer.new()
 		center.add_child(h)
 		art_rect(h,Art.ingredient(p.material),60,60)
 		make_label(h,"打印蓝图："+("已解锁" if model.unlocked(p.material) else "待复原"),15,GREEN if model.unlocked(p.material) else MUTED).size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	make_label(center,"拖拽格位移动/交换 · 右键清除 · R旋转 · C复制",13,MUTED)
-	hex_board=V24Board.new()
+	hex_board=new_lab_board()
 	hex_board.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	center.add_child(hex_board)
 	hex_board.configure(p.radius,model.project_board(research_id))
@@ -315,41 +332,40 @@ func render_lab():
 	action_copy=btn(edit_row,"复制",copy_selected)
 	selection_note=make_label(edit_row,"未选择",13,MUTED)
 	selection_note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	var check=btn(actions,"验证组织 / 研发",validate_lab)
+	var check=btn(actions,validate_label(),validate_lab)
 	check.name="ValidateResearch"
 	check.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	lab_count=make_label(center,"",14,MUTED)
 	live_structure=make_label(center,"",14,GOLD)
 	lab_feedback=make_label(center,"等待验证。",13,INK)
 	make_label(center,"绿：已连通且无已知问题 · 黄：结构/邻接待修正 · 红：错误或断开",12,MUTED)
-	make_label(left,"研发完成后模块永久复用。已有打印蓝图也可练习，不重复获得奖励。",13,MUTED)
-	make_label(right,"模块库",19,GOLD)
+	make_label(left,lab_left_hint(),13,MUTED)
+	make_label(right,palette_heading(),19,GOLD)
 	var search=LineEdit.new()
 	search.placeholder_text="搜索模块"
 	search.text=search_modules
 	search.text_changed.connect(on_module_search)
 	right.add_child(search)
-	lab_choice=make_label(right,"当前模块："+(Lab.label(chosen_tile) if chosen_tile!="" else "未选择 / 擦除"),14,MUTED)
+	lab_choice=make_label(right,"当前模块："+(lab_catalog().label(chosen_tile) if chosen_tile!="" else "未选择 / 擦除"),14,MUTED)
 	var grid=GridContainer.new()
 	module_grid=grid
 	grid.columns=3
 	grid.add_theme_constant_override("h_separation",5)
 	grid.add_theme_constant_override("v_separation",5)
 	right.add_child(grid)
-	var tokens:Array=Lab.ELEMENTS.keys() if p.layer=="化学工程" else model.research_projects.keys().filter(func(id):return model.allowed_layer(p.layer,id))
-	if p.layer=="食材复原":tokens.append(p.core)
+	var tokens:Array=palette_tokens(p)
 	for token in tokens:
 		var b=TileButton.new()
 		b.token=token
 		b.name="Tile_"+token.replace(":","_")
-		b.text=Lab.label(token)
+		b.text=lab_catalog().label(token)
 		b.clip_text=true
 		b.custom_minimum_size=Vector2(92,40)
-		b.tooltip_text=Lab.label(token)+(" · 已解锁" if model.available_token(token) else " · 需完成前置研发或文献")
+		b.tooltip_text=palette_tooltip(token)
 		b.disabled=not model.available_token(token)
 		b.toggle_mode=true
 		b.set_pressed_no_signal(token==chosen_tile)
-		b.add_theme_color_override("font_color",Lab.family(token).lightened(0.4))
+		b.add_theme_color_override("font_color",lab_catalog().family(token).lightened(0.4))
 		grid.add_child(b)
 		b.pressed.connect(select_tile.bind(token))
 	on_module_search(search_modules)

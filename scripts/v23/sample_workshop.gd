@@ -119,7 +119,7 @@ func render_sample_page():
 	title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	title.clip_text=true
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	make_label(header,"V0.23 · 已解锁 %d / %d"%[model.blueprints.size(),Data.CATALOG.size()],15,MUTED).autowrap_mode=TextServer.AUTOWRAP_OFF
+	make_label(header,"%s · 已解锁 %d / %d"%[workshop_version_label(),model.blueprints.size(),Data.CATALOG.size()],15,MUTED).autowrap_mode=TextServer.AUTOWRAP_OFF
 	btn(header,"返回",close_samples)
 	var nav=HBoxContainer.new()
 	root.add_child(nav)

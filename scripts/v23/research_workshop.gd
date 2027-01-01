@@ -39,8 +39,10 @@ func render():
 		var b=btn(center,"食材研发 / 文献资料",open_lab)
 		center.move_child(b,mini(2,center.get_child_count()-1))
 
+func lab_printer_label()->String:return "食材研发 · 化学与生物工程"
+
 func render_printer(parent:VBoxContainer):
-	btn(parent,"食材研发 · 化学与生物工程",open_lab)
+	btn(parent,lab_printer_label(),open_lab)
 	super.render_printer(parent)
 
 func open_lab():
