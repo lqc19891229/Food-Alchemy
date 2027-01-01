@@ -6,7 +6,7 @@ const STARTER=["rice","flour","water","salt","sugar","oil","egg","milk","pork","
 const FORMS=["鲜活样本","冷冻标本","古生物遗存","数字档案"]
 const SOURCES=["古代农业设施","生物资源库","古地球遗址","食品工业档案","星际商人","私人委托"]
 static func code(id:String)->String:
-	return "S-%03d"%(Catalog.CATALOG.keys().find(id)+1)
+	return "S-%03d"%((Catalog.CATALOG.keys()+Catalog.EXTRA_CATALOG.keys()).find(id)+1)
 
 # Only a provisional source suggestion, never an exploration requirement or loot table.
 static func suggested(id:String)->Dictionary:

@@ -53,7 +53,7 @@ static func group_name(materials:Dictionary, op:String, input_names:Array, fallb
 	var ids:Array=materials.keys()
 	if ids.size()==1:
 		var id:String=ids[0]
-		var n:String=Base.CATALOG[id][0]
+		var n:String=Base.item(id)[0]
 		match op:
 			"切片":return n+"片"
 			"切丁":return n+"丁"

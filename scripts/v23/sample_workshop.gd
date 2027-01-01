@@ -68,7 +68,7 @@ func render():
 	super.render()
 	if not notebook_id.is_empty():return
 	if not is_instance_valid(header_bar):return
-	btn(header_bar,"食材图鉴 %d/%d"%[model.blueprints.size(),Data.CATALOG.size()],open_samples.bind("catalog"))
+	btn(header_bar,"食材图鉴 %d/%d"%[model.blueprints.size(),model.catalog().size()],open_samples.bind("catalog"))
 	if in_workshop and not viewing_atlas:
 		btn(header_bar,"样本终端 (%d)"%model.pending_samples.size(),open_samples.bind("scan"))
 
@@ -119,7 +119,7 @@ func render_sample_page():
 	title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	title.clip_text=true
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	make_label(header,"%s · 已解锁 %d / %d"%[workshop_version_label(),model.blueprints.size(),Data.CATALOG.size()],15,MUTED).autowrap_mode=TextServer.AUTOWRAP_OFF
+	make_label(header,"%s · 已解锁 %d / %d"%[workshop_version_label(),model.blueprints.size(),model.catalog().size()],15,MUTED).autowrap_mode=TextServer.AUTOWRAP_OFF
 	btn(header,"返回",close_samples)
 	var nav=HBoxContainer.new()
 	root.add_child(nav)
@@ -183,7 +183,7 @@ func render_collection(parent:VBoxContainer,intake:bool):
 	if intake:
 		make_label(parent,"框架测试入口：免费领取指定未解锁样本。正式遗迹探索、商人、委托奖励尚未设计；此入口将被后续玩法替换。",14,GOLD)
 	else:
-		make_label(parent,"已解锁 %d · 待扫描 %d · 待发现 %d"%[model.blueprints.size(),model.pending_samples.size(),Data.CATALOG.size()-model.blueprints.size()-model.pending_samples.size()],14,MUTED)
+		make_label(parent,"已解锁 %d · 待扫描 %d · 待发现 %d"%[model.blueprints.size(),model.pending_samples.size(),model.catalog().size()-model.blueprints.size()-model.pending_samples.size()],14,MUTED)
 	var filter=OptionButton.new()
 	for c in Refinement.CATEGORIES:filter.add_item(c)
 	filter.select(maxi(0,Refinement.CATEGORIES.find(catalog_filter)))
@@ -195,7 +195,7 @@ func render_collection(parent:VBoxContainer,intake:bool):
 	grid.add_theme_constant_override("v_separation",8)
 	parent.add_child(grid)
 	var count:int=0
-	for id in Data.CATALOG:
+	for id in model.catalog():
 		if catalog_filter!="全部" and Refinement.category(id)!=catalog_filter:continue
 		var available:bool=model.unlocked(id)
 		var pending:bool=model.sample_pending(id)

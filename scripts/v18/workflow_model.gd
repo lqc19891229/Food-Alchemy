@@ -15,11 +15,11 @@ func print_batch(ids:Array)->Dictionary:
 	if station!=Workflow.PRINTER or ids.is_empty():return {"ok":false,"ids":[],"reason":"请在食品打印机选择材料。"}
 	if total()+ids.size()>MAX_PORTIONS:return {"ok":false,"ids":[],"reason":"库存容量不足，请单独移除不需要的样品。"}
 	for id in ids:
-		if not Data.CATALOG.has(id):return {"ok":false,"ids":[],"reason":"存在未知材料。"}
+		if not catalog().has(id):return {"ok":false,"ids":[],"reason":"存在未知材料。"}
 	snapshot()
 	var printed:Array=[]
 	for id in ids:
-		groups.append({"id":next_id,"materials":{id:1},"op":"未加工","name":Data.CATALOG[id][0],"station":Workflow.PRINTER,"history":[]})
+		groups.append({"id":next_id,"materials":{id:1},"op":"未加工","name":catalog()[id][0],"station":Workflow.PRINTER,"history":[]})
 		printed.append(next_id)
 		next_id+=1
 	return {"ok":true,"ids":printed,"reason":"已批量打印 %d 份材料。"%printed.size()}

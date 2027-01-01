@@ -65,7 +65,8 @@ func load_state():
 	model.feedstock=maxi(0,int(s.get("feedstock",24)))
 	model.loan=maxi(0,int(s.get("loan",0)))
 	model.delivered=s.get("delivered",{})
-	model.reputation=model.delivered.size()
+	model.reputation=0
+	for id in model.delivered:model.reputation+=int(model.order_info(id).get("rep",0))
 	load_workshop_extra(s)
 	var order_id:String=str(s.get("active_order",""))
 	var i:int=archive_index(order_id)
@@ -195,7 +196,7 @@ func deliver_selected():
 	render()
 
 func render_archive(parent:VBoxContainer):
-	var o:Dictionary=Missions.find(model.active_order)
+	var o:Dictionary=model.order_info(model.active_order)
 	make_label(parent,"当前私人委托",16,GOLD)
 	make_label(parent,o.get("title",""),21)
 	picture(parent,index,174)
@@ -274,7 +275,7 @@ func render_shop():
 	var left=section(body,275)
 	make_label(left,"委托终端",22,GOLD)
 	make_label(left,"非量产 · 每次仅接取一份定制委托",13,MUTED)
-	for o in Missions.ORDERS:
+	for o in model.orders():
 		var done:bool=model.delivered.has(o.id)
 		var active:bool=model.active_order==o.id
 		var available:bool=model.available(o.id)
@@ -305,7 +306,7 @@ func render_shop():
 		room_hotspot(room,Rect2(0.415,0.36,0.215,0.43),"备料机",switch_device.bind(Workflow.PREP),not model.active_order.is_empty())
 		room_hotspot(room,Rect2(0.65,0.29,0.20,0.50),"料理机",switch_device.bind(Workflow.COOK),not model.active_order.is_empty())
 	if model.active_order.is_empty():make_label(center,"等待委托 · 接取后可开启三台设备。",16,MUTED)
-	else:make_label(center,"进行中："+Missions.find(model.active_order).title,18,GREEN)
+	else:make_label(center,"进行中："+model.order_info(model.active_order).title,18,GREEN)
 	var machines=HBoxContainer.new()
 	center.add_child(machines)
 	for s in Workflow.STATIONS:
@@ -320,14 +321,14 @@ func render_shop():
 	btn(supply,"补给 +%d / %d 信用点"%[model.PACK_SIZE,model.PACK_PRICE],buy_supplies,model.credits>=model.PACK_PRICE)
 	if model.credits<model.PACK_PRICE and model.feedstock<model.PACK_SIZE:btn(supply,"申请互助补给（赊账）",emergency_supplies)
 	if model.loan>0:make_label(center,"待偿还互助补给：%d 信用点"%model.loan,14,GOLD)
-	make_label(center,"已交付 %d / %d 份委托 · 收录 %d / %d 道美食"%[model.delivered.size(),Missions.ORDERS.size(),completed.size(),archives.size()],14,MUTED)
+	make_label(center,"已交付 %d / %d 份委托 · 收录 %d / %d 道美食"%[model.delivered.size(),model.orders().size(),completed.size(),archives.size()],14,MUTED)
 	if not model.active_order.is_empty():btn(center,"放弃当前委托",abandon_order)
 	var right=section(body,320)
-	var o:Dictionary=Missions.find(inspected)
+	var o:Dictionary=model.order_info(inspected)
 	if o.is_empty():
-		o=Missions.find(model.active_order)
+		o=model.order_info(model.active_order)
 	if o.is_empty():
-		for candidate in Missions.ORDERS:
+		for candidate in model.orders():
 			if model.available(candidate.id):
 				o=candidate
 				break
@@ -381,6 +382,10 @@ func room_hotspot(parent:Control, rect:Rect2, label:String, action:Callable, ena
 	b.offset_right=0
 	b.offset_bottom=0
 
+func atlas_archives()->Array:return archives.filter(func(a):return not a.get("training",false))
+func atlas_completed_count()->int:
+	return atlas_archives().filter(func(a):return completed.has(a.id)).size()
+
 func render_atlas():
 	var scroll=ScrollContainer.new()
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -392,8 +397,8 @@ func render_atlas():
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",12)
 	scroll.add_child(grid)
-	for i in range(archives.size()):
-		var a:Dictionary=archives[i]
+	for a in atlas_archives():
+		var i:int=archive_index(a.id)
 		var panel=PanelContainer.new()
 		panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		panel.custom_minimum_size.x=250

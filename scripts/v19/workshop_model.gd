@@ -9,8 +9,14 @@ var loan:int=0
 var active_order:String=""
 var delivered:Dictionary={}
 
+func orders()->Array:return Missions.ORDERS
+func order_info(id:String)->Dictionary:
+	for order in orders():
+		if order.id==id:return order
+	return {}
+
 func available(id:String)->bool:
-	var o:Dictionary=Missions.find(id)
+	var o:Dictionary=order_info(id)
 	return not o.is_empty() and not delivered.has(id) and reputation>=int(o.unlock)
 
 func accept(id:String)->bool:
@@ -58,7 +64,7 @@ func delivery(archive:Dictionary,sample_id:int)->Dictionary:
 		return {"ok":false,"reason":"该样品不对应当前委托。"}
 	var r:Dictionary=evaluate_sample(archive,sample_id)
 	if r.is_empty() or not r.complete:return {"ok":false,"reason":"尚未达到委托的复原要求，请继续研究。"}
-	var o:Dictionary=Missions.find(active_order)
+	var o:Dictionary=order_info(active_order)
 	var recipe:Dictionary=sample_recipe(sample_id)
 	var paid:int=mini(loan,int(o.reward))
 	loan-=paid

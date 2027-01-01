@@ -22,14 +22,14 @@ static func canonical(id:String)->String:
 
 static func label(id:String)->String:
 	if id=="vinegar":return "醋"
-	return Base.CATALOG.get(id,[id])[0]
+	return Base.item(id)[0]
 
 static func category(id:String)->String:
 	if id in READY:return "便捷半成品"
 	if id in FATS:return "油脂"
 	if id in BASIC:return "基础调味"
-	if Base.CATALOG[id][1]=="调味料" or id=="tahini":return "特色调味"
-	return Base.CATALOG[id][1]
+	if Base.item(id)[1]=="调味料" or id=="tahini":return "特色调味"
+	return Base.item(id)[1]
 
 static func matches_search(id:String,q:String)->bool:
 	if q.is_empty() or label(id).contains(q) or id.contains(q.to_lower()):return true

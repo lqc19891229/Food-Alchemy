@@ -19,8 +19,10 @@ func workshop_version_label()->String:
 func workshop_migration_path()->String:
 	return SAVE_V19
 
+func workshop_archives()->Array:return Refinement.archives()
+
 func load_state():
-	archives=Refinement.archives()
+	archives=workshop_archives()
 	super.load_state()
 
 func render_printer(parent:VBoxContainer):

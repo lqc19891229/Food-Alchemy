@@ -65,10 +65,10 @@ func render_shop():
 	super.render_shop()
 	if viewing_atlas or scroll_views.size()<3:return
 	var id:String=inspected
-	if Missions.find(id).is_empty():
+	if model.order_info(id).is_empty():
 		id=model.active_order
 	if id.is_empty():
-		for o in Missions.ORDERS:
+		for o in model.orders():
 			if model.available(o.id):
 				id=o.id
 				break
@@ -89,7 +89,7 @@ func clues(parent:VBoxContainer,id:String):
 
 func render_archive(parent:VBoxContainer):
 	var id:String=model.active_order
-	var o:Dictionary=Missions.find(id)
+	var o:Dictionary=model.order_info(id)
 	make_label(parent,"当前私人委托",15,GOLD)
 	make_label(parent,o.get("title",""),20)
 	picture(parent,index,160)
@@ -198,7 +198,7 @@ func render_notebook():
 	add_child(root)
 	var header=HBoxContainer.new()
 	root.add_child(header)
-	var title=make_label(header,"调查档案 / "+str(Missions.find(notebook_id).title),23,GOLD)
+	var title=make_label(header,"调查档案 / "+str(model.order_info(notebook_id).title),23,GOLD)
 	title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	title.clip_text=true
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -219,7 +219,7 @@ func render_notebook():
 	if completed.has(notebook_id):
 		make_label(left,a.name+" · "+a.region,16,GREEN)
 		make_label(left,a.memory,13,MUTED)
-	var o:Dictionary=Missions.find(notebook_id)
+	var o:Dictionary=model.order_info(notebook_id)
 	var portrait=HBoxContainer.new()
 	middle.add_child(portrait)
 	var tex:Texture2D=Art.cell(PORTRAITS,archive_index(notebook_id),2,5)

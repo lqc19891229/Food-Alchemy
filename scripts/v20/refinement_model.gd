@@ -33,8 +33,8 @@ func preflight(machine:String,op:String,selected:Array)->String:
 		if g.op=="装盘":return "已装盘样品不能继续加工。"
 		for material in g.materials:
 			materials[material]=int(materials.get(material,0))+int(g.materials[material])
-			if Data.CATALOG.has(material):
-				var category:String=Data.CATALOG[material][1]
+			if catalog().has(material):
+				var category:String=catalog()[material][1]
 				if (category in Rules.SOLIDS or material=="cheese") and material not in Rules.LIQUIDS and material not in ["flour","breadcrumbs","granola"]:solid=true
 				if category in ["肉类","水产"]:protein=true
 	if op in Workflow.SINGLE and picked.size()!=1:return "该工艺每次处理一份独立样品。"

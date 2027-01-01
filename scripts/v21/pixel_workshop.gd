@@ -95,6 +95,9 @@ func art_rect(parent:Node,tex:Texture2D,w:int,h:int)->TextureRect:
 func picture(parent:Node,i:int,height:int):
 	var tex:Texture2D=Art.dish(i)
 	if tex==null:
+		if i>=10 and i<archives.size():
+			make_label(parent,archives[i].name,19,GOLD)
+			return
 		super.picture(parent,i,height)
 		return
 	var r=art_rect(parent,tex,0,height)
@@ -363,7 +366,7 @@ func refresh_materials():
 	grid.add_theme_constant_override("v_separation",6)
 	materials_list.add_child(grid)
 	var n:int=0
-	for id in Data.CATALOG:
+	for id in model.catalog():
 		var cat:String=Refinement.category(id)
 		if category!="全部" and cat!=category:continue
 		if not Refinement.matches_search(id,query):continue

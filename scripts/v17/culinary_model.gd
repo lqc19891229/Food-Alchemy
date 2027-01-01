@@ -7,6 +7,8 @@ var events:Array=[]
 var undo_stack:Array=[]
 var next_id:int=1
 
+func catalog()->Dictionary:return Data.CATALOG
+
 func reset():
 	groups.clear()
 	events.clear()

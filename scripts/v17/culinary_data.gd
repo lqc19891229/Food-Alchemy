@@ -9,6 +9,12 @@ const CATALOG = {
 	"apple":["苹果","水果"],"mango":["芒果","水果"],"berry":["莓果","水果"],"lemon":["柠檬","水果"],"lime":["青柠","水果"],
 	"salt":["盐","调味料"],"sugar":["糖","调味料"],"soy":["酱油","调味料"],"darksoy":["老抽","调味料"],"vinegar":["米醋","调味料"],"oil":["食用油","调味料"],"olive":["橄榄油","调味料"],"chili":["辣椒","调味料"],"pepper":["花椒","调味料"],"paste":["豆瓣酱","调味料"],"wine":["料酒","调味料"],"broth":["高汤","调味料"],"water":["水","调味料"],"mustard":["芥末","调味料"],"ketchup":["番茄酱","调味料"],"tartar":["塔塔酱","调味料"],"blackpepper":["黑胡椒","调味料"],"yeast":["发酵菌种","调味料"]
 }
+const EXTRA_CATALOG={
+	"protein_block":["蛋白质块","豆类"],"starch":["淀粉粉末","谷物"],"fiber_block":["纤维块","蔬菜"],
+	"ice":["冰","调味料"],"alkali":["食用碱","调味料"],"syrup":["糖浆","调味料"],
+	"coagulant":["食用凝固剂","调味料"],"msg":["味精","调味料"],"citric":["柠檬酸","调味料"],"soybean":["大豆","豆类"]
+}
+static func item(id:String)->Array:return CATALOG.get(id,EXTRA_CATALOG.get(id,[id,"调味料"]))
 const CATEGORIES=["全部","谷物","肉类","水产","豆类","蛋乳","蔬菜","水果","调味料"]
 const OPS=["切分","研磨","压延","搅拌","混合","包裹","分层","蒸煮","煎制","油炸","炖煮","烘焙","发酵","冷冻"]
 const SINGLE=["切分","研磨","压延"]

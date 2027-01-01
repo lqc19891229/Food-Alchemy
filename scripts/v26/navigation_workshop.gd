@@ -16,7 +16,7 @@ func open_workshop():
 	super.open_workshop()
 
 func open_commissions():
-	if Missions.find(inspected).is_empty():
+	if model.order_info(inspected).is_empty():
 		inspected=default_order()
 	commission_open=true
 	in_workshop=true
@@ -25,9 +25,9 @@ func open_commissions():
 
 func default_order()->String:
 	if not model.active_order.is_empty():return model.active_order
-	for o in Missions.ORDERS:
+	for o in model.orders():
 		if model.available(o.id):return o.id
-	return Missions.ORDERS[0].id if not Missions.ORDERS.is_empty() else ""
+	return model.orders()[0].id if not model.orders().is_empty() else ""
 
 func close_commissions():
 	commission_open=false
@@ -45,7 +45,7 @@ func destroy_commission_window():
 	order_buttons.clear()
 
 func inspect_order(id:String):
-	if Missions.find(id).is_empty():return
+	if model.order_info(id).is_empty():return
 	inspected=id
 	if is_instance_valid(commission_window) and commission_window.visible:
 		refresh_commission_detail()
@@ -125,7 +125,7 @@ func render_home():
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	make_label(header_bar,"%s  信用点 %d  ·  打印原料 %d  ·  声望 %d"%[workshop_version_label(),model.credits,model.feedstock,model.reputation],15,MUTED).autowrap_mode=TextServer.AUTOWRAP_OFF
 	btn(header_bar,"世界美食图鉴",show_atlas)
-	btn(header_bar,"食材图鉴 %d/%d"%[model.blueprints.size(),Data.CATALOG.size()],open_samples.bind("catalog"))
+	btn(header_bar,"食材图鉴 %d/%d"%[model.blueprints.size(),model.catalog().size()],open_samples.bind("catalog"))
 	btn(header_bar,"样本终端 (%d)"%model.pending_samples.size(),open_samples.bind("scan"))
 	line(root)
 	var body=HBoxContainer.new()
@@ -172,7 +172,7 @@ func render_home():
 	line(center)
 	var task=HBoxContainer.new()
 	center.add_child(task)
-	var active=make_label(task,"等待接取委托" if model.active_order.is_empty() else "进行中： "+Missions.find(model.active_order).title,18,MUTED if model.active_order.is_empty() else GREEN)
+	var active=make_label(task,"等待接取委托" if model.active_order.is_empty() else "进行中： "+model.order_info(model.active_order).title,18,MUTED if model.active_order.is_empty() else GREEN)
 	active.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	btn(task,"查看委托",open_commissions)
 	if not model.active_order.is_empty():btn(task,"继续制作",switch_device.bind(device))
@@ -183,7 +183,7 @@ func render_home():
 	btn(supply,"补给 +%d / %d 信用点"%[model.PACK_SIZE,model.PACK_PRICE],buy_supplies,model.credits>=model.PACK_PRICE)
 	if model.credits<model.PACK_PRICE and model.feedstock<model.PACK_SIZE:btn(supply,"申请互助补给",emergency_supplies)
 	if model.loan>0:make_label(center,"待偿还互助补给：%d 信用点"%model.loan,14,GOLD)
-	make_label(center,"已交付 %d / %d 份委托 · 收录 %d / %d 道美食"%[model.delivered.size(),Missions.ORDERS.size(),completed.size(),archives.size()],14,MUTED)
+	make_label(center,"已交付 %d / %d 份委托 · 收录 %d / %d 道美食"%[model.delivered.size(),model.orders().size(),atlas_completed_count(),atlas_archives().size()],14,MUTED)
 	var footer=make_label(root,status,14,GOLD)
 	footer.autowrap_mode=TextServer.AUTOWRAP_OFF
 	footer.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -211,7 +211,7 @@ func render_commission_window():
 	content.add_child(heading)
 	make_label(heading,"委托终端",22,GOLD).size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	btn(heading,"关闭",close_commissions).name="CloseCommissions"
-	make_label(content,"每次仅接取一份委托 · 已交付 %d / %d"%[model.delivered.size(),Missions.ORDERS.size()],14,MUTED)
+	make_label(content,"每次仅接取一份委托 · 已交付 %d / %d"%[model.delivered.size(),model.orders().size()],14,MUTED)
 	line(content)
 	var body=HBoxContainer.new()
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -222,18 +222,18 @@ func render_commission_window():
 	# Modal scrolling is separate from the cooking station's saved scroll positions.
 	scroll_views.pop_back()
 	scroll_views.pop_back()
-	for o in Missions.ORDERS:
+	for o in model.orders():
 		var done:bool=model.delivered.has(o.id)
 		var active:bool=model.active_order==o.id
 		var available:bool=model.available(o.id)
-		var marker:String="已交付" if done else ("进行中" if active else ("可接取" if available else "声望 %d"%o.unlock))
+		var marker:String="已交付" if done else ("进行中" if active else ("可接取" if available else order_lock_reason(o.id)))
 		var b=btn(commission_list,o.title+"\n"+marker+" · "+o.type,inspect_order.bind(o.id))
 		b.name="Order_"+o.id
 		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		if active:b.add_theme_color_override("font_color",GOLD)
 		elif done:b.add_theme_color_override("font_color",GREEN)
 		order_buttons[o.id]=b
-	if Missions.find(inspected).is_empty():inspected=default_order()
+	if model.order_info(inspected).is_empty():inspected=default_order()
 	refresh_commission_detail()
 	var viewport_size:Vector2i=Vector2i(get_viewport_rect().size)
 	var desired_size=Vector2i(mini(1010,viewport_size.x-48),mini(640,viewport_size.y-80))
@@ -242,6 +242,8 @@ func render_commission_window():
 	commission_window.size=desired_size
 	commission_window.position=(viewport_size-desired_size)/2
 
+func order_lock_reason(id:String)->String:return "工坊声望达到 %d 后开放。"%int(model.order_info(id).get("unlock",0))
+
 func refresh_commission_detail():
 	if not is_instance_valid(commission_detail):return
 	clear_children(commission_detail)
@@ -249,7 +251,7 @@ func refresh_commission_detail():
 		var b:Button=order_buttons[id]
 		if id==inspected:b.add_theme_stylebox_override("normal",panel_style(PIX_TEAL,GOLD,7))
 		else:b.remove_theme_stylebox_override("normal")
-	var o:Dictionary=Missions.find(inspected)
+	var o:Dictionary=model.order_info(inspected)
 	if o.is_empty():
 		make_label(commission_detail,"暂无委托",20,MUTED)
 		return
@@ -266,7 +268,7 @@ func refresh_commission_detail():
 		btn(commission_detail,"继续复原",switch_device.bind(device)).name="ContinueCommission"
 		make_label(commission_detail,"复原成品须在料理机交付，剩余实验样品会清空。",13,MUTED)
 		btn(commission_detail,"放弃当前委托",abandon_order).name="AbandonCommission"
-	elif model.reputation<int(o.unlock):make_label(commission_detail,"工坊声望达到 %d 后开放。"%o.unlock,15,MUTED)
+	elif not model.available(o.id):make_label(commission_detail,order_lock_reason(o.id),15,MUTED)
 	else:
 		btn(commission_detail,"接取委托",accept_order.bind(o.id),model.active_order.is_empty()).name="AcceptCommission"
 		if not model.active_order.is_empty():make_label(commission_detail,"已有进行中的委托。",13,MUTED)

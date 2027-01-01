@@ -16,7 +16,7 @@ func sample_pending(id:String)->bool:
 
 func receive_sample(material:String,source:String,form:String,reference:String="")->Dictionary:
 	var id:String=Rules.canonical(material)
-	if not Data.CATALOG.has(id) or source.strip_edges().is_empty() or form not in Samples.FORMS:
+	if not catalog().has(id) or source.strip_edges().is_empty() or form not in Samples.FORMS:
 		return {"ok":false,"reason":"无效的样本记录。"}
 	if unlocked(id) or sample_pending(id):
 		return {"ok":false,"reason":"已拥有该蓝图或待扫描样本。"}
@@ -40,7 +40,7 @@ func print_batch(ids:Array)->Dictionary:
 	# Validate the entire batch before feedstock or the cooking undo stack changes.
 	for value in ids:
 		var id:String=Rules.canonical(str(value))
-		if not Data.CATALOG.has(id):
+		if not catalog().has(id):
 			return {"ok":false,"ids":[],"reason":"存在未知材料。"}
 		if not unlocked(id):
 			return {"ok":false,"ids":[],"reason":Rules.label(id)+" 尚未解锁，请先扫描食材样本或完成食材研发。"}
@@ -53,12 +53,12 @@ func load_sample_state(state:Dictionary):
 	# Defaults are recreated on new saves; invalid or obsolete item IDs are ignored.
 	if state.get("blueprints") is Dictionary:
 		for id in state.blueprints:
-			if Data.CATALOG.has(id) and state.blueprints[id] is Dictionary:
+			if catalog().has(id) and state.blueprints[id] is Dictionary:
 				blueprints[id]=state.blueprints[id].duplicate(true)
 	if state.get("pending_samples") is Dictionary:
 		for id in state.pending_samples:
 			var item=state.pending_samples[id]
-			if Data.CATALOG.has(id) and not unlocked(id) and item is Dictionary and item.get("form") in Samples.FORMS and not str(item.get("source","")).is_empty():
+			if catalog().has(id) and not unlocked(id) and item is Dictionary and item.get("form") in Samples.FORMS and not str(item.get("source","")).is_empty():
 				pending_samples[id]={"code":Samples.code(id),"source":str(item.source),"form":str(item.form),"reference":str(item.get("reference",""))}
 
 func preserve_legacy_materials(value:Variant):
@@ -68,7 +68,7 @@ func preserve_legacy_materials(value:Variant):
 		if value.get("materials") is Dictionary:
 			for key in value.materials:
 				var id:String=Rules.canonical(str(key))
-				if Data.CATALOG.has(id) and not unlocked(id):
+				if catalog().has(id) and not unlocked(id):
 					blueprints[id]={"origin":"旧版实验记录","form":"继承蓝图","sample":""}
 		for child in value.values():preserve_legacy_materials(child)
 	elif value is Array:
