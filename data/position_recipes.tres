@@ -1,10 +1,12 @@
-[gd_resource type="Resource" load_steps=6 format=3]
+[gd_resource type="Resource" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/v27/recipe_table_resource.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ingredients/salt.png" id="img_salt"]
 [ext_resource type="Texture2D" path="res://assets/ingredients/sugar.png" id="img_sugar"]
 [ext_resource type="Texture2D" path="res://assets/ingredients/oil.png" id="img_oil"]
 [ext_resource type="Texture2D" path="res://assets/ingredients/water.png" id="img_water"]
+
+[ext_resource type="Texture2D" path="res://assets/ingredients/starch.png" id="img_starch"]
 
 [resource]
 script = ExtResource("1")
@@ -25,7 +27,7 @@ ingredients = {
 "water": {"name": "水", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_water")},
 "protein_block": {"name": "蛋白质块", "category": "豆类", "display_category": "豆类", "image": null},
 "oil": {"name": "食用油", "category": "调味料", "display_category": "油脂", "image": ExtResource("img_oil")},
-"starch": {"name": "淀粉粉末", "category": "谷物", "display_category": "谷物", "image": null},
+"starch": {"name": "淀粉粉末", "category": "谷物", "display_category": "谷物", "image": ExtResource("img_starch")},
 "sugar": {"name": "糖", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_sugar")},
 "fiber_block": {"name": "纤维块", "category": "蔬菜", "display_category": "蔬菜", "image": null},
 "salt": {"name": "盐", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_salt")},
