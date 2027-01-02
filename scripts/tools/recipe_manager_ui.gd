@@ -157,9 +157,6 @@ func _ready():
 	redo_btn=button(head,"重做",redo_edit)
 	button(head,"重新读取",request_reload)
 	button(head,"检查配方",show_audit)
-	save_btn=button(head,"保存至游戏",save_table)
-	save_btn.name="SaveRecipes"
-	save_btn.add_theme_stylebox_override("normal",style(Color("#35645d"),GOLD,10))
 	summary=label(root,"",14,MUTED)
 	line(root)
 	var body=hbox(root)
@@ -300,9 +297,16 @@ func _ready():
 	swap_row.add_child(swap_target)
 	button(swap_row,"交换",swap_selected)
 	line(root)
-	status=label(root,"",14,MUTED)
+	# Keep the disk save action in a fixed footer outside the scrolling detail.
+	var footer=hbox(root)
+	status=label(footer,"",14,MUTED)
+	status.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	status.autowrap_mode=TextServer.AUTOWRAP_OFF
+	save_btn=button(footer,"保存至游戏",save_table)
+	save_btn.name="SaveRecipes"
+	save_btn.custom_minimum_size.x=168
+	save_btn.add_theme_stylebox_override("normal",style(Color("#35645d"),GOLD,10))
 	audit_dialog=AcceptDialog.new()
 	audit_dialog.title="配方与成长校验"
 	audit_dialog.min_size=Vector2i(680,410)
@@ -336,7 +340,7 @@ func _ready():
 		refresh_all()
 	else:
 		refresh_all()
-		status.text="编辑不会修改游戏存档。保存后重新运行游戏即使用新配方。"
+		status.text="编辑食材可直接保存，或先应用草稿，再点击右下角保存至游戏。"
 
 func clear_filters():
 	search.text=""
@@ -505,6 +509,7 @@ func refresh_summary():
 	summary.modulate=RED if not check.ok else (GOLD if has_warnings else GREEN)
 	save_btn.disabled=not manager.dirty() or not check.ok
 	save_btn.text="确认后保存" if has_warnings and check.ok else "保存至游戏"
+	save_btn.tooltip_text=("请先修正配方错误，再保存。" if not check.ok else ("保存所有未保存的食材与配方草稿。" if manager.dirty() else "没有未保存的修改。"))
 	undo_btn.disabled=manager.undo_stack.is_empty()
 	redo_btn.disabled=manager.redo_stack.is_empty()
 
@@ -535,7 +540,9 @@ func save_table():
 		status.text=check.errors[0]
 		refresh_all()
 		return
-	if not manager.dirty():return
+	if not manager.dirty():
+		status.text="没有未保存的修改；当前数据已与磁盘一致。"
+		return
 	if not check.warnings.is_empty():
 		pending_save_rows=manager.items_snapshot()
 		var lines:Array[String]=["以下问题可能使玩家无法完成委托或继续升级。", "配方数据本身有效，可以作为开发中的配方保存。确认后不会自动修改委托等级或升级条件。", ""]
@@ -560,7 +567,7 @@ func cancel_warning_save():
 
 func write_table(accept_warnings:bool):
 	if manager.save(accept_warnings):
-		status.text="已保存配方；重新运行游戏后生效。"+(" 当前仍有进度警告。请在正式发布前修复。" if accept_warnings else "")
+		status.text="食材与配方已保存；重新运行游戏后生效。"+(" 当前仍有进度警告。请在正式发布前修复。" if accept_warnings else "")
 	else:status.text=manager.last_error
 	refresh_all()
 
@@ -587,10 +594,14 @@ func build_property_dialog():
 	property_dialog.title="食材属性"
 	property_dialog.min_size=Vector2i(590,510)
 	property_dialog.dialog_hide_on_ok=false
-	property_dialog.ok_button_text="应用"
+	property_dialog.ok_button_text="保存修改"
+	property_dialog.cancel_button_text="取消"
+	property_dialog.add_button("仅应用草稿",false,"draft")
 	add_child(property_dialog)
 	var form=vbox(property_dialog)
 	form.custom_minimum_size=Vector2(560,430)
+	var save_hint=label(form,"保存修改：写入游戏资源中的所有草稿。仅应用草稿：稍后统一保存。",13,MUTED)
+	save_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	label(form,"食材 ID（可修改，自动保留旧 ID 引用）")
 	property_id=LineEdit.new()
 	property_id.placeholder_text="example_food"
@@ -629,7 +640,9 @@ func build_property_dialog():
 	button(image_actions,"移除图片",func():property_image=null;refresh_property_image())
 	property_error=label(form,"",14,RED)
 	property_error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	property_dialog.confirmed.connect(apply_properties)
+	property_dialog.confirmed.connect(apply_properties.bind(true))
+	property_dialog.custom_action.connect(func(action:String):
+		if action=="draft":apply_properties())
 	image_picker=FileDialog.new()
 	image_picker.title="选择 Texture2D 图片资源"
 	image_picker.access=FileDialog.ACCESS_RESOURCES
@@ -686,7 +699,7 @@ func select_image_resource(path:String):
 	property_error.text=""
 	refresh_property_image()
 
-func apply_properties():
+func apply_properties(save_now:bool=false):
 	var id:String=property_id.text.strip_edges()
 	var n:String=property_name.text.strip_edges()
 	var category:String=property_category.get_item_text(property_category.selected)
@@ -706,6 +719,15 @@ func apply_properties():
 	property_dialog.hide()
 	clear_filters()
 	refresh_all()
+	if save_now:
+		# Keep the draft when validation fails or a progression warning is cancelled.
+		if not manager.validate().ok:
+			status.text="已应用草稿，但配方存在数据错误，尚未保存。"
+			show_audit()
+		else:
+			save_table()
+	elif manager.dirty():
+		status.text="已应用食材修改（未保存），点击右下角保存至游戏。"
 
 func add_recipe():
 	if manager.new_recipe(selected_id):

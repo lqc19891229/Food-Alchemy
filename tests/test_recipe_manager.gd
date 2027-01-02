@@ -96,11 +96,36 @@ func run():
 	check(ResourceSaver.save(ui_fixture,Fixture)==OK and scene.manager.open(Fixture),"UI warning fixture")
 	scene.selected_id="water"
 	scene.refresh_all()
-	scene.apply_pattern("------W")
-	check(not scene.save_btn.disabled and scene.save_btn.text=="确认后保存" and scene.summary.modulate==scene.GOLD,"yellow warning permits save")
-	fixture_hash=FileAccess.get_sha256(Fixture)
-	scene.save_table()
+	# The property dialog must offer an actual save, not just an in-memory apply.
+	scene.open_properties("edit")
+	check(scene.property_dialog.get_ok_button().text=="保存修改","visible direct save action")
+	scene.property_name.text="测试饮用水"
+	scene.property_dialog.get_ok_button().pressed.emit()
 	await process_frame
+	check(not scene.manager.dirty() and not scene.property_dialog.visible,"direct save clears draft")
+	check(warning_reopen.open(Fixture) and warning_reopen.item_label("water")=="测试饮用水","name written to disk from property dialog")
+	fixture_hash=FileAccess.get_sha256(Fixture)
+	scene.open_properties("edit")
+	scene.property_name.text="草稿饮用水"
+	scene.property_dialog.custom_action.emit("draft")
+	await process_frame
+	check(scene.manager.dirty() and not scene.save_btn.disabled and FileAccess.get_sha256(Fixture)==fixture_hash,"draft does not save until footer action")
+	scene.save_btn.pressed.emit()
+	check(not scene.manager.dirty() and warning_reopen.open(Fixture) and warning_reopen.item_label("water")=="草稿饮用水","footer saves metadata draft")
+	fixture_hash=FileAccess.get_sha256(Fixture)
+	scene.open_properties("edit")
+	scene.property_pattern.text="M------"
+	scene.property_dialog.get_ok_button().pressed.emit()
+	await process_frame
+	check(scene.audit_dialog.visible and scene.manager.dirty() and scene.save_btn.disabled and FileAccess.get_sha256(Fixture)==fixture_hash,"direct save with duplicate pattern preserves unsaved draft")
+	scene.audit_dialog.hide()
+	scene.undo_edit()
+	check(not scene.manager.dirty(),"undo invalid property draft")
+	scene.open_properties("edit")
+	scene.property_pattern.text="------W"
+	scene.property_dialog.get_ok_button().pressed.emit()
+	await process_frame
+	check(not scene.save_btn.disabled and scene.save_btn.text=="确认后保存" and scene.summary.modulate==scene.GOLD,"yellow warning permits save")
 	check(scene.warning_dialog.visible and scene.warning_details.text.contains("委托"),"confirmation dialog displays progression details")
 	scene.warning_dialog.canceled.emit()
 	scene.warning_dialog.hide()

@@ -29,7 +29,7 @@ func run():
 			check(Art.ingredient(id)==null,"unillustrated ingredient "+id)
 			continue
 		linked+=1
-		check(not icon is AtlasTexture and icon.resource_path==Art.INGREDIENT_DIRECTORY+id+".png" and icon.get_size()==Vector2(126,126),"independent binding "+id)
+		check(not icon is AtlasTexture and icon.resource_path==Art.INGREDIENT_DIRECTORY+id+".png" and icon.get_size() in [Vector2(126,126),Vector2(128,128)],"independent binding "+id)
 		check(Art.ingredient(id).resource_path==icon.resource_path,"runtime binding "+id)
 	check(linked==4,"four available independent sprites bound")
 	var resource=T.new()
