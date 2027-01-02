@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=7 format=3]
+[gd_resource type="Resource" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/v27/recipe_table_resource.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ingredients/salt.png" id="img_salt"]
@@ -7,6 +7,11 @@
 [ext_resource type="Texture2D" path="res://assets/ingredients/water.png" id="img_water"]
 
 [ext_resource type="Texture2D" path="res://assets/ingredients/starch.png" id="img_starch"]
+
+[ext_resource type="Texture2D" path="res://assets/ingredients/protein_block.png" id="img_protein_block"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/fiber_block.png" id="img_fiber_block"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/citric.png" id="img_citric"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/msg.png" id="img_msg"]
 
 [resource]
 script = ExtResource("1")
@@ -25,12 +30,12 @@ recipes = [
 catalog_initialized = true
 ingredients = {
 "water": {"name": "水", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_water")},
-"protein_block": {"name": "蛋白质块", "category": "豆类", "display_category": "豆类", "image": null},
+"protein_block": {"name": "蛋白质块", "category": "豆类", "display_category": "豆类", "image": ExtResource("img_protein_block")},
 "oil": {"name": "食用油", "category": "调味料", "display_category": "油脂", "image": ExtResource("img_oil")},
 "starch": {"name": "淀粉粉末", "category": "谷物", "display_category": "谷物", "image": ExtResource("img_starch")},
 "sugar": {"name": "糖", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_sugar")},
-"fiber_block": {"name": "纤维块", "category": "蔬菜", "display_category": "蔬菜", "image": null},
+"fiber_block": {"name": "纤维块", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_fiber_block")},
 "salt": {"name": "盐", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_salt")},
-"citric": {"name": "柠檬酸", "category": "调味料", "display_category": "特色调味", "image": null},
-"msg": {"name": "味精", "category": "调味料", "display_category": "特色调味", "image": null}
+"citric": {"name": "柠檬酸", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_citric")},
+"msg": {"name": "味精", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_msg")}
 }
