@@ -23,12 +23,12 @@ window/size/window_width_override=1360
 window/size/window_height_override=820
 window/stretch/mode="canvas_items"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/food_recipe_manager/plugin.cfg")
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.043, 0.071, 0.082, 1)
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/food_recipe_manager/plugin.cfg")
