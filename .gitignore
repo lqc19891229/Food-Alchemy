@@ -3,3 +3,6 @@
 *.tmp
 
 *.tmp.tres
+
+# Temporary ingredient save transaction and rollback backups.
+/data/.ingredient_transaction/

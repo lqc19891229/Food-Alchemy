@@ -15,7 +15,7 @@
 1. 用 Godot 4.6 导入根目录 `project.godot`。
 2. F5 启动 `scenes/position_workshop.tscn`，建议分辨率 1360×820。
 3. 项目 → 工具 → 食物炼金术：食材管理器，或打开 `scenes/recipe_manager.tscn` 按 F6，可新建、编辑、复制、删除食材，调整合成位置并选择独立图片。
-4. 管理器保存至游戏直接读取的 `data/position_recipes.tres`。数据冲突阻止保存，进度警告可确认后保存；图片规格提醒不阻止合法配方草稿。保存后重新运行游戏。
+4. 管理器保存每种食材至 `data/ingredients/<id>.tres`（含合成排列），游戏通过 `data/ingredient_registry.tres` 统一读取。数据冲突阻止保存，进度警告可确认后保存；图片规格提醒不阻止合法配方草稿。保存后重新运行游戏。
 5. 当前独立存档 `user://food_alchemy_workshop_v27_stage1.json`，不自动导入或覆盖旧版本存档。
 
 ## 核心文档

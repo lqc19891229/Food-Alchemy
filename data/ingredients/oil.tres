@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/v27/ingredient_resource.gd" id="ingredient"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/oil.png" id="image"]
+
+[resource]
+script = ExtResource("ingredient")
+id = "oil"
+display_name = "食用油"
+category = "调味料"
+display_category = "油脂"
+image = ExtResource("image")
+arrangements = [["L------", "煎制、炒制、油炸"]]

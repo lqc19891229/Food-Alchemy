@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/v27/ingredient_resource.gd" id="ingredient"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/fiber_block.png" id="image"]
+
+[resource]
+script = ExtResource("ingredient")
+id = "fiber_block"
+display_name = "纤维块"
+category = "蔬菜"
+display_category = "蔬菜"
+image = ExtResource("image")
+arrangements = [["F------", "营养羹、后续植物食材"]]

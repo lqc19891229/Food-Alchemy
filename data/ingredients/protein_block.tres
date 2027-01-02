@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/v27/ingredient_resource.gd" id="ingredient"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/protein_block.png" id="image"]
+
+[resource]
+script = ExtResource("ingredient")
+id = "protein_block"
+display_name = "蛋白质块"
+category = "豆类"
+display_category = "豆类"
+image = ExtResource("image")
+arrangements = [["P------", "营养羹、后续蛋白质食材"]]

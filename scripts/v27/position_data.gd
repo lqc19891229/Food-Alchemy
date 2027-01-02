@@ -5,11 +5,11 @@ const Modules=preload("res://scripts/v25/material_data.gd")
 const Rules=preload("res://scripts/v20/refinement_data.gd")
 const Workflow=preload("res://scripts/v18/workflow_data.gd")
 const CODES={"W":"m:water","P":"m:protein","L":"m:lipid","S":"m:starch","G":"m:sugar","F":"m:fiber","M":"m:mineral","A":"m:acid","T":"m:aroma","-":""}
-const TABLE_PATH="res://data/position_recipes.tres"
-const TABLE=preload("res://data/position_recipes.tres")
-static var RECIPES:Array=TABLE.recipes
+const TABLE_PATH="res://data/ingredient_registry.tres"
+const TABLE=preload("res://data/ingredient_registry.tres")
+static var RECIPES:Array=TABLE.recipe_rows()
 static var ID_REDIRECTS:Dictionary=TABLE.id_redirects
-static var INGREDIENTS:Dictionary=TABLE.ingredients if TABLE.catalog_initialized else default_ingredients()
+static var INGREDIENTS:Dictionary=TABLE.ingredient_map()
 
 static func default_ingredients()->Dictionary:
 	var all:Dictionary=Catalog.CATALOG.duplicate()

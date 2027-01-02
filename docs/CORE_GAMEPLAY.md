@@ -6,7 +6,7 @@
 
 - Godot 4.6，F5 启动 `scenes/position_workshop.tscn`，建议窗口 1360×820。
 - 当前 9 种初级食材、两份训练委托（糖水、标准营养羹），配方见 [单格合成设计](STAGE1_INGREDIENTS.md)。
-- 游戏正式食材数据 `data/position_recipes.tres`：保存食材 ID、名称、分类、图片引用和位置配方。食材数据及相关配方在 [食材管理器](RECIPE_MANAGER.md) 修改。
+- 游戏正式食材数据 `data/ingredients/<id>.tres`：每种食材保存自己的 ID、名称、分类、图片引用和全部位置配方；`data/ingredient_registry.tres` 仅登记有效食材资源和历史 ID 映射。食材数据及相关配方在 [食材管理器](RECIPE_MANAGER.md) 修改。
 - `scripts/v27/position_data.gd`：位置匹配、等级限制、当前开放委托 ID、训练料理、正式委托档案映射。当前上限为 1，结束训练也不解锁第 2 格。
 - 历史 66 项完整位置合成表存于 `data/archives/position_recipes_v027_full.tres`，不进入现行目录。过去 10 道正式料理和 28 条料理路线有代码及素材保留，但不进入当前委托。
 

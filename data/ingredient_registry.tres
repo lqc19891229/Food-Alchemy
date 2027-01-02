@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/v27/ingredient_registry.gd" id="registry"]
+[ext_resource type="Resource" path="res://data/ingredients/water.tres" id="item_water"]
+[ext_resource type="Resource" path="res://data/ingredients/protein_block.tres" id="item_protein_block"]
+[ext_resource type="Resource" path="res://data/ingredients/oil.tres" id="item_oil"]
+[ext_resource type="Resource" path="res://data/ingredients/starch.tres" id="item_starch"]
+[ext_resource type="Resource" path="res://data/ingredients/sugar.tres" id="item_sugar"]
+[ext_resource type="Resource" path="res://data/ingredients/fiber_block.tres" id="item_fiber_block"]
+[ext_resource type="Resource" path="res://data/ingredients/salt.tres" id="item_salt"]
+[ext_resource type="Resource" path="res://data/ingredients/vinegar.tres" id="item_vinegar"]
+[ext_resource type="Resource" path="res://data/ingredients/msg.tres" id="item_msg"]
+
+[resource]
+script = ExtResource("registry")
+entries = Array[Resource]([ExtResource("item_water"), ExtResource("item_protein_block"), ExtResource("item_oil"), ExtResource("item_starch"), ExtResource("item_sugar"), ExtResource("item_fiber_block"), ExtResource("item_salt"), ExtResource("item_vinegar"), ExtResource("item_msg")])
+id_redirects = {"citric":"vinegar"}

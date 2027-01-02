@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/v27/ingredient_resource.gd" id="ingredient"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/starch.png" id="image"]
+
+[resource]
+script = ExtResource("ingredient")
+id = "starch"
+display_name = "淀粉"
+category = "谷物"
+display_category = "谷物"
+image = ExtResource("image")
+arrangements = [["S------", "营养羹、勾芡、后续主食"]]

@@ -3,6 +3,8 @@ const Position=preload("res://scripts/v27/position_data.gd")
 const Catalog=preload("res://scripts/v17/culinary_data.gd")
 const TableResource=preload("res://scripts/v27/recipe_table_resource.gd")
 const R=preload("res://scripts/v20/refinement_data.gd")
+const Registry=preload("res://scripts/v27/ingredient_registry.gd")
+const Storage=preload("res://scripts/tools/ingredient_storage.gd")
 const SOURCE=Position.TABLE_PATH
 const IMAGE_SIZE:int=128
 const LEGACY_IMAGE_SIZE:int=126
@@ -15,6 +17,8 @@ var id_redirects:Dictionary={}
 var baseline_redirects:Dictionary={}
 var source_path:String=SOURCE
 var source_hash:String=""
+var registry_path:String=""
+var source_fingerprints:Dictionary={}
 var last_error:String=""
 var undo_stack:Array=[]
 var redo_stack:Array=[]
@@ -115,15 +119,29 @@ func references(id:String)->Array:
 				break
 	return out
 func open(path:String=SOURCE)->bool:
-	var resource=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE)
-	if not resource is TableResource:
+	var initial_fingerprints:Dictionary=Storage.fingerprints(path) if path.get_file()=="ingredient_registry.tres" else {}
+	if not initial_fingerprints.is_empty() and DirAccess.dir_exists_absolute(path.get_base_dir().path_join(".ingredient_transaction")):
+		last_error="存在未完成的食材保存事务，请检查备份目录："+path.get_base_dir().path_join(".ingredient_transaction")
+		return false
+	var resource=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	if not resource is TableResource and not resource is Registry:
 		last_error="不能读取配方资源："+path
 		return false
+	if resource is Registry:
+		var problem:String=Storage.validate_entries(resource,path)
+		if not problem.is_empty():
+			last_error=problem
+			return false
+		if not initial_fingerprints.is_empty() and Storage.fingerprints(path)!=initial_fingerprints:
+			last_error="读取过程中检测到外部修改，请重新读取。"
+			return false
 	source_path=path
 	source_hash=FileAccess.get_sha256(path)
-	rows=resource.recipes.duplicate(true)
+	registry_path=path if resource is Registry else ""
+	source_fingerprints=Storage.fingerprints(path) if resource is Registry else {}
+	rows=resource.recipe_rows() if resource is Registry else resource.recipes.duplicate(true)
 	baseline=rows.duplicate(true)
-	ingredients=(resource.ingredients if resource.catalog_initialized else Position.default_ingredients()).duplicate(true)
+	ingredients=resource.ingredient_map() if resource is Registry else (resource.ingredients if resource.catalog_initialized else Position.default_ingredients()).duplicate(true)
 	baseline_ingredients=ingredients.duplicate(true)
 	id_redirects=resource.id_redirects.duplicate()
 	baseline_redirects=id_redirects.duplicate()
@@ -323,6 +341,13 @@ func save(accept_warnings:bool=false)->bool:
 	if source_path.begins_with("res://") and not OS.has_feature("editor"):
 		last_error="请在 Godot 编辑器中运行管理器，导出游戏不允许改写项目配方。"
 		return false
+	if source_path==registry_path:
+		last_error=Storage.save(source_path,ingredients,rows,id_redirects,source_fingerprints)
+		if not last_error.is_empty():return false
+		var saved:Resource=Storage.load_registry(source_path)
+		rows=saved.recipe_rows()
+		source_fingerprints=Storage.fingerprints(source_path)
+		return finish_save()
 	var resource=TableResource.new()
 	resource.recipes=rows.duplicate(true)
 	resource.catalog_initialized=true
@@ -349,6 +374,9 @@ func save(accept_warnings:bool=false)->bool:
 		DirAccess.remove_absolute(temp)
 		last_error="替换配方资源失败："+error_string(err)
 		return false
+	return finish_save()
+
+func finish_save()->bool:
 	source_hash=FileAccess.get_sha256(source_path)
 	baseline=rows.duplicate(true)
 	baseline_ingredients=ingredients.duplicate(true)

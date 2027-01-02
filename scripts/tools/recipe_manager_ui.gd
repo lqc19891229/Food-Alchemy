@@ -459,6 +459,8 @@ func refresh_detail():
 	selected_preview.texture=preview_for(selected_id)
 	selected_title.text="自由组合查询" if query_mode else manager.item_label(selected_id)
 	selected_info.text="全七格开放；不会修改食材" if query_mode else selected_id+(" · 尚未配置合成" if row.is_empty() else " · 合成 %d/%d · Lv.%d"%[selected_slot+1,manager.recipe_indices(selected_id).size(),manager.level(key)])
+	if not query_mode and manager.ingredients.has(selected_id) and manager.source_path==manager.registry_path:
+		selected_info.text+="\n"+Manager.Storage.ingredient_path(manager.source_path,selected_id)
 	variants_row.visible=not query_mode and manager.ingredients.has(selected_id)
 	variants_picker.clear()
 	for i in range(manager.recipe_indices(selected_id).size()):
