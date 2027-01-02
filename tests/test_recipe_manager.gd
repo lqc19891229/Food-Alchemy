@@ -94,20 +94,33 @@ func run():
 	ui_fixture.catalog_initialized=true
 	ui_fixture.ingredients=P.INGREDIENTS.duplicate(true)
 	check(ResourceSaver.save(ui_fixture,Fixture)==OK and scene.manager.open(Fixture),"UI warning fixture")
-	scene.selected_id="water"
+	scene.selected_id="starch"
 	scene.refresh_all()
 	# The property dialog must offer an actual save, not just an in-memory apply.
 	scene.open_properties("edit")
-	check(scene.property_dialog.get_ok_button().text=="保存修改","visible direct save action")
-	scene.property_name.text="测试饮用水"
-	scene.property_dialog.get_ok_button().pressed.emit()
+	await process_frame
+	check(scene.property_save_btn.text=="保存修改" and scene.property_save_btn.is_visible_in_tree(),"visible direct save action")
+	check(scene.get_viewport_rect().encloses(scene.property_save_btn.get_global_rect()) and scene.property_save_btn.global_position.y<scene.property_name.global_position.y,"save button visible above the editable form")
+	# Simulate a shorter embedded game window and check the action stays visible.
+	var normal_overlay_size:Vector2=scene.property_dialog.size
+	scene.property_dialog.size=Vector2(900,480)
+	scene.layout_property_dialog()
+	await process_frame
+	check(scene.property_dialog.get_global_rect().encloses(scene.property_save_btn.get_global_rect()),"save action stays visible in a short overlay")
+	scene.property_dialog.size=normal_overlay_size
+	scene.layout_property_dialog()
+	await process_frame
+	scene.property_name.text="淀粉"
+	scene.property_save_btn.pressed.emit()
 	await process_frame
 	check(not scene.manager.dirty() and not scene.property_dialog.visible,"direct save clears draft")
-	check(warning_reopen.open(Fixture) and warning_reopen.item_label("water")=="测试饮用水","name written to disk from property dialog")
+	check(warning_reopen.open(Fixture) and warning_reopen.item_label("starch")=="淀粉" and warning_reopen.get_row("starch")[1]=="S------","starch renamed on disk without changing synthesis")
 	fixture_hash=FileAccess.get_sha256(Fixture)
+	scene.selected_id="water"
+	scene.refresh_all()
 	scene.open_properties("edit")
 	scene.property_name.text="草稿饮用水"
-	scene.property_dialog.custom_action.emit("draft")
+	scene.property_draft_btn.pressed.emit()
 	await process_frame
 	check(scene.manager.dirty() and not scene.save_btn.disabled and FileAccess.get_sha256(Fixture)==fixture_hash,"draft does not save until footer action")
 	scene.save_btn.pressed.emit()
@@ -115,7 +128,7 @@ func run():
 	fixture_hash=FileAccess.get_sha256(Fixture)
 	scene.open_properties("edit")
 	scene.property_pattern.text="M------"
-	scene.property_dialog.get_ok_button().pressed.emit()
+	scene.property_save_btn.pressed.emit()
 	await process_frame
 	check(scene.audit_dialog.visible and scene.manager.dirty() and scene.save_btn.disabled and FileAccess.get_sha256(Fixture)==fixture_hash,"direct save with duplicate pattern preserves unsaved draft")
 	scene.audit_dialog.hide()
@@ -123,7 +136,7 @@ func run():
 	check(not scene.manager.dirty(),"undo invalid property draft")
 	scene.open_properties("edit")
 	scene.property_pattern.text="------W"
-	scene.property_dialog.get_ok_button().pressed.emit()
+	scene.property_save_btn.pressed.emit()
 	await process_frame
 	check(not scene.save_btn.disabled and scene.save_btn.text=="确认后保存" and scene.summary.modulate==scene.GOLD,"yellow warning permits save")
 	check(scene.warning_dialog.visible and scene.warning_details.text.contains("委托"),"confirmation dialog displays progression details")

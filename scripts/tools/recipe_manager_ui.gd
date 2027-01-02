@@ -52,7 +52,11 @@ var audit_dialog:AcceptDialog
 var warning_dialog:ConfirmationDialog
 var warning_details:RichTextLabel
 var pending_save_rows:Dictionary={}
-var property_dialog:ConfirmationDialog
+var property_dialog:ColorRect
+var property_panel:PanelContainer
+var property_title:Label
+var property_save_btn:Button
+var property_draft_btn:Button
 var property_id:LineEdit
 var property_name:LineEdit
 var property_pattern:LineEdit
@@ -590,18 +594,42 @@ func preview_for(id:String)->Texture2D:
 	return data.get("image")
 
 func build_property_dialog():
-	property_dialog=ConfirmationDialog.new()
-	property_dialog.title="食材属性"
-	property_dialog.min_size=Vector2i(590,510)
-	property_dialog.dialog_hide_on_ok=false
-	property_dialog.ok_button_text="保存修改"
-	property_dialog.cancel_button_text="取消"
-	property_dialog.add_button("仅应用草稿",false,"draft")
+	# Use an in-scene overlay rather than a native dialog: the editor's embedded
+	# game window can otherwise clip the native dialog's bottom action buttons.
+	property_dialog=ColorRect.new()
+	property_dialog.name="IngredientEditorOverlay"
+	property_dialog.color=Color(0,0,0,0.62)
+	property_dialog.mouse_filter=Control.MOUSE_FILTER_STOP
+	property_dialog.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(property_dialog)
-	var form=vbox(property_dialog)
-	form.custom_minimum_size=Vector2(560,430)
-	var save_hint=label(form,"保存修改：写入游戏资源中的所有草稿。仅应用草稿：稍后统一保存。",13,MUTED)
+	property_dialog.hide()
+	property_panel=PanelContainer.new()
+	property_panel.add_theme_stylebox_override("panel",style(PANEL,BORDER,16))
+	property_dialog.add_child(property_panel)
+	var content=vbox(property_panel)
+	var heading=hbox(content)
+	property_title=label(heading,"食材属性",22,GOLD)
+	property_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	button(heading,"关闭",property_dialog.hide)
+	var actions=hbox(content)
+	property_save_btn=button(actions,"保存修改",apply_properties.bind(true))
+	property_save_btn.name="SaveIngredient"
+	property_save_btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	property_save_btn.add_theme_stylebox_override("normal",style(Color("#35645d"),GOLD,10))
+	property_draft_btn=button(actions,"仅应用草稿",apply_properties)
+	button(actions,"取消",property_dialog.hide)
+	var save_hint=label(content,"保存修改：写入游戏资源中的所有草稿。仅应用草稿：稍后统一保存。",13,MUTED)
 	save_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	property_error=label(content,"",14,RED)
+	property_error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	line(content)
+	var form_scroll=ScrollContainer.new()
+	form_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	form_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	content.add_child(form_scroll)
+	var form=vbox(form_scroll)
+	form.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	property_dialog.resized.connect(layout_property_dialog)
 	label(form,"食材 ID（可修改，自动保留旧 ID 引用）")
 	property_id=LineEdit.new()
 	property_id.placeholder_text="example_food"
@@ -638,11 +666,6 @@ func build_property_dialog():
 	property_image_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	button(image_actions,"选择项目图片资源",func():image_picker.popup_centered_ratio(0.8))
 	button(image_actions,"移除图片",func():property_image=null;refresh_property_image())
-	property_error=label(form,"",14,RED)
-	property_error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	property_dialog.confirmed.connect(apply_properties.bind(true))
-	property_dialog.custom_action.connect(func(action:String):
-		if action=="draft":apply_properties())
 	image_picker=FileDialog.new()
 	image_picker.title="选择 Texture2D 图片资源"
 	image_picker.access=FileDialog.ACCESS_RESOURCES
@@ -662,7 +685,7 @@ func open_properties(mode:String):
 	property_mode=mode
 	property_source_id=selected_id
 	var item:Dictionary=manager.ingredients.get(selected_id,{})
-	property_dialog.title={"new":"新建食材","edit":"编辑食材属性","copy":"复制为新食材"}[mode]
+	property_title.text={"new":"新建食材","edit":"编辑食材属性","copy":"复制为新食材"}[mode]
 	property_id.editable=true
 	property_id.text=selected_id if mode=="edit" else (selected_id+"_copy" if mode=="copy" else "")
 	property_name.editable=true
@@ -676,7 +699,20 @@ func open_properties(mode:String):
 	if mode=="copy" and property_image==null:property_image=preview_for(selected_id)
 	property_error.text="复制后请修改排列，重复排列不能保存。" if mode=="copy" and not row.is_empty() else ""
 	refresh_property_image()
-	property_dialog.popup_centered()
+	property_dialog.show()
+	layout_property_dialog()
+	property_name.grab_focus()
+
+func layout_property_dialog():
+	var available:Vector2=property_dialog.size
+	# Fixed top action bar; only the form scrolls when height is limited.
+	property_panel.size=Vector2(minf(660.0,maxf(0.0,available.x-32.0)),minf(680.0,maxf(0.0,available.y-32.0)))
+	property_panel.position=(available-property_panel.size)*0.5
+
+func _unhandled_key_input(event:InputEvent):
+	if property_dialog!=null and property_dialog.visible and not image_picker.visible and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+		property_dialog.hide()
+		get_viewport().set_input_as_handled()
 
 func refresh_property_image():
 	property_preview.texture=property_image
