@@ -1,5 +1,6 @@
 extends RefCounted
 const Catalog=preload("res://scripts/v17/culinary_data.gd")
+const Art=preload("res://scripts/v21/pixel_assets.gd")
 const Modules=preload("res://scripts/v25/material_data.gd")
 const Rules=preload("res://scripts/v20/refinement_data.gd")
 const Workflow=preload("res://scripts/v18/workflow_data.gd")
@@ -21,7 +22,7 @@ static func default_ingredients()->Dictionary:
 		elif id in Rules.FATS:display="油脂"
 		elif id in Rules.BASIC:display="基础调味"
 		elif raw=="调味料" or id=="tahini":display="特色调味"
-		out[id]={"name":"醋" if id=="vinegar" else all[id][0],"category":raw,"display_category":display,"image":null}
+		out[id]={"name":"醋" if id=="vinegar" else all[id][0],"category":raw,"display_category":display,"image":Art.default_ingredient(id)}
 	return out
 
 static func ingredients()->Dictionary:

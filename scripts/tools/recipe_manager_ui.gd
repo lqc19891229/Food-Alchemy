@@ -580,8 +580,7 @@ func show_audit():
 
 func preview_for(id:String)->Texture2D:
 	var data:Dictionary=manager.ingredients.get(id,{})
-	if data.get("image") is Texture2D:return data.image
-	return Art.cell(Art.INGREDIENTS,Art.IDS.find(manager.original_id(id)),8,7)
+	return data.get("image")
 
 func build_property_dialog():
 	property_dialog=ConfirmationDialog.new()
@@ -627,7 +626,7 @@ func build_property_dialog():
 	property_image_label=label(image_actions,"",13,MUTED)
 	property_image_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	button(image_actions,"选择项目图片资源",func():image_picker.popup_centered_ratio(0.8))
-	button(image_actions,"恢复默认图",func():property_image=null;refresh_property_image())
+	button(image_actions,"移除图片",func():property_image=null;refresh_property_image())
 	property_error=label(form,"",14,RED)
 	property_error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	property_dialog.confirmed.connect(apply_properties)
@@ -636,7 +635,7 @@ func build_property_dialog():
 	image_picker.access=FileDialog.ACCESS_RESOURCES
 	image_picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
 	image_picker.filters=PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp, *.svg, *.bmp, *.tga; 图片","*.tres, *.res; Godot 资源"])
-	image_picker.current_dir="res://assets"
+	image_picker.current_dir=Art.INGREDIENT_DIRECTORY.trim_suffix("/")
 	image_picker.file_selected.connect(select_image_resource)
 	property_dialog.add_child(image_picker)
 	remove_dialog=ConfirmationDialog.new()
@@ -662,22 +661,21 @@ func open_properties(mode:String):
 	property_display.select(maxi(0,Rules.CATEGORIES.slice(1).find(item.get("display_category","谷物"))))
 	property_image=item.get("image") if mode!="new" else null
 	if mode=="copy" and property_image==null:property_image=preview_for(selected_id)
-	# A copied atlas cell is a separate embedded AtlasTexture resource.
 	property_error.text="复制后请修改排列，重复排列不能保存。" if mode=="copy" and not row.is_empty() else ""
 	refresh_property_image()
 	property_dialog.popup_centered()
 
 func refresh_property_image():
-	property_preview.texture=property_image if property_image!=null else (Art.cell(Art.INGREDIENTS,Art.IDS.find(manager.original_id(property_source_id)),8,7) if property_mode=="edit" else null)
-	property_image_label.text=("图片："+(property_image.resource_path if not property_image.resource_path.is_empty() else "内嵌纹理")) if property_image!=null else "使用默认图（新食材无默认图时为空）"
+	property_preview.texture=property_image
+	property_image_label.text=("图片："+(property_image.resource_path if not property_image.resource_path.is_empty() else "内嵌纹理")) if property_image!=null else "未绑定图片"
 
 func select_image_resource(path:String):
 	if not path.begins_with("res://"):
 		property_error.text="请选择项目内的图片。"
 		return
 	var texture=ResourceLoader.load(path)
-	if not texture is Texture2D:
-		property_error.text="所选资源不是 Texture2D 图片。"
+	if not texture is Texture2D or texture is AtlasTexture:
+		property_error.text="请选择独立 Texture2D 图片，而不是图集裁剪资源。"
 		return
 	property_image=texture
 	property_error.text=""

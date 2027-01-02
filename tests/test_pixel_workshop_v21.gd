@@ -13,8 +13,9 @@ func _initialize():
 	call_deferred("run")
 
 func run():
-	check(Art.IDS.size()==Data.CATALOG.size(),"56 visual ingredient mappings")
-	for id in Data.CATALOG:check(Art.ingredient(id)!=null,"sprite "+id)
+	for id in Data.CATALOG:
+		var visual:Texture2D=Art.ingredient(id)
+		check(visual!=null and not visual is AtlasTexture and visual.resource_path==Art.INGREDIENT_DIRECTORY+id+".png","standalone sprite "+id)
 	for i in range(10):check(Art.dish(i)!=null,"dish "+str(i))
 	for i in range(16):check(Art.cell(Art.STATES,i,4,4)!=null,"state "+str(i))
 	for station in W.STATIONS:check(Art.machine(station)!=null,"machine crop "+station)

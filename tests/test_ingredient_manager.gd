@@ -15,7 +15,18 @@ func _initialize():call_deferred("run")
 func run():
 	var hash:String=FileAccess.get_sha256(P.TABLE_PATH)
 	var m=M.new()
-	check(m.open() and m.ingredients.size()==66,"legacy catalog migration")
+	check(m.open() and m.ingredients.size()==66,"catalog load")
+	P.activate_catalog()
+	var linked:int=0
+	for id in m.ingredients:
+		var icon:Texture2D=m.ingredients[id].image
+		if icon==null:
+			check(Art.ingredient(id)==null,"unillustrated ingredient "+id)
+			continue
+		linked+=1
+		check(not icon is AtlasTexture and icon.resource_path==Art.INGREDIENT_DIRECTORY+id+".png" and icon.get_size()==Vector2(126,126),"independent binding "+id)
+		check(Art.ingredient(id).resource_path==icon.resource_path,"runtime binding "+id)
+	check(linked==56,"all 56 independent sprites bound")
 	var resource=T.new()
 	resource.recipes=m.rows.duplicate(true)
 	check(ResourceSaver.save(resource,Fixture)==OK and m.open(Fixture),"fixture")
@@ -36,6 +47,12 @@ func run():
 	var model=Model.new()
 	check(model.catalog().has("new_food") and Rules.label("new_food")=="测试食材" and Rules.category("new_food")=="水果","runtime metadata")
 	check(Art.ingredient("new_food")!=null,"runtime custom image")
+	var water_icon:Texture2D=r.ingredients.water.image
+	check(r.update_ingredient("water","水","调味料","基础调味",null),"clear image")
+	P.activate_catalog()
+	check(Art.ingredient("water")==null,"cleared image has no fallback")
+	check(r.update_ingredient("water","水","调味料","基础调味",water_icon),"restore water image")
+	P.activate_catalog()
 	check(P.match_board(P.pattern_board("A------"))=="new_food" and P.match_board(P.pattern_board("T------"))=="new_food","alternative actual matching")
 	model.edit_position(0,"m:acid")
 	check(model.synthesize().ok and model.discovery_count()==1,"actual synthesis")
@@ -46,7 +63,7 @@ func run():
 	check(r.delete_ingredient("water") and r.validate().ok and not r.validate().warnings.is_empty(),"referenced deletion allowed with warning")
 	check(not r.save() and r.save(true),"confirmed deletion")
 	check(r.undo() and r.ingredients.has("water"),"restore deleted ingredient")
-	check(r.update_ingredient("new_food","测试食材","水果","水果",Art.cell(Art.INGREDIENTS,0,8,7)) and r.save(),"embedded atlas image save: "+r.last_error)
+	check(r.update_ingredient("new_food","测试食材","水果","水果",Art.default_ingredient("rice")) and r.save(),"independent image save: "+r.last_error)
 	P.RECIPES=previous_rows
 	P.INGREDIENTS=previous_ingredients
 	P.activate_catalog()
@@ -55,6 +72,13 @@ func run():
 	root.size=Vector2i(1360,820)
 	root.add_child(ui)
 	await process_frame
+	check(ui.preview_for("water").resource_path=="res://assets/ingredients/water.png","UI displays direct binding")
+	ui.open_properties("edit")
+	check(ui.property_image.resource_path=="res://assets/ingredients/water.png","UI bound image path")
+	ui.property_image=null
+	ui.refresh_property_image()
+	check(ui.property_preview.texture==null,"UI clears image without fallback")
+	ui.property_dialog.hide()
 	ui.open_properties("new")
 	ui.property_id.text="ui_food"
 	ui.property_name.text="界面食材"

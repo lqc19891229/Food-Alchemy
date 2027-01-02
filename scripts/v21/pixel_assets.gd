@@ -1,18 +1,10 @@
 extends RefCounted
 const Catalog=preload("res://scripts/v17/culinary_data.gd")
-# Row-major sprite maps: actual assets, not additional item IDs.
+# Dish and process-state sprites use atlases; ingredient images are standalone files.
 const ROOM="res://assets/pixel/workshop.png"
-const INGREDIENTS="res://assets/pixel/ingredients.png"
+const INGREDIENT_DIRECTORY="res://assets/ingredients/"
 const DISHES="res://assets/pixel/dishes.png"
 const STATES="res://assets/pixel/states.png"
-const IDS=[
-	"rice","flour","dough","wrapper","corn","breadcrumbs","granola","pork",
-	"mince","beef","beefmince","chicken","belly","salmon","cod","shrimp",
-	"tofu","chickpea","tahini","egg","milk","cream","cheese","yogurt",
-	"cabbage","lettuce","potato","onion","garlic","scallion","tomato","ginger",
-	"mushroom","apple","mango","berry","lemon","lime","salt","sugar",
-	"soy","darksoy","vinegar","oil","olive","chili","pepper","paste",
-	"wine","broth","water","mustard","ketchup","tartar","blackpepper","yeast"]
 static var textures:Dictionary={}
 
 static func texture(path:String)->Texture2D:
@@ -43,10 +35,16 @@ static func cell(path:String,i:int,cols:int,rows:int)->Texture2D:
 	out.filter_clip=true
 	return out
 
+# Historical scenes have no managed catalog, so they use the original filenames.
+static func default_ingredient(id:String)->Texture2D:
+	return texture(INGREDIENT_DIRECTORY+id+".png")
+
 static func ingredient(id:String)->Texture2D:
 	id=Catalog.current_id(id)
-	if Catalog.managed_images.has(id):return Catalog.managed_images[id]
-	return cell(INGREDIENTS,IDS.find(Catalog.original_id(id)),8,7)
+	if Catalog.managed_items.has(id):
+		# The resource is authoritative: clearing its image must stay cleared.
+		return Catalog.managed_images.get(id,null)
+	return default_ingredient(id)
 
 static func dish(i:int)->Texture2D:
 	return cell(DISHES,i,2,5)
