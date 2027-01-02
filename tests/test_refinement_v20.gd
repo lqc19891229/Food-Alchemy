@@ -26,11 +26,12 @@ func route(m,v:Dictionary,replace_oil:bool=false)->bool:
 			if not prev.is_empty() and prev not in deps[k]:deps[k].append(prev)
 			prev=k
 	var ids:Array=v.food+v.season
-	if int(v.get("quantity_min",{}).get("oil",1))==2:ids.append("oil")
+	for id in v.get("quantity_min",{}):
+		while ids.count(id)<int(v.quantity_min[id]):ids.append(id)
 	if replace_oil:
 		# V20 permits mixing ordinary and olive oil across independent portions.
-		var i:int=ids.find("oil")
-		if i>=0:ids[i]="olive"
+		var i:int=ids.find(R.canonical("oil"))
+		if i>=0:ids[i]=R.canonical("olive")
 	m.select_station(W.PRINTER)
 	if not m.print_batch(ids).ok:return false
 	var done:Dictionary={}

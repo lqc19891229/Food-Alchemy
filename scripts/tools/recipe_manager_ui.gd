@@ -55,6 +55,11 @@ var pending_save_rows:Dictionary={}
 var property_dialog:ConfirmationDialog
 var property_id:LineEdit
 var property_name:LineEdit
+var property_pattern:LineEdit
+var property_usage:LineEdit
+var property_source_id:String=""
+var variants_row:HBoxContainer
+var variants_picker:OptionButton
 var property_category:OptionButton
 var property_display:OptionButton
 var property_preview:TextureRect
@@ -62,7 +67,6 @@ var property_image_label:Label
 var property_error:Label
 var property_image:Texture2D
 var property_mode:String=""
-var property_copy:Array=[]
 var image_picker:FileDialog
 var remove_dialog:ConfirmationDialog
 var remove_kind:String=""
@@ -147,7 +151,7 @@ func _ready():
 	add_child(margin)
 	var root=vbox(margin)
 	var head=hbox(root)
-	var title=label(head,"食物炼金术 / 食材与配方管理器",25,GOLD)
+	var title=label(head,"食物炼金术 / 食材管理器",25,GOLD)
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	undo_btn=button(head,"撤销",undo_edit)
 	redo_btn=button(head,"重做",redo_edit)
@@ -164,12 +168,9 @@ func _ready():
 	left.get_parent().size_flags_stretch_ratio=1.5
 	var actions=hbox(left)
 	button(actions,"新建食材",open_properties.bind("new"))
-	action_buttons["edit"]=button(actions,"食材属性",open_properties.bind("edit"))
+	action_buttons["edit"]=button(actions,"编辑食材",open_properties.bind("edit"))
 	action_buttons["copy"]=button(actions,"复制食材",open_properties.bind("copy"))
 	action_buttons["delete"]=button(actions,"删除食材",request_remove.bind("ingredient"))
-	var recipe_actions=hbox(left)
-	action_buttons["add"]=button(recipe_actions,"新建配方",add_recipe)
-	action_buttons["remove"]=button(recipe_actions,"删除配方",request_remove.bind("recipe"))
 	var filter_row=hbox(left)
 	search=LineEdit.new()
 	search.placeholder_text="搜索食材、英文 ID、排列或料理用途"
@@ -205,7 +206,7 @@ func _ready():
 	tree.columns=4
 	tree.hide_root=true
 	tree.column_titles_visible=true
-	tree.set_column_title(0,"产物 / ID")
+	tree.set_column_title(0,"食材 / ID")
 	tree.set_column_title(1,"等级")
 	tree.set_column_title(2,"1–7 号位")
 	tree.set_column_title(3,"料理用途")
@@ -222,7 +223,7 @@ func _ready():
 	var right=panel(body)
 	right.get_parent().custom_minimum_size.x=465
 	var mode=hbox(right)
-	edit_mode_btn=button(mode,"修改选中配方",func():switch_mode(false))
+	edit_mode_btn=button(mode,"编辑选中食材",func():switch_mode(false))
 	query_mode_btn=button(mode,"自由组合查询",func():switch_mode(true))
 	edit_mode_btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	query_mode_btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -243,6 +244,15 @@ func _ready():
 	selected_title=label(item_text,"",22,GOLD)
 	selected_info=label(item_text,"",13,MUTED)
 	selected_info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	action_buttons["detail_edit"]=button(item_text,"编辑 ID / 名称 / 图片 / 合成",open_properties.bind("edit"))
+	variants_row=hbox(detail)
+	label(variants_row,"合成排列")
+	variants_picker=OptionButton.new()
+	variants_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	variants_row.add_child(variants_picker)
+	variants_picker.item_selected.connect(func(i:int):selected_slot=i;refresh_all())
+	action_buttons["add"]=button(variants_row,"添加备选",add_recipe)
+	action_buttons["remove"]=button(variants_row,"移除备选",request_remove.bind("recipe"))
 	reference_label=label(detail,"",13,MUTED)
 	reference_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	board=Board.new()
@@ -340,9 +350,15 @@ func refresh_list():
 	tree.clear()
 	var root_item:TreeItem=tree.create_item()
 	var visible:Array=manager.filter_rows(search.text,filters,stage_filter.get_selected_id())
+	var listed:Dictionary={}
 	for row in visible:
+		if listed.has(row[0]):continue
+		listed[row[0]]=true
 		var item:TreeItem=tree.create_item(root_item)
 		var slot:int=manager.slot_for_row(row)
+		if row[0]==selected_id and manager.get_row(selected_id,selected_slot) in visible:
+			slot=selected_slot
+			row=manager.get_row(selected_id,selected_slot)
 		item.set_metadata(0,[row[0],slot])
 		item.set_text(0,manager.item_label(row[0])+" / "+row[0])
 		item.set_tooltip_text(0,manager.item_label(row[0])+" / "+row[0])
@@ -352,8 +368,8 @@ func refresh_list():
 		item.set_tooltip_text(3,row[2])
 		if row[1]!="" and (manager.matches(row[1]).size()>1 or not manager.pattern_valid(row[1])):
 			item.set_custom_color(2,RED)
-		if row[0]==selected_id and slot==selected_slot:item.select(0)
-	count_label.text="%d 项结果 · %d 种食材 / %d 条配方"%[visible.size(),manager.ingredients.size(),manager.rows.size()]
+		if row[0]==selected_id:item.select(0)
+	count_label.text="%d 种结果 · 共 %d 种食材"%[listed.size(),manager.ingredients.size()]
 	refreshing_list=false
 
 func select_row():
@@ -434,12 +450,18 @@ func refresh_detail():
 	selected_preview.visible=not query_mode
 	selected_preview.texture=preview_for(selected_id)
 	selected_title.text="自由组合查询" if query_mode else manager.item_label(selected_id)
-	selected_info.text="全七格开放；不会修改配方表" if query_mode else selected_id+(" · 暂无配方" if row.is_empty() else " · 配方 %d/%d · Lv.%d"%[selected_slot+1,manager.recipe_indices(selected_id).size(),manager.level(key)])
+	selected_info.text="全七格开放；不会修改食材" if query_mode else selected_id+(" · 尚未配置合成" if row.is_empty() else " · 合成 %d/%d · Lv.%d"%[selected_slot+1,manager.recipe_indices(selected_id).size(),manager.level(key)])
+	variants_row.visible=not query_mode and manager.ingredients.has(selected_id)
+	variants_picker.clear()
+	for i in range(manager.recipe_indices(selected_id).size()):
+		var r:Array=manager.get_row(selected_id,i)
+		variants_picker.add_item(("主排列" if i==0 else "备选 %d"%i)+" · "+r[1])
+	if variants_picker.item_count>0:variants_picker.select(selected_slot)
 	var refs:Array=manager.references(selected_id)
 	reference_label.visible=not query_mode
 	reference_label.text="关联料理："+("、".join(refs) if not refs.is_empty() else "无")
 	for action in action_buttons:
-		action_buttons[action].disabled=query_mode or not manager.ingredients.has(selected_id) or (action=="remove" and row.is_empty())
+		action_buttons[action].disabled=query_mode or not manager.ingredients.has(selected_id) or (action=="remove" and (row.is_empty() or selected_slot==0))
 	var tokens:Array=[]
 	for c in key:tokens.append(Position.CODES.get(c,""))
 	board.configure(tokens,7)
@@ -559,24 +581,32 @@ func show_audit():
 func preview_for(id:String)->Texture2D:
 	var data:Dictionary=manager.ingredients.get(id,{})
 	if data.get("image") is Texture2D:return data.image
-	return Art.cell(Art.INGREDIENTS,Art.IDS.find(id),8,7)
+	return Art.cell(Art.INGREDIENTS,Art.IDS.find(manager.original_id(id)),8,7)
 
 func build_property_dialog():
 	property_dialog=ConfirmationDialog.new()
 	property_dialog.title="食材属性"
-	property_dialog.min_size=Vector2i(590,420)
+	property_dialog.min_size=Vector2i(590,510)
 	property_dialog.dialog_hide_on_ok=false
 	property_dialog.ok_button_text="应用"
 	add_child(property_dialog)
 	var form=vbox(property_dialog)
-	form.custom_minimum_size=Vector2(560,340)
-	label(form,"食材 ID（创建后保持固定）")
+	form.custom_minimum_size=Vector2(560,430)
+	label(form,"食材 ID（可修改，自动保留旧 ID 引用）")
 	property_id=LineEdit.new()
 	property_id.placeholder_text="example_food"
 	form.add_child(property_id)
 	label(form,"食材名称")
 	property_name=LineEdit.new()
 	form.add_child(property_name)
+	label(form,"七格合成排列（W P L S G F M A T -）")
+	property_pattern=LineEdit.new()
+	property_pattern.max_length=7
+	property_pattern.placeholder_text="W------"
+	form.add_child(property_pattern)
+	label(form,"料理用途")
+	property_usage=LineEdit.new()
+	form.add_child(property_usage)
 	var categories=hbox(form)
 	label(categories,"基础分类")
 	property_category=OptionButton.new()
@@ -618,23 +648,27 @@ func build_property_dialog():
 
 func open_properties(mode:String):
 	property_mode=mode
+	property_source_id=selected_id
 	var item:Dictionary=manager.ingredients.get(selected_id,{})
-	property_copy=manager.get_row(selected_id,selected_slot) if mode=="copy" else []
 	property_dialog.title={"new":"新建食材","edit":"编辑食材属性","copy":"复制为新食材"}[mode]
-	property_id.editable=mode!="edit"
+	property_id.editable=true
 	property_id.text=selected_id if mode=="edit" else (selected_id+"_copy" if mode=="copy" else "")
+	property_name.editable=true
 	property_name.text=str(item.get("name",""))+(" 副本" if mode=="copy" else "") if mode!="new" else ""
+	var row:Array=manager.get_row(selected_id,selected_slot) if mode!="new" else []
+	property_pattern.text=row[1] if not row.is_empty() else "-------"
+	property_usage.text=row[2] if not row.is_empty() else ""
 	property_category.select(maxi(0,Manager.Catalog.CATEGORIES.slice(1).find(item.get("category","谷物"))))
 	property_display.select(maxi(0,Rules.CATEGORIES.slice(1).find(item.get("display_category","谷物"))))
 	property_image=item.get("image") if mode!="new" else null
 	if mode=="copy" and property_image==null:property_image=preview_for(selected_id)
 	# A copied atlas cell is a separate embedded AtlasTexture resource.
-	property_error.text="复制配方后请修改排列，重复排列不能保存。" if mode=="copy" and not property_copy.is_empty() else ""
+	property_error.text="复制后请修改排列，重复排列不能保存。" if mode=="copy" and not row.is_empty() else ""
 	refresh_property_image()
 	property_dialog.popup_centered()
 
 func refresh_property_image():
-	property_preview.texture=property_image if property_image!=null else (Art.cell(Art.INGREDIENTS,Art.IDS.find(selected_id),8,7) if property_mode=="edit" else null)
+	property_preview.texture=property_image if property_image!=null else (Art.cell(Art.INGREDIENTS,Art.IDS.find(manager.original_id(property_source_id)),8,7) if property_mode=="edit" else null)
 	property_image_label.text=("图片："+(property_image.resource_path if not property_image.resource_path.is_empty() else "内嵌纹理")) if property_image!=null else "使用默认图（新食材无默认图时为空）"
 
 func select_image_resource(path:String):
@@ -654,17 +688,17 @@ func apply_properties():
 	var n:String=property_name.text.strip_edges()
 	var category:String=property_category.get_item_text(property_category.selected)
 	var display:String=property_display.get_item_text(property_display.selected)
-	var ok:bool=false
-	if property_mode=="edit":
-		ok=manager.update_ingredient(id,n,category,display,property_image)
-	else:
-		ok=manager.create_ingredient(id,n,category,display,property_image)
-		if ok and property_mode=="copy" and not property_copy.is_empty():manager.rows.append([id,property_copy[1],property_copy[2]])
+	var key:String=property_pattern.text.strip_edges().to_upper()
+	if not manager.pattern_valid(key) and key!="-------":
+		property_error.text="合成排列必须填写七个有效字符。"
+		return
+	var slot:int=selected_slot if property_mode=="edit" else 0
+	var ok:bool=manager.apply_ingredient(property_source_id,id,n,category,display,property_image,key,property_usage.text,slot,property_mode!="edit")
 	if not ok:
-		property_error.text="请输入非空名称与唯一英文 ID（小写字母开头、仅含字母数字及下划线）。"
+		property_error.text="请输入非空名称与唯一英文 ID（小写字母开头、仅字母数字及下划线）；已占用的历史 ID 不能复用。"
 		return
 	selected_id=id
-	selected_slot=0
+	selected_slot=slot
 	query_mode=false
 	property_dialog.hide()
 	clear_filters()
@@ -678,12 +712,12 @@ func add_recipe():
 		refresh_all()
 
 func request_remove(kind:String):
-	if not manager.ingredients.has(selected_id):return
+	if not manager.ingredients.has(selected_id) or (kind=="recipe" and selected_slot==0):return
 	remove_kind=kind
 	remove_id=selected_id
 	remove_slot=selected_slot
 	var refs:Array=manager.references(selected_id)
-	remove_dialog.dialog_text=("删除食材及其所有配方："+manager.item_label(selected_id) if kind=="ingredient" else "删除当前配方，保留食材。")+"\n"+("关联料理："+ "、".join(refs)+"\n删除后相关料理可能无法完成。" if not refs.is_empty() else "未发现现有料理引用。")+"\n此操作可撤销。"
+	remove_dialog.dialog_text=("删除食材及其所有配方："+manager.item_label(selected_id) if kind=="ingredient" else "删除当前备选排列，保留食材与主排列。")+"\n"+("关联料理："+ "、".join(refs)+"\n删除后相关料理可能无法完成。" if not refs.is_empty() else "未发现现有料理引用。")+"\n此操作可撤销。"
 	remove_dialog.popup_centered()
 
 func confirm_remove():

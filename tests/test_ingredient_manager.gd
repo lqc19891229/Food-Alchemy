@@ -58,18 +58,23 @@ func run():
 	ui.open_properties("new")
 	ui.property_id.text="ui_food"
 	ui.property_name.text="界面食材"
+	ui.property_pattern.text="A------"
 	ui.select_image_resource("res://assets/pixel/workshop.png")
 	ui.apply_properties()
 	check(ui.manager.ingredients.has("ui_food") and ui.selected_id=="ui_food" and ui.selected_preview.texture!=null,"UI create and select resource")
 	ui.add_recipe()
-	ui.apply_pattern("A------")
-	ui.add_recipe()
 	ui.apply_pattern("T------")
-	check(ui.manager.recipe_indices("ui_food").size()==2,"UI add alternatives")
+	check(ui.manager.recipe_indices("ui_food").size()==2 and ui.tree.get_root().get_child_count()==67,"UI alternatives belong to one ingredient row")
 	ui.request_remove("recipe")
 	ui.confirm_remove()
 	ui.remove_dialog.hide()
 	check(ui.manager.recipe_indices("ui_food").size()==1,"UI delete recipe")
+	ui.open_properties("edit")
+	check(ui.property_id.editable and ui.property_name.editable,"UI ID and name editable")
+	ui.property_id.text="ui_renamed"
+	ui.property_name.text="更名后的食材"
+	ui.apply_properties()
+	check(ui.selected_id=="ui_renamed" and ui.manager.item_label("ui_renamed")=="更名后的食材" and ui.manager.get_row("ui_renamed")[1]=="A------","UI rename retains synthesis")
 	ui.open_properties("copy")
 	ui.property_id.text="ui_copy"
 	ui.apply_properties()

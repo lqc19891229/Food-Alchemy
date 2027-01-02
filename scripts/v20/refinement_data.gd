@@ -18,14 +18,16 @@ const SOLIDS=["谷物","肉类","水产","豆类","蔬菜","水果"]
 const LIQUIDS=["water","oil","olive","vinegar","soy","darksoy","wine","broth","milk","cream","yeast","salt","sugar","tahini","paste","ketchup","mustard","tartar","blackpepper","pepper"]
 
 static func canonical(id:String)->String:
-	return ALIASES.get(id,ALIASES.get(id.to_lower(),id))
+	return Base.current_id(ALIASES.get(id,ALIASES.get(id.to_lower(),id)))
 
 static func label(id:String)->String:
+	id=Base.current_id(id)
 	if Base.managed_items.has(id):return Base.managed_items[id][0]
 	if id=="vinegar":return "醋"
 	return Base.item(id)[0]
 
 static func category(id:String)->String:
+	id=Base.current_id(id)
 	if Base.managed_categories.has(id):return Base.managed_categories[id]
 	if id in READY:return "便捷半成品"
 	if id in FATS:return "油脂"
@@ -36,7 +38,7 @@ static func category(id:String)->String:
 static func matches_search(id:String,q:String)->bool:
 	if q.is_empty() or label(id).contains(q) or id.contains(q.to_lower()):return true
 	for alias in ALIASES:
-		if ALIASES[alias]==id and str(alias).to_lower().contains(q.to_lower()):return true
+		if canonical(ALIASES[alias])==id and str(alias).to_lower().contains(q.to_lower()):return true
 	return false
 
 static func step(op:String,ids:Array,station:String)->Dictionary:

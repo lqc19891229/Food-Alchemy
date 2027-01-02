@@ -1,6 +1,7 @@
 extends "res://tests/test_refinement_v20.gd"
 const P=preload("res://scripts/v27/position_data.gd")
 const PM=preload("res://scripts/v27/position_model.gd")
+const Manager=preload("res://scripts/tools/recipe_table_manager.gd")
 const Save="user://food_alchemy_workshop_v27.json"
 const Old="user://food_alchemy_workshop_v25.json"
 
@@ -58,6 +59,68 @@ func run():
 				routes+=1
 			else:check(false,"route "+a.id)
 	check(routes==38,"all 28 historical and 10 training routes")
+	# Edit IDs used in recipes, substitutes, process checks, and previous saves.
+	var manager=Manager.new()
+	check(manager.open(),"open ingredient manager for rename")
+	var original_rows:Array=P.RECIPES
+	var original_items:Dictionary=P.INGREDIENTS
+	var original_redirects:Dictionary=P.ID_REDIRECTS
+	for id in ["water","flour","oil","olive","salt","cod","beef","tofu","rice","milk"]:
+		var item:Dictionary=manager.ingredients[id]
+		check(manager.update_ingredient(id,"新版"+item.name,item.category,item.display_category,item.image,id+"_new"),"rename "+id)
+	check(manager.validate().ok and manager.validate().warnings.is_empty(),"renamed ingredients do not break progression")
+	check(manager.undo() and manager.ingredients.has("milk") and manager.redo() and manager.ingredients.has("milk_new"),"rename undo and redo")
+	var item:Dictionary=manager.ingredients.water_new
+	check(not manager.update_ingredient("water_new",item.name,item.category,item.display_category,null,"salt_new"),"reject colliding ID")
+	check(not manager.create_ingredient("water","重复水","调味料","基础调味"),"reserve renamed ID")
+	var fixture="user://renamed_ingredients.tres"
+	var resource=preload("res://scripts/v27/recipe_table_resource.gd").new()
+	resource.recipes=original_rows
+	check(ResourceSaver.save(resource,fixture)==OK,"rename fixture")
+	manager.source_path=fixture
+	manager.source_hash=FileAccess.get_sha256(fixture)
+	check(manager.save(),"rename save "+manager.last_error)
+	var reopened=Manager.new()
+	check(reopened.open(fixture) and reopened.id_redirects.water=="water_new" and reopened.item_label("water_new")=="新版水","ID and name persisted")
+	P.RECIPES=reopened.rows
+	P.INGREDIENTS=reopened.ingredients
+	P.ID_REDIRECTS=reopened.id_redirects
+	var renamed=PM.new()
+	check(renamed.catalog().has("water_new") and not renamed.catalog().has("water") and R.canonical("海盐")=="salt_new","actual ID changed with alias")
+	renamed.load_sample_state({"blueprints":{"water":{"origin":"old save"}}})
+	renamed.load_research_state({"schema":27,"level":1,"discoveries":{"water":true}})
+	check(renamed.unlocked("water_new") and renamed.discoveries.has("water_new"),"old unlock and discovery preserved")
+	var log={"materials":{"water":1,"salt":2}}
+	P.migrate_materials(log)
+	check(log.materials=={"water_new":1,"salt_new":2},"migrate saved ingredient counts")
+	var renamed_routes:int=0
+	for a in P.archives():
+		for v in a.variants:
+			var model=PM.new()
+			model.printer_level=7
+			for id in v.food+v.season:check(discover(model,id),"discover renamed "+id)
+			check(model.accept(a.id),"renamed route accept "+a.id)
+			if route(model,v):
+				check(model.evaluate_sample(a,int(model.groups[0].id)).complete,"renamed complete "+a.id)
+				renamed_routes+=1
+			else:check(false,"renamed route "+a.id)
+	check(renamed_routes==38,"all 38 routes with renamed IDs")
+	var saved={"version":27,"active_order":"train_sugar","groups":[{"id":1,"materials":{"water":1},"name":"水","op":"未加工","station":"printer","history":[]}],"events":[],"undo_stack":[{"groups":[{"id":1,"materials":{"water":1},"name":"水","op":"未加工","station":"printer","history":[]}],"events":[],"next_id":2}],"next_id":2,"sample_collection":{"blueprints":{"water":{"origin":"old save"}}},"research":{"schema":27,"level":1,"discoveries":{"water":true}}}
+	var file=FileAccess.open(Save,FileAccess.WRITE)
+	file.store_string(JSON.stringify(saved))
+	file.close()
+	var renamed_scene=load("res://scenes/position_workshop.tscn").instantiate()
+	root.add_child(renamed_scene)
+	await process_frame
+	check(renamed_scene.model.unlocked("water_new") and renamed_scene.model.discoveries.has("water_new") and renamed_scene.model.groups[0].materials.has("water_new") and renamed_scene.model.groups[0].name=="新版水","active saved order migrates IDs and names")
+	check(renamed_scene.model.undo_stack[0].groups[0].materials.has("water_new"),"saved undo inventory migrated")
+	renamed_scene.queue_free()
+	await process_frame
+	P.RECIPES=original_rows
+	P.INGREDIENTS=original_items
+	P.ID_REDIRECTS=original_redirects
+	P.activate_catalog()
+	DirAccess.remove_absolute(fixture)
 	DirAccess.remove_absolute(Save)
 	var scene=load("res://scenes/position_workshop.tscn").instantiate()
 	root.add_child(scene)

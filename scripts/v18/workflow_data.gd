@@ -25,7 +25,7 @@ static func ops(station:String)->Array:
 	return []
 
 static func cut_for(id:String)->String:
-	match id:
+	match Base.original_id(id):
 		"tofu","mango":return "切丁"
 		"belly":return "切块"
 		"cabbage":return "切碎"
@@ -50,7 +50,7 @@ static func archives()->Array:
 
 static func group_name(materials:Dictionary, op:String, input_names:Array, fallback:String)->String:
 	# Names describe the intermediate product without granting recipe completion.
-	var ids:Array=materials.keys()
+	var ids:Array=Base.original_counts(materials).keys()
 	if ids.size()==1:
 		var id:String=ids[0]
 		var n:String=Base.item(id)[0]

@@ -15,10 +15,17 @@ func workshop_migration_path()->String:return SAVE_V25 if FileAccess.file_exists
 func workshop_migration_version()->int:return 25 if FileAccess.file_exists(SAVE_V25) else super.workshop_migration_version()
 func workshop_archives()->Array:
 	Position.activate_catalog()
-	return Refinement.archives()+Position.training_archives()
+	return Position.archives()
 func load_workshop_extra(s:Dictionary):
 	super.load_workshop_extra(s)
 	if int(s.get("version",0))!=27:model.migrate_progress(str(s.get("active_order","")))
+
+func load_state():
+	super.load_state()
+	for record in [recipes,model.groups,model.events,model.undo_stack]:
+		Position.migrate_materials(record)
+	for g in model.groups:
+		if g.op=="未加工":g.name=model.names(g.materials)
 
 func open_lab():
 	commission_open=false

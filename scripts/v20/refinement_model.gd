@@ -1,5 +1,6 @@
 extends "res://scripts/v19/workshop_model.gd"
 const Rules=preload("res://scripts/v20/refinement_data.gd")
+const IngredientData=preload("res://scripts/v17/culinary_data.gd")
 const CUTS=["切片","切丁","切块","切丝","切条","切碎"]
 
 func names(materials:Dictionary)->String:
@@ -35,8 +36,10 @@ func preflight(machine:String,op:String,selected:Array)->String:
 			materials[material]=int(materials.get(material,0))+int(g.materials[material])
 			if catalog().has(material):
 				var category:String=catalog()[material][1]
-				if (category in Rules.SOLIDS or material=="cheese") and material not in Rules.LIQUIDS and material not in ["flour","breadcrumbs","granola"]:solid=true
+				var original:String=IngredientData.original_id(material)
+				if (category in Rules.SOLIDS or original=="cheese") and original not in Rules.LIQUIDS and original not in ["flour","breadcrumbs","granola"]:solid=true
 				if category in ["肉类","水产"]:protein=true
+	materials=IngredientData.original_counts(materials)
 	if op in Workflow.SINGLE and picked.size()!=1:return "该工艺每次处理一份独立样品。"
 	if op in Workflow.MULTI and picked.size()<2:return "需要至少两份独立样品。"
 	if op in CUTS and (not solid or materials.size()!=1):return "切配需要单独的固体食材，不能切液体或混合成品。"
@@ -48,7 +51,8 @@ func preflight(machine:String,op:String,selected:Array)->String:
 		if not solid or ("flour" not in materials and "breadcrumbs" not in materials):return "裹粉需要固体食材与面粉或面包糠。"
 		var separate_powder:bool=false
 		for g in picked:
-			if g.materials.size()==1 and ("flour" in g.materials or "breadcrumbs" in g.materials):separate_powder=true
+			var keys:Dictionary=IngredientData.original_counts(g.materials)
+			if keys.size()==1 and ("flour" in keys or "breadcrumbs" in keys):separate_powder=true
 		if not separate_powder:return "请为裹粉单独选择一份粉料。"
 	if op=="油炸" and (not solid or ("oil" not in materials and "olive" not in materials)):return "油炸需要固体食材与食用油脂。"
 	if op=="腌制":
@@ -64,7 +68,7 @@ func apply_at(machine:String,op:String,selected:Array)->Dictionary:
 	var result:Dictionary=super.apply_at(machine,op,selected)
 	if not result.ok:return result
 	var g:Dictionary=get_group(int(result.id))
-	var m:Dictionary=g.materials
+	var m:Dictionary=IngredientData.original_counts(g.materials)
 	if op=="切碎" and m.size()==1:
 		if "pork" in m or "beef" in m:g.name=names(m)+"糜"
 	if op=="揉面":g.name="揉好的小麦面团"

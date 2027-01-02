@@ -8,6 +8,8 @@ var rows:Array=[]
 var baseline:Array=[]
 var ingredients:Dictionary={}
 var baseline_ingredients:Dictionary={}
+var id_redirects:Dictionary={}
+var baseline_redirects:Dictionary={}
 var source_path:String=SOURCE
 var source_hash:String=""
 var last_error:String=""
@@ -17,26 +19,64 @@ var redo_stack:Array=[]
 func catalog()->Dictionary:return ingredients
 func item_label(id:String)->String:return str(ingredients.get(id,{}).get("name",R.label(id)))
 func valid_id(id:String)->bool:
-	if id.is_empty() or not id[0] in "abcdefghijklmnopqrstuvwxyz" or R.canonical(id)!=id:return false
+	if id.is_empty() or not id[0] in "abcdefghijklmnopqrstuvwxyz" or R.ALIASES.has(id):return false
 	for c in id:
 		if not c in "abcdefghijklmnopqrstuvwxyz0123456789_":return false
 	return true
-func items_snapshot()->Dictionary:return {"rows":rows.duplicate(true),"ingredients":ingredients.duplicate(true)}
+func items_snapshot()->Dictionary:return {"rows":rows.duplicate(true),"ingredients":ingredients.duplicate(true),"redirects":id_redirects.duplicate(true)}
 func restore_snapshot(state:Dictionary):
 	rows=state.rows
 	ingredients=state.ingredients
+	id_redirects=state.redirects
 func create_ingredient(id:String,name:String,category:String,display:String, image:Texture2D=null)->bool:
-	if not valid_id(id) or ingredients.has(id) or name.strip_edges().is_empty() or category not in Catalog.CATEGORIES.slice(1) or display not in R.CATEGORIES.slice(1):return false
+	if not valid_id(id) or ingredients.has(id) or id_redirects.has(id) or name.strip_edges().is_empty() or category not in Catalog.CATEGORIES.slice(1) or display not in R.CATEGORIES.slice(1):return false
 	remember()
 	ingredients[id]={"name":name.strip_edges(),"category":category,"display_category":display,"image":image}
 	return true
-func update_ingredient(id:String,name:String,category:String,display:String,image:Texture2D=null)->bool:
-	if not ingredients.has(id) or name.strip_edges().is_empty() or category not in Catalog.CATEGORIES.slice(1) or display not in R.CATEGORIES.slice(1):return false
+func update_ingredient(id:String,name:String,category:String,display:String,image:Texture2D=null,new_id:String="")->bool:
+	if new_id.is_empty():new_id=id
+	if not ingredients.has(id) or not valid_id(new_id) or name.strip_edges().is_empty() or category not in Catalog.CATEGORIES.slice(1) or display not in R.CATEGORIES.slice(1):return false
+	if new_id!=id and (ingredients.has(new_id) or (id_redirects.has(new_id) and id_redirects[new_id]!=id) or (Position.default_ingredients().has(new_id) and id_redirects.get(new_id)!=id)):return false
 	var item:Dictionary={"name":name.strip_edges(),"category":category,"display_category":display,"image":image}
-	if ingredients[id]==item:return true
+	if new_id==id and ingredients[id]==item:return true
 	remember()
-	ingredients[id]=item
+	if new_id!=id:
+		ingredients.erase(id)
+		for row in rows:
+			if row[0]==id:row[0]=new_id
+		for old in id_redirects.keys():
+			if id_redirects[old]==id:id_redirects[old]=new_id
+		id_redirects.erase(new_id)
+		id_redirects[id]=new_id
+	ingredients[new_id]=item
 	return true
+
+# One edit transaction for attributes and the selected synthesis arrangement.
+func apply_ingredient(id:String,new_id:String,name:String,category:String,display:String,image:Texture2D,pattern:String,usage:String,slot:int=0,creating:bool=false)->bool:
+	if new_id.is_empty() or (pattern!="-------" and not pattern_valid(pattern)):return false
+	var before:Dictionary=items_snapshot()
+	var undos:Array=undo_stack.duplicate()
+	var redos:Array=redo_stack.duplicate()
+	if creating:
+		if not create_ingredient(new_id,name,category,display,image):return false
+	elif not update_ingredient(id,name,category,display,image,new_id):return false
+	var i:int=index_for(new_id,slot)
+	if i<0:rows.append([new_id,pattern,usage.strip_edges()])
+	else:rows[i]=[new_id,pattern,usage.strip_edges()]
+	undo_stack=undos
+	redo_stack=redos
+	if items_snapshot()!=before:
+		undo_stack.append(before)
+		if undo_stack.size()>40:undo_stack.pop_front()
+		redo_stack.clear()
+	return true
+
+func original_id(id:String)->String:
+	for old in id_redirects:
+		if id_redirects[old]==id and Position.default_ingredients().has(old):return old
+	return id
+func archives()->Array:
+	return Position.remap_archives(R.archives()+Position.training_archives(),id_redirects)
 func delete_ingredient(id:String)->bool:
 	if not ingredients.has(id):return false
 	remember()
@@ -61,7 +101,7 @@ func delete_recipe(id:String,slot:int=0)->bool:
 	return true
 func references(id:String)->Array:
 	var out:Array=[]
-	for a in R.archives()+Position.training_archives():
+	for a in archives():
 		for v in a.variants:
 			var found:bool=id in v.food+v.season+v.optional
 			for replacements in v.get("substitutions",{}).values():
@@ -81,12 +121,14 @@ func open(path:String=SOURCE)->bool:
 	baseline=rows.duplicate(true)
 	ingredients=(resource.ingredients if resource.catalog_initialized else Position.default_ingredients()).duplicate(true)
 	baseline_ingredients=ingredients.duplicate(true)
+	id_redirects=resource.id_redirects.duplicate()
+	baseline_redirects=id_redirects.duplicate()
 	undo_stack.clear()
 	redo_stack.clear()
 	last_error=""
 	return true
 
-func dirty()->bool:return rows!=baseline or ingredients!=baseline_ingredients
+func dirty()->bool:return rows!=baseline or ingredients!=baseline_ingredients or id_redirects!=baseline_redirects
 func remember():
 	undo_stack.append(items_snapshot())
 	if undo_stack.size()>40:undo_stack.pop_front()
@@ -182,6 +224,8 @@ func validate()->Dictionary:
 		if not valid_id(id) or not item is Dictionary or str(item.get("name","")).strip_edges().is_empty() or item.get("category") not in Catalog.CATEGORIES.slice(1) or item.get("display_category") not in R.CATEGORIES.slice(1):
 			errors.append("食材属性无效："+str(id))
 		elif item.get("image")!=null and not item.get("image") is Texture2D:errors.append("图片资源无效："+str(id))
+	for old in id_redirects:
+		if not valid_id(old) or not valid_id(str(id_redirects[old])) or known.has(old) or id_redirects.has(id_redirects[old]):errors.append("食材 ID 迁移关系无效："+str(old))
 	var keys:Dictionary={}
 	var levels:Dictionary={}
 	for row in rows:
@@ -200,10 +244,11 @@ func validate()->Dictionary:
 		levels[id]=mini(int(levels.get(id,8)),lv)
 	for id in levels:counts[int(levels[id])-1]+=1
 	for id in Position.default_ingredients():
-		if not known.has(id) and not references(id).is_empty():warnings.append("已删除被料理引用的食材："+item_label(id)+"（"+"、".join(references(id))+"）")
+		var current:String=str(id_redirects.get(id,id))
+		if not known.has(current) and not references(current).is_empty():warnings.append("已删除被料理引用的食材："+item_label(current)+"（"+"、".join(references(current))+"）")
 	for i in range(6):
 		if counts[i]<Position.TARGETS[i]:warnings.append("Lv.%d 仅有 %d 条配方，升级需要 %d 条。"%[i+1,counts[i],Position.TARGETS[i]])
-	for a in R.archives()+Position.training_archives():
+	for a in archives():
 		var gate:int=Position.order_level(a.id)
 		var viable:int=0
 		var min_level:int=8
@@ -255,6 +300,7 @@ func save(accept_warnings:bool=false)->bool:
 	resource.recipes=rows.duplicate(true)
 	resource.catalog_initialized=true
 	resource.ingredients=ingredients.duplicate(true)
+	resource.id_redirects=id_redirects.duplicate()
 	# Write a sibling temp resource first. The original remains intact on write errors.
 	var target:String=ProjectSettings.globalize_path(source_path)
 	var temp:String=target.get_basename()+".tmp.tres"
@@ -263,7 +309,7 @@ func save(accept_warnings:bool=false)->bool:
 		last_error="写入临时资源失败："+error_string(err)
 		return false
 	var verify=ResourceLoader.load(temp,"",ResourceLoader.CACHE_MODE_IGNORE)
-	if not verify is TableResource or verify.recipes!=rows or not verify.catalog_initialized or not same_ingredients(verify.ingredients,ingredients):
+	if not verify is TableResource or verify.recipes!=rows or not verify.catalog_initialized or verify.id_redirects!=id_redirects or not same_ingredients(verify.ingredients,ingredients):
 		DirAccess.remove_absolute(temp)
 		last_error="写入校验失败，原配方未修改。"
 		return false
@@ -279,8 +325,10 @@ func save(accept_warnings:bool=false)->bool:
 	source_hash=FileAccess.get_sha256(source_path)
 	baseline=rows.duplicate(true)
 	baseline_ingredients=ingredients.duplicate(true)
+	baseline_redirects=id_redirects.duplicate()
 	if source_path==SOURCE:
 		Position.RECIPES=rows.duplicate(true)
 		Position.INGREDIENTS=ingredients.duplicate(true)
+		Position.ID_REDIRECTS=id_redirects.duplicate()
 		Position.activate_catalog()
 	return true

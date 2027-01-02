@@ -97,12 +97,20 @@ func load_research_state(state:Dictionary):
 			var token:String=str(state.board[i])
 			if Materials.MODULES.has(token):position_board[i]=token
 	if state.get("discoveries") is Dictionary:
-		for id in state.discoveries:
+		for old in state.discoveries:
+			var id:String=Rules.canonical(old)
 			if Position.level_for(id)>0 and Position.level_for(id)<=printer_level and unlocked(id):discoveries[id]=true
-	if state.get("clues") is Dictionary:position_clues=state.clues.duplicate()
+	if state.get("clues") is Dictionary:position_clues=Position.remap_keys(state.clues,Position.ID_REDIRECTS)
 	if state.get("legacy_archive") is Dictionary:migrated_layout=state.legacy_archive.duplicate(true)
 
 func migrate_progress(active:String):
 	# Preserve old active commission and completed history; don't require replay.
 	for id in delivered.keys()+[active]:
 		printer_level=maxi(printer_level,Position.order_level(id))
+
+
+func load_sample_state(state:Dictionary):
+	var migrated:Dictionary=state.duplicate(true)
+	for key in ["blueprints","pending_samples"]:
+		if migrated.get(key) is Dictionary:migrated[key]=Position.remap_keys(migrated[key],Position.ID_REDIRECTS)
+	super.load_sample_state(migrated)

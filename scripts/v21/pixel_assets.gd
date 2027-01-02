@@ -44,8 +44,9 @@ static func cell(path:String,i:int,cols:int,rows:int)->Texture2D:
 	return out
 
 static func ingredient(id:String)->Texture2D:
+	id=Catalog.current_id(id)
 	if Catalog.managed_images.has(id):return Catalog.managed_images[id]
-	return cell(INGREDIENTS,IDS.find(id),8,7)
+	return cell(INGREDIENTS,IDS.find(Catalog.original_id(id)),8,7)
 
 static func dish(i:int)->Texture2D:
 	return cell(DISHES,i,2,5)
@@ -60,7 +61,7 @@ static func machine(device:String)->Texture2D:
 # Specific previews are used only where the state art describes the actual material.
 # Unknown combinations are shown as the real ingredient icons plus the process label.
 static func state_index(g:Dictionary)->int:
-	var m:Dictionary=g.get("materials",{})
+	var m:Dictionary=Catalog.original_counts(g.get("materials",{}))
 	var op:String=g.get("op","未加工")
 	match op:
 		"切片":return 0 if m.size()==1 and m.has("tofu") else -1

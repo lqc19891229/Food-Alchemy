@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-const MENU_TITLE="食物炼金术：食材与配方管理器"
+const MENU_TITLE="食物炼金术：食材管理器"
 
 func _enter_tree():
 	add_tool_menu_item(MENU_TITLE,open_manager)

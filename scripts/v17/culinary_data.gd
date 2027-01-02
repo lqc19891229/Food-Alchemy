@@ -18,7 +18,18 @@ const EXTRA_CATALOG={
 static var managed_items:Dictionary={}
 static var managed_categories:Dictionary={}
 static var managed_images:Dictionary={}
-static func item(id:String)->Array:return managed_items.get(id,CATALOG.get(id,EXTRA_CATALOG.get(id,[id,"调味料"])))
+static var managed_id_redirects:Dictionary={}
+static func current_id(id:String)->String:
+	return str(managed_id_redirects.get(id,id))
+static func original_id(id:String)->String:
+	for old in managed_id_redirects:
+		if managed_id_redirects[old]==id and (CATALOG.has(old) or EXTRA_CATALOG.has(old)):return old
+	return id
+static func original_counts(counts:Dictionary)->Dictionary:
+	var out:Dictionary={}
+	for id in counts:out[original_id(id)]=counts[id]
+	return out
+static func item(id:String)->Array:return managed_items.get(current_id(id),CATALOG.get(id,EXTRA_CATALOG.get(id,[id,"调味料"])))
 const CATEGORIES=["全部","谷物","肉类","水产","豆类","蛋乳","蔬菜","水果","调味料"]
 const OPS=["切分","研磨","压延","搅拌","混合","包裹","分层","蒸煮","煎制","油炸","炖煮","烘焙","发酵","冷冻"]
 const SINGLE=["切分","研磨","压延"]

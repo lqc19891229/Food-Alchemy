@@ -7,6 +7,7 @@ const CODES={"W":"m:water","P":"m:protein","L":"m:lipid","S":"m:starch","G":"m:s
 const TABLE_PATH="res://data/position_recipes.tres"
 const TABLE=preload("res://data/position_recipes.tres")
 static var RECIPES:Array=TABLE.recipes
+static var ID_REDIRECTS:Dictionary=TABLE.id_redirects
 static var INGREDIENTS:Dictionary=TABLE.ingredients if TABLE.catalog_initialized else default_ingredients()
 
 static func default_ingredients()->Dictionary:
@@ -27,6 +28,7 @@ static func ingredients()->Dictionary:
 	return INGREDIENTS
 
 static func activate_catalog():
+	Catalog.managed_id_redirects=ID_REDIRECTS.duplicate()
 	Catalog.managed_items.clear()
 	Catalog.managed_categories.clear()
 	Catalog.managed_images.clear()
@@ -105,3 +107,42 @@ static func training_archives()->Array:
 		for id in t[3]:materials.append(Rules.label(id))
 		out.append({"id":t[0],"name":t[1],"region":"工坊训练","training":true,"clue":"食材："+ "、".join(materials)+"\n工序："+" → ".join(details),"memory":"工坊设备训练记录。","variants":[{"food":t[3],"season":[],"optional":[],"chains":[chain],"final":t[4].back()[1]}]})
 	return out
+
+
+# Remap only ingredient references, never order IDs, operations, or narrative text.
+static func remap_ids(ids:Array,redirects:Dictionary)->Array:
+	return ids.map(func(id):return redirects.get(id,id))
+static func remap_keys(values:Dictionary,redirects:Dictionary)->Dictionary:
+	var out:Dictionary={}
+	for id in values:out[redirects.get(id,id)]=values[id]
+	return out
+static func remap_archives(archives:Array,redirects:Dictionary)->Array:
+	var out:Array=archives.duplicate(true)
+	for a in out:
+		for v in a.variants:
+			for key in ["food","season","optional"]:v[key]=remap_ids(v[key],redirects)
+			for chain in v.chains:
+				for step in chain:step.ids=remap_ids(step.ids,redirects)
+			for key in ["quantity_min","quantity_max","aux_prep"]:
+				if v.has(key):v[key]=remap_keys(v[key],redirects)
+			if v.has("substitutions"):
+				v.substitutions=remap_keys(v.substitutions,redirects)
+				for id in v.substitutions:v.substitutions[id]=remap_ids(v.substitutions[id],redirects)
+			if v.has("early_season"):
+				for op in v.early_season:v.early_season[op]=remap_ids(v.early_season[op],redirects)
+	return out
+static func archives()->Array:
+	return remap_archives(Rules.archives()+training_archives(),ID_REDIRECTS)
+
+# Old saved inventory, undo snapshots and completed recipe logs use historical keys.
+static func migrate_materials(value:Variant):
+	if value is Dictionary:
+		if value.get("materials") is Dictionary:
+			var migrated:Dictionary={}
+			for id in value.materials:
+				var current:String=str(ID_REDIRECTS.get(id,id))
+				migrated[current]=int(migrated.get(current,0))+int(value.materials[id])
+			value.materials=migrated
+		for child in value.values():migrate_materials(child)
+	elif value is Array:
+		for child in value:migrate_materials(child)
