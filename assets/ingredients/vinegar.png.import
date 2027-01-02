@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6r4vdapqv8k1"
-path="res://.godot/imported/citric.png-19dc7c8c71787955e01035de42acca05.ctex"
+uid="uid://bjtrxmeqol0r"
+path="res://.godot/imported/vinegar.png-c5c4fa7713cc070992e704e5aae27670.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ingredients/citric.png"
-dest_files=["res://.godot/imported/citric.png-19dc7c8c71787955e01035de42acca05.ctex"]
+source_file="res://assets/ingredients/vinegar.png"
+dest_files=["res://.godot/imported/vinegar.png-c5c4fa7713cc070992e704e5aae27670.ctex"]
 
 [params]
 
