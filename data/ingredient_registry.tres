@@ -1,17 +1,19 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://btvvw62xreldb"]
 
-[ext_resource type="Script" path="res://scripts/core/ingredient_registry.gd" id="registry"]
-[ext_resource type="Resource" path="res://data/ingredients/water.tres" id="item_water"]
-[ext_resource type="Resource" path="res://data/ingredients/protein_block.tres" id="item_protein_block"]
-[ext_resource type="Resource" path="res://data/ingredients/oil.tres" id="item_oil"]
-[ext_resource type="Resource" path="res://data/ingredients/starch.tres" id="item_starch"]
-[ext_resource type="Resource" path="res://data/ingredients/sugar.tres" id="item_sugar"]
-[ext_resource type="Resource" path="res://data/ingredients/fiber_block.tres" id="item_fiber_block"]
-[ext_resource type="Resource" path="res://data/ingredients/salt.tres" id="item_salt"]
-[ext_resource type="Resource" path="res://data/ingredients/vinegar.tres" id="item_vinegar"]
-[ext_resource type="Resource" path="res://data/ingredients/msg.tres" id="item_msg"]
+[ext_resource type="Resource" uid="uid://kthqw5y3kkp7" path="res://data/ingredients/fiber_block.tres" id="item_fiber_block"]
+[ext_resource type="Resource" uid="uid://bel5hrr1skvck" path="res://data/ingredients/msg.tres" id="item_msg"]
+[ext_resource type="Resource" uid="uid://dnduvjhy1a0de" path="res://data/ingredients/oil.tres" id="item_oil"]
+[ext_resource type="Resource" uid="uid://bhck04g8sdjbe" path="res://data/ingredients/protein_block.tres" id="item_protein_block"]
+[ext_resource type="Resource" uid="uid://22jm2gfisp77" path="res://data/ingredients/salt.tres" id="item_salt"]
+[ext_resource type="Resource" uid="uid://d0dq4j737fbp6" path="res://data/ingredients/starch.tres" id="item_starch"]
+[ext_resource type="Resource" uid="uid://15a46bdofru1" path="res://data/ingredients/sugar.tres" id="item_sugar"]
+[ext_resource type="Resource" uid="uid://cotyla3cc7qwx" path="res://data/ingredients/vinegar.tres" id="item_vinegar"]
+[ext_resource type="Resource" uid="uid://bjlcuqbmxmyvt" path="res://data/ingredients/water.tres" id="item_water"]
+[ext_resource type="Script" uid="uid://bvhmxyelwyqrq" path="res://scripts/core/ingredient_registry.gd" id="registry"]
 
 [resource]
 script = ExtResource("registry")
 entries = Array[Resource]([ExtResource("item_water"), ExtResource("item_protein_block"), ExtResource("item_oil"), ExtResource("item_starch"), ExtResource("item_sugar"), ExtResource("item_fiber_block"), ExtResource("item_salt"), ExtResource("item_vinegar"), ExtResource("item_msg")])
-id_redirects = {"citric":"vinegar"}
+id_redirects = {
+"citric": "vinegar"
+}

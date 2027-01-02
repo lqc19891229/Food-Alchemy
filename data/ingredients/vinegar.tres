@@ -1,7 +1,7 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://cotyla3cc7qwx"]
 
-[ext_resource type="Script" path="res://scripts/core/ingredient_resource.gd" id="ingredient"]
-[ext_resource type="Texture2D" path="res://assets/ingredients/vinegar.png" id="image"]
+[ext_resource type="Texture2D" uid="uid://bjtrxmeqol0r" path="res://assets/ingredients/vinegar.png" id="image"]
+[ext_resource type="Script" uid="uid://dl4du1ks3oisf" path="res://scripts/core/ingredient_resource.gd" id="ingredient"]
 
 [resource]
 script = ExtResource("ingredient")
