@@ -1,6 +1,6 @@
 extends SceneTree
-const Data=preload("res://scripts/v17/culinary_data.gd")
-const Model=preload("res://scripts/v17/culinary_model.gd")
+const Data=preload("res://scripts/core/culinary_data.gd")
+const Model=preload("res://scripts/core/culinary_model.gd")
 var fails:int=0
 
 func check(ok:bool, msg:String):
@@ -79,7 +79,7 @@ func run():
 	check(not m.print_material("pro"),"no legacy structural materials")
 	check(not m.apply("切分",[999]).ok,"unknown target")
 	# UI startup and persistence via isolated XDG user data.
-	var scene=load("res://scenes/culinary_archive.tscn").instantiate()
+	var scene=load("res://tests/fixtures/culinary_archive.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.dish_atlas!=null,"atlas resource")
@@ -93,7 +93,7 @@ func run():
 	check(scene.viewing_atlas,"atlas view")
 	root.remove_child(scene)
 	scene.queue_free()
-	var scene2=load("res://scenes/culinary_archive.tscn").instantiate()
+	var scene2=load("res://tests/fixtures/culinary_archive.tscn").instantiate()
 	root.add_child(scene2)
 	await process_frame
 	check(scene2.completed.has("mapo"),"save reload")

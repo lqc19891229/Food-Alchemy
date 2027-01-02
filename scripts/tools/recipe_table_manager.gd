@@ -1,9 +1,9 @@
 extends RefCounted
-const Position=preload("res://scripts/v27/position_data.gd")
-const Catalog=preload("res://scripts/v17/culinary_data.gd")
-const TableResource=preload("res://scripts/v27/recipe_table_resource.gd")
-const R=preload("res://scripts/v20/refinement_data.gd")
-const Registry=preload("res://scripts/v27/ingredient_registry.gd")
+const Position=preload("res://scripts/research/position_data.gd")
+const Catalog=preload("res://scripts/core/culinary_data.gd")
+const TableResource=preload("res://scripts/core/recipe_table_resource.gd")
+const R=preload("res://scripts/cooking/refinement_data.gd")
+const Registry=preload("res://scripts/core/ingredient_registry.gd")
 const Storage=preload("res://scripts/tools/ingredient_storage.gd")
 const SOURCE=Position.TABLE_PATH
 const IMAGE_SIZE:int=128

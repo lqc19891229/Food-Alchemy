@@ -1,7 +1,7 @@
 extends SceneTree
-const Model=preload("res://scripts/v19/workshop_model.gd")
-const Workflow=preload("res://scripts/v18/workflow_data.gd")
-const Missions=preload("res://scripts/v19/workshop_data.gd")
+const Model=preload("res://scripts/commissions/workshop_model.gd")
+const Workflow=preload("res://scripts/cooking/workflow_data.gd")
+const Missions=preload("res://scripts/commissions/workshop_data.gd")
 var fails:int=0
 
 func check(ok:bool,msg:String):
@@ -86,7 +86,7 @@ func run():
 	var f=FileAccess.open(old_path,FileAccess.WRITE)
 	f.store_string(old_text)
 	f.close()
-	var scene=load("res://scenes/custom_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/custom_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	await process_frame
@@ -112,7 +112,7 @@ func run():
 	scene.open_workshop()
 	root.remove_child(scene)
 	scene.queue_free()
-	var scene2=load("res://scenes/custom_workshop.tscn").instantiate()
+	var scene2=load("res://tests/fixtures/custom_workshop.tscn").instantiate()
 	root.add_child(scene2)
 	await process_frame
 	check(scene2.model.active_order=="mapo" and scene2.model.groups.size()==2 and scene2.model.feedstock==supply,"reload in-progress stock")
@@ -135,7 +135,7 @@ func run():
 	check(scene2.viewing_atlas,"atlas UI")
 	root.remove_child(scene2)
 	scene2.queue_free()
-	var scene3=load("res://scenes/custom_workshop.tscn").instantiate()
+	var scene3=load("res://tests/fixtures/custom_workshop.tscn").instantiate()
 	root.add_child(scene3)
 	await process_frame
 	check(scene3.model.delivered.has("mapo") and scene3.model.credits==230 and scene3.model.reputation==1,"delivery persistent")

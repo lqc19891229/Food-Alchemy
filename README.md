@@ -1,19 +1,19 @@
-# 食物炼金术 / Food Alchemy — V0.27
+# 食物炼金术 / Food Alchemy — V0.28
 
 公元 2367 年，传统料理已成为稀缺的文化记忆。玩家经营深空美食定制工坊，探索食材、研发打印蓝图，根据历史美食资料与顾客的记忆复原料理。本游戏的合成方法为虚构游戏规则，而非现实食品工程。
 
-## 当前：单格设计版
+## 当前：V0.28 架构整理版（单格玩法不变）
 
 - 九种基础物质各对应一种初级食材，研发一次永久解锁打印蓝图。目前只开放中心 1 号位。
 - 使用食品打印机 → 备料台 → 料理机完成料理，共享库存，支持批量打印、加工、撤销、鉴定及交付。
 - 目前只有糖水和标准营养羹两份训练委托；第 2–7 格、遗迹探索和正式美食委托留待重新设计。
-- 已有 61 张独立食材 PNG，当前九种食材均已绑定图片。新图标准为 128×128 PNG，旧 126×126 图兼容。
-- 旧 66 项完整食材配方保留在 `data/archives/position_recipes_v027_full.tres`，不进入当前配方管理器或游戏目录。
+- 已有 9 张独立食材 PNG，当前九种食材均已绑定图片。新图标准为 128×128 PNG，旧 126×126 图兼容。
+- 旧 66 项完整食材配方保留在 `data/archives/position_recipes_v027_full.json`，不进入当前配方管理器或游戏目录。
 
 ## 运行及开发
 
 1. 用 Godot 4.6 导入根目录 `project.godot`。
-2. F5 启动 `scenes/position_workshop.tscn`，建议分辨率 1360×820。
+2. F5 启动 `scenes/workshop.tscn`，建议分辨率 1360×820。
 3. 项目 → 工具 → 食物炼金术：食材管理器，或打开 `scenes/recipe_manager.tscn` 按 F6，可新建、编辑、复制、删除食材，调整合成位置并选择独立图片。
 4. 管理器保存每种食材至 `data/ingredients/<id>.tres`（含合成排列），游戏通过 `data/ingredient_registry.tres` 统一读取。数据冲突阻止保存，进度警告可确认后保存；图片规格提醒不阻止合法配方草稿。保存后重新运行游戏。
 5. 当前独立存档 `user://food_alchemy_workshop_v27_stage1.json`，不自动导入或覆盖旧版本存档。
@@ -31,17 +31,18 @@
 | [RECIPE_MANAGER.md](docs/RECIPE_MANAGER.md) | Godot 食材管理器使用与保存校验 |
 | [FUTURE_PLANS.md](docs/FUTURE_PLANS.md) | 后续阶段、遗迹探索、待办和历史研发入口 |
 
-历史参考：[docs/archive/](docs/archive/) 保留四份食材研发设计快照。其他已淘汰或已整合文档、原完整 README 版本记录可从 [整理前的 Git 快照](https://github.com/lqc19891229/Food-Alchemy/tree/791e4c8ccc35d37fe94f863c4ba48da94dd77ae5) 恢复。历史场景、代码、资源及测试仍保留；场景可在编辑器中按 F6 独立运行。
+历史参考：[V0.27 清理前完整快照](https://github.com/lqc19891229/Food-Alchemy/tree/ff16d751496b6143eefa80c15a0ba2bed468384b)。旧原型和设计文档可从 Git 历史恢复。
 
 ## 项目目录
 
 - `project.godot`：当前场景入口及窗口、插件配置。
 - `scenes/`：游戏场景及独立食材管理器。
-- `scripts/v27/`：当前位置研发和工坊逻辑；较早版本的模块提供料理流程与历史场景。
+- `scripts/core/`：食材资源与基础料理数据/模型；`scripts/research/`：合成及研发；`scripts/cooking/`：三设备、库存、工艺；
+- `scripts/commissions/`：委托、经济、调查数据及模型；`scripts/workshop/`：工坊界面与导航；`scripts/ui/`：美术资源接口。
 - `scripts/tools/`、`addons/food_recipe_manager/`：食材管理器和 Godot 工具菜单。
 - `data/`：游戏配方及历史数据；Excel 仅是设计快照，不自动同步。
 - `assets/`：独立食材图片、工坊、菜品和角色等资源。
-- `docs/`：现行六份设计与维护文档，`docs/archive/` 为历史参考。
+- `docs/`：现行六份设计与维护文档。
 - `tests/`：自动化回归测试。
 
 ## 回归验证
@@ -54,4 +55,4 @@ XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_ingredi
 XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_recipe_manager.gd
 ```
 
-旧版功能的独立测试仍在 `tests/` 内；用户无需运行旧版测试才能体验当前设计版。
+仍被现行逻辑继承的模块回归测试位于 `tests/`，测试专用场景位于 `tests/fixtures/`。早期原型已从主分支移除。V0.28 不改变 V0.27 单格存档文件名、格式或现有玩法。

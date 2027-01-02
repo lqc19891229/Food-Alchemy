@@ -1,6 +1,6 @@
 [gd_resource type="Resource" format=3]
 
-[ext_resource type="Script" path="res://scripts/v27/ingredient_registry.gd" id="registry"]
+[ext_resource type="Script" path="res://scripts/core/ingredient_registry.gd" id="registry"]
 [ext_resource type="Resource" path="res://data/ingredients/water.tres" id="item_water"]
 [ext_resource type="Resource" path="res://data/ingredients/protein_block.tres" id="item_protein_block"]
 [ext_resource type="Resource" path="res://data/ingredients/oil.tres" id="item_oil"]

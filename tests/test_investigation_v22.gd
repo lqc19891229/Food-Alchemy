@@ -1,8 +1,8 @@
 extends SceneTree
-const Evidence=preload("res://scripts/v22/investigation_data.gd")
-const Model=preload("res://scripts/v22/investigation_model.gd")
-const W=preload("res://scripts/v18/workflow_data.gd")
-const R=preload("res://scripts/v20/refinement_data.gd")
+const Evidence=preload("res://scripts/commissions/investigation_data.gd")
+const Model=preload("res://scripts/commissions/investigation_model.gd")
+const W=preload("res://scripts/cooking/workflow_data.gd")
+const R=preload("res://scripts/cooking/refinement_data.gd")
 var failures:int=0
 
 func check(ok:bool,msg:String):
@@ -36,13 +36,13 @@ func run():
 		var c:Dictionary=Evidence.dossier(a.id)
 		check(c.get("clues",[]).size()==4 and c.get("answers",[]).size()==4,"four clues and memories "+a.id)
 	for i in range(10):
-		check(load("res://scripts/v21/pixel_assets.gd").cell("res://assets/pixel/customers.png",i,2,5)!=null,"portrait "+str(i))
+		check(load("res://scripts/ui/pixel_assets.gd").cell("res://assets/pixel/customers.png",i,2,5)!=null,"portrait "+str(i))
 	var old="user://food_alchemy_workshop_v21.json"
 	var old_text=JSON.stringify({"version":21,"credits":120,"feedstock":24,"loan":0,"delivered":{},"active_order":"mapo","groups":[],"events":[],"undo_stack":[],"next_id":1,"selected":[],"device":"printer","completed":{},"recipes":{},"best":{"mapo":40},"attempts":{"mapo":2}})
 	var f=FileAccess.open(old,FileAccess.WRITE)
 	f.store_string(old_text)
 	f.close()
-	var scene=load("res://scenes/investigation_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/investigation_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	await process_frame
@@ -95,7 +95,7 @@ func run():
 	check(FileAccess.get_file_as_string(old)==old_text,"legacy save untouched")
 	root.remove_child(scene)
 	scene.queue_free()
-	var restored=load("res://scenes/investigation_workshop.tscn").instantiate()
+	var restored=load("res://tests/fixtures/investigation_workshop.tscn").instantiate()
 	root.add_child(restored)
 	await process_frame
 	check(restored.asked("mapo").size()==2 and restored.history("mapo").size()==2 and restored.model.delivered.has("mapo"),"persistent clues/history")

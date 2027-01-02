@@ -1,8 +1,8 @@
 extends "res://tests/test_refinement_v20.gd"
-const M=preload("res://scripts/v25/material_model.gd")
-const MaterialData=preload("res://scripts/v25/material_data.gd")
-const Old=preload("res://scripts/v24/structure_model.gd")
-const Lab=preload("res://scripts/v23/research_data.gd")
+const M=preload("res://scripts/research/material_model.gd")
+const MaterialData=preload("res://scripts/research/material_data.gd")
+const Old=preload("res://scripts/research/structure_model.gd")
+const Lab=preload("res://scripts/research/research_data.gd")
 const V24="user://food_alchemy_workshop_v24.json"
 const V25="user://food_alchemy_workshop_v25.json"
 
@@ -127,7 +127,7 @@ func run():
 	var original:String=JSON.stringify(data)
 	f.store_string(original)
 	f.close()
-	var scene=load("res://scenes/material_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/material_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.unlocked("beef") and scene.model.sample_pending("salmon") and scene.model.researched.has("f:beef") and scene.model.knowledge.has("engineering:beef"),"V24 migration")
@@ -162,7 +162,7 @@ func run():
 	scene.close_lab()
 	scene.queue_free()
 	await process_frame
-	scene=load("res://scenes/material_workshop.tscn").instantiate()
+	scene=load("res://tests/fixtures/material_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.project_board("f:rice")[2]=="m:protein" and scene.model.orientations("f:rice")[2]==1 and scene.model.legacy_research.has("boards"),"V25 persistence")

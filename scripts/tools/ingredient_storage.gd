@@ -1,6 +1,6 @@
 extends RefCounted
-const Ingredient=preload("res://scripts/v27/ingredient_resource.gd")
-const Registry=preload("res://scripts/v27/ingredient_registry.gd")
+const Ingredient=preload("res://scripts/core/ingredient_resource.gd")
+const Registry=preload("res://scripts/core/ingredient_registry.gd")
 
 static func directory(path:String)->String:
 	return path.get_base_dir().path_join("ingredients")
@@ -31,7 +31,7 @@ static func same_entry(entry:Resource,item:Dictionary,arrangements:Array)->bool:
 static func registry_text(path:String,ids:Array,redirects:Dictionary)->String:
 	# IDs have already passed the manager's ASCII identifier validation.
 	# Explicit external resource references let Godot package the entire catalog.
-	var lines:Array[String]=["[gd_resource type=\"Resource\" format=3]","","[ext_resource type=\"Script\" path=\"res://scripts/v27/ingredient_registry.gd\" id=\"registry\"]"]
+	var lines:Array[String]=["[gd_resource type=\"Resource\" format=3]","","[ext_resource type=\"Script\" path=\"res://scripts/core/ingredient_registry.gd\" id=\"registry\"]"]
 	var refs:Array[String]=[]
 	for id in ids:
 		var ref:String="item_"+str(id)

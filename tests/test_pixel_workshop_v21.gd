@@ -1,7 +1,7 @@
 extends SceneTree
-const Art=preload("res://scripts/v21/pixel_assets.gd")
-const W=preload("res://scripts/v18/workflow_data.gd")
-const Data=preload("res://scripts/v17/culinary_data.gd")
+const Art=preload("res://scripts/ui/pixel_assets.gd")
+const W=preload("res://scripts/cooking/workflow_data.gd")
+const Data=preload("res://scripts/core/culinary_data.gd")
 var failures:int=0
 
 func check(ok:bool,msg:String):
@@ -15,7 +15,9 @@ func _initialize():
 func run():
 	for id in Data.CATALOG:
 		var visual:Texture2D=Art.ingredient(id)
-		check(visual!=null and not visual is AtlasTexture and visual.resource_path==Art.INGREDIENT_DIRECTORY+id+".png","standalone sprite "+id)
+		if ResourceLoader.exists(Art.INGREDIENT_DIRECTORY+id+".png"):
+			check(visual!=null and not visual is AtlasTexture and visual.resource_path==Art.INGREDIENT_DIRECTORY+id+".png","standalone sprite "+id)
+		else:check(visual==null,"removed legacy sprite has no atlas fallback "+id)
 	for i in range(10):check(Art.dish(i)!=null,"dish "+str(i))
 	for i in range(16):check(Art.cell(Art.STATES,i,4,4)!=null,"state "+str(i))
 	for station in W.STATIONS:check(Art.machine(station)!=null,"machine crop "+station)
@@ -24,7 +26,7 @@ func run():
 	var f=FileAccess.open(v20,FileAccess.WRITE)
 	f.store_string(old_text)
 	f.close()
-	var scene=load("res://scenes/pixel_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/pixel_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	await process_frame
@@ -38,7 +40,7 @@ func run():
 	await process_frame
 	check(scene.device==W.PRINTER,"hotspot switch")
 	var tofu=scene.materials_list.find_child("Ingredient_tofu",true,false)
-	check(tofu!=null and tofu.icon!=null,"tofu card")
+	check(tofu!=null and tofu.icon==null,"tofu card with intentionally absent legacy image")
 	tofu.button_pressed=true
 	check(scene.print_selection.has("tofu") and scene.print_strip.get_child_count()>0,"live print queue")
 	scene.category="油脂"
@@ -83,7 +85,7 @@ func run():
 	check(FileAccess.get_file_as_string(v20)==old_text,"legacy save untouched")
 	root.remove_child(scene)
 	scene.queue_free()
-	var scene2=load("res://scenes/pixel_workshop.tscn").instantiate()
+	var scene2=load("res://tests/fixtures/pixel_workshop.tscn").instantiate()
 	root.add_child(scene2)
 	await process_frame
 	check(scene2.model.feedstock==16 and scene2.model.groups.size()==2,"V21 persistent stock")

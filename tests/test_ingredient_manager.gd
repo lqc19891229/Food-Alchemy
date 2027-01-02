@@ -1,10 +1,10 @@
 extends SceneTree
 const M=preload("res://scripts/tools/recipe_table_manager.gd")
-const P=preload("res://scripts/v27/position_data.gd")
-const T=preload("res://scripts/v27/recipe_table_resource.gd")
-const Model=preload("res://scripts/v27/position_model.gd")
-const Rules=preload("res://scripts/v20/refinement_data.gd")
-const Art=preload("res://scripts/v21/pixel_assets.gd")
+const P=preload("res://scripts/research/position_data.gd")
+const T=preload("res://scripts/core/recipe_table_resource.gd")
+const Model=preload("res://scripts/research/position_model.gd")
+const Rules=preload("res://scripts/cooking/refinement_data.gd")
+const Art=preload("res://scripts/ui/pixel_assets.gd")
 const Fixture="user://ingredient_manager_test.tres"
 var failures:int=0
 func check(ok:bool,message:String):
@@ -38,7 +38,7 @@ func run():
 	resource.ingredients=m.ingredients.duplicate(true)
 	check(ResourceSaver.save(resource,Fixture)==OK and m.open(Fixture),"fixture")
 	# The inactive historical catalog ID can be restored without losing the recipe.
-	var lemon_icon:Texture2D=load("res://assets/ingredients/lemon.png")
+	var lemon_icon:Texture2D=load("res://assets/ingredients/vinegar.png")
 	check(m.update_ingredient("vinegar","柠檬","水果","水果",lemon_icon,"lemon"),"rename vinegar to inactive legacy lemon ID")
 	check(m.get_row("lemon")[1]=="A------" and not m.ingredients.has("vinegar") and m.id_redirects.get("vinegar")=="lemon" and m.validate().ok,"renamed lemon retains active recipe")
 	check(m.save(),"save restored legacy ID: "+m.last_error)
@@ -83,7 +83,7 @@ func run():
 	check(r.delete_ingredient("water") and r.validate().ok and not r.validate().warnings.is_empty(),"referenced deletion allowed with warning")
 	check(not r.save() and r.save(true),"confirmed deletion")
 	check(r.undo() and r.ingredients.has("water"),"restore deleted ingredient")
-	check(r.update_ingredient("new_food","测试食材","水果","水果",Art.default_ingredient("rice")) and r.save(),"independent image save: "+r.last_error)
+	check(r.update_ingredient("new_food","测试食材","水果","水果",Art.default_ingredient("water")) and r.save(),"independent image save: "+r.last_error)
 	P.RECIPES=previous_rows
 	P.INGREDIENTS=previous_ingredients
 	P.activate_catalog()

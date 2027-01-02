@@ -10,7 +10,7 @@ func _initialize():
 	call_deferred("run")
 
 func run():
-	var ui=load("res://scenes/navigation_workshop.tscn").instantiate()
+	var ui=load("res://tests/fixtures/navigation_workshop.tscn").instantiate()
 	root.add_child(ui)
 	await process_frame
 	await process_frame
@@ -104,7 +104,7 @@ func run():
 	check(ui.commission_open and not ui.viewing_atlas,"atlas related commission opens window")
 	ui.close_commissions()
 	check(ui.workshop_save_version()==25 and ui.workshop_save_path()==ui.SAVE_V25,"existing save retained")
-	var restored=load("res://scenes/navigation_workshop.tscn").instantiate()
+	var restored=load("res://tests/fixtures/navigation_workshop.tscn").instantiate()
 	root.add_child(restored)
 	await process_frame
 	check(restored.model.active_order==order and restored.model.feedstock==feedstock and restored.model.groups==groups,"V25 save survives UI update and reload")

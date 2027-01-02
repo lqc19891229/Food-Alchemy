@@ -1,6 +1,6 @@
 [gd_resource type="Resource" format=3]
 
-[ext_resource type="Script" path="res://scripts/v27/ingredient_resource.gd" id="ingredient"]
+[ext_resource type="Script" path="res://scripts/core/ingredient_resource.gd" id="ingredient"]
 [ext_resource type="Texture2D" path="res://assets/ingredients/oil.png" id="image"]
 
 [resource]

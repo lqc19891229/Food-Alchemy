@@ -1,8 +1,8 @@
 extends "res://tests/test_refinement_v20.gd"
-const Model24=preload("res://scripts/v24/structure_model.gd")
-const Model23=preload("res://scripts/v23/research_model.gd")
-const Lab=preload("res://scripts/v23/research_data.gd")
-const Space=preload("res://scripts/v24/structure_data.gd")
+const Model24=preload("res://scripts/research/structure_model.gd")
+const Model23=preload("res://scripts/research/research_model.gd")
+const Lab=preload("res://scripts/research/research_data.gd")
+const Space=preload("res://scripts/research/structure_data.gd")
 const V23="user://food_alchemy_workshop_v23.json"
 const V24="user://food_alchemy_workshop_v24.json"
 
@@ -154,7 +154,7 @@ func run():
 	var original:String=JSON.stringify(data)
 	f.store_string(original)
 	f.close()
-	var scene=load("res://scenes/structure_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/structure_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.researched.has("m:water") and scene.model.unlocked("beef") and scene.model.sample_pending("salmon") and scene.model.project_board("m:sugar")[0]=="e:C" and scene.model.active_order=="mapo","V23 progress migrated")
@@ -205,7 +205,7 @@ func run():
 	scene.close_lab()
 	scene.queue_free()
 	await process_frame
-	scene=load("res://scenes/structure_workshop.tscn").instantiate()
+	scene=load("res://tests/fixtures/structure_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.project_board("m:sugar")[2]=="e:H" and scene.model.orientations("m:sugar")[2]==1 and scene.model.knowledge.has("engineering:beef") and scene.model.sample_pending("salmon"),"V24 board angles & records persist")

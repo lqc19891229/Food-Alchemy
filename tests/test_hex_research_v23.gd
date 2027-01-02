@@ -1,6 +1,6 @@
 extends "res://tests/test_refinement_v20.gd"
-const ResearchModel=preload("res://scripts/v23/research_model.gd")
-const Lab=preload("res://scripts/v23/research_data.gd")
+const ResearchModel=preload("res://scripts/research/research_model.gd")
+const Lab=preload("res://scripts/research/research_data.gd")
 const SavePath="user://food_alchemy_workshop_v23.json"
 
 # Build a connected compact layout, then shuffle only token placement until
@@ -114,7 +114,7 @@ func run():
 	var f=FileAccess.open(SavePath,FileAccess.WRITE)
 	f.store_string(JSON.stringify({"version":23,"credits":99,"feedstock":20,"loan":0,"delivered":{},"active_order":"","completed":{},"best":{},"attempts":{},"recipes":{},"questions":{},"experiments":{},"sample_collection":{"blueprints":{"salmon":{"origin":"old sample","form":"冷冻标本","sample":"S-014"}},"pending_samples":{"pepper":{"code":"S-047","source":"old archive","form":"古生物遗存"}}}}))
 	f.close()
-	var scene=load("res://scenes/sample_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/sample_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.unlocked("salmon") and scene.model.sample_pending("pepper") and scene.model.credits==99 and scene.model.researched.is_empty(),"previous V23 save preserved")
@@ -152,7 +152,7 @@ func run():
 	scene.close_lab()
 	scene.queue_free()
 	await process_frame
-	scene=load("res://scenes/sample_workshop.tscn").instantiate()
+	scene=load("res://tests/fixtures/sample_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.researched.has("m:water") and scene.model.knowledge.has("species:beef") and scene.model.project_board("f:beef")[0]=="s:beef","saved unfinished research")

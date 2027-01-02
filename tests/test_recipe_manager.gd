@@ -1,7 +1,7 @@
 extends SceneTree
 const M=preload("res://scripts/tools/recipe_table_manager.gd")
-const P=preload("res://scripts/v27/position_data.gd")
-const T=preload("res://scripts/v27/recipe_table_resource.gd")
+const P=preload("res://scripts/research/position_data.gd")
+const T=preload("res://scripts/core/recipe_table_resource.gd")
 const Fixture="user://recipe_manager_test.tres"
 const Split="user://split_recipe_fixture/ingredient_registry.tres"
 const Storage=preload("res://scripts/tools/ingredient_storage.gd")

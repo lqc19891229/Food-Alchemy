@@ -24,7 +24,7 @@
 尚未决定探索的具体玩法形式（遗迹房间、地图、派遣、小游戏、线索拼接、随机掉落等），暂不实现正式风险、计时、战斗或探索经济。优先保留“看得懂的发现线索 → 研发或扫描解锁 → 料理用途”的核心乐趣，不要求真实生物化学学习。扫描和根据资料研究是可能互补的两种获得蓝图的方式。
 
 现有框架：
-- `scripts/v23/sample_data.gd`：鲜活样本、冷冻标本、古生物遗存、数字档案四类样本形式。以前版本的基础蓝图名单不代表当前单格新存档的预装内容。
+- `scripts/research/sample_data.gd`：鲜活样本、冷冻标本、古生物遗存、数字档案四类样本形式。以前版本的基础蓝图名单不代表当前单格新存档的预装内容。
 - `receive_sample(material, source, form, reference)` 接收有效样本；`receive_exploration_sample(material, source, form, reference)` 可供场景层刷新和保存；`scan_sample(material)` 消费待扫描记录并永久解锁蓝图。样本独立于料理库存，不用于直接做菜。
 - 已有样本、蓝图库、扫描、临时资料入口与当前等级限制；正式遗迹玩法未开放。未来奖励接口沿用食材 ID，拒绝无效、重复或无法取得的样本；来源描述不自动等于真实掉落机制。
 
@@ -41,7 +41,7 @@
 
 ## 历史研发参考（不代表现行方案）
 
-- [六边形研发 V0.23](archive/HEX_RESEARCH_V23.md)
-- [组织构建 V0.24](archive/STRUCTURE_RESEARCH_V24.md)
-- [九种基础物质 V0.25](archive/MATERIAL_RESEARCH_V25.md)
-- [V0.27 完整位置合成快照](archive/POSITION_RESEARCH_V27.md)
+- [六边形研发 V0.23](https://github.com/lqc19891229/Food-Alchemy/blob/ff16d751496b6143eefa80c15a0ba2bed468384b/docs/archive/HEX_RESEARCH_V23.md)
+- [组织构建 V0.24](https://github.com/lqc19891229/Food-Alchemy/blob/ff16d751496b6143eefa80c15a0ba2bed468384b/docs/archive/STRUCTURE_RESEARCH_V24.md)
+- [九种基础物质 V0.25](https://github.com/lqc19891229/Food-Alchemy/blob/ff16d751496b6143eefa80c15a0ba2bed468384b/docs/archive/MATERIAL_RESEARCH_V25.md)
+- [V0.27 完整位置合成快照](https://github.com/lqc19891229/Food-Alchemy/blob/ff16d751496b6143eefa80c15a0ba2bed468384b/docs/archive/POSITION_RESEARCH_V27.md)

@@ -20,5 +20,5 @@
 ## 边界
 - 后续食材与正式料理未启用，全部研发和交付后仍停留 Lv.1。
 - 九种基础食材均已绑定独立图片。
-- 原 66 项数据和素材不删除；旧完整配方资源：`data/archives/position_recipes_v027_full.tres`。原料理档案及制作逻辑作为历史设计保留。
+- 原 66 项配方与食材元数据保留为纯文本 JSON（旧图片路径仅作历史记录，不加载）；历史完整配方：`data/archives/position_recipes_v027_full.json`。原料理档案及制作逻辑作为历史设计保留。
 - 当前工作存档：`user://food_alchemy_workshop_v27_stage1.json`。旧存档不自动迁移、不覆盖。

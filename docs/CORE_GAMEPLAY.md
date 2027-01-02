@@ -1,14 +1,14 @@
 # 核心玩法与系统说明
 
-> 本文件整合原 V0.17–V0.23 中仍有效的玩法、操作及技术接口，并以当前 V0.27 单格设计版为准。正式料理和未来探索相关机制区分为“框架已存在，未开放”，而非当前可玩的内容。
+> 本文件整合原 V0.17–V0.23 中仍有效的玩法、操作及技术接口，并以当前 V0.28 单格设计版为准。正式料理和未来探索相关机制区分为“框架已存在，未开放”，而非当前可玩的内容。
 
 ## 1. 当前范围与数据入口
 
-- Godot 4.6，F5 启动 `scenes/position_workshop.tscn`，建议窗口 1360×820。
+- Godot 4.6，F5 启动 `scenes/workshop.tscn`，建议窗口 1360×820。
 - 当前 9 种初级食材、两份训练委托（糖水、标准营养羹），配方见 [单格合成设计](STAGE1_INGREDIENTS.md)。
 - 游戏正式食材数据 `data/ingredients/<id>.tres`：每种食材保存自己的 ID、名称、分类、图片引用和全部位置配方；`data/ingredient_registry.tres` 仅登记有效食材资源和历史 ID 映射。食材数据及相关配方在 [食材管理器](RECIPE_MANAGER.md) 修改。
-- `scripts/v27/position_data.gd`：位置匹配、等级限制、当前开放委托 ID、训练料理、正式委托档案映射。当前上限为 1，结束训练也不解锁第 2 格。
-- 历史 66 项完整位置合成表存于 `data/archives/position_recipes_v027_full.tres`，不进入现行目录。过去 10 道正式料理和 28 条料理路线有代码及素材保留，但不进入当前委托。
+- `scripts/research/position_data.gd`：位置匹配、等级限制、当前开放委托 ID、训练料理、正式委托档案映射。当前上限为 1，结束训练也不解锁第 2 格。
+- 历史 66 项完整位置合成表存于 `data/archives/position_recipes_v027_full.json`，不进入现行目录。过去 10 道正式料理和 28 条料理路线有代码及素材保留，但不进入当前委托。
 
 ## 2. 食材开发
 
@@ -16,7 +16,7 @@
 - 选择物质、放入槽位、执行合成，精确匹配唯一有效配方才成功；清空和撤销可回到之前的排列。
 - 第一次发现食材自动永久解锁蓝图，重复研发不重复计数。遗迹探索未实现，临时文献交接提供物质组成线索。
 - 游戏可保留原有样本数据与扫描接口，但新单格存档没有预装食材蓝图。未来来源玩法详见 [未来计划](FUTURE_PLANS.md)。
-- `scripts/v27/position_model.gd`：研发、蓝图、发现记录、打印机等级和存档。编辑器可设计未来七格配方，不代表游戏已经开放这些槽位。
+- `scripts/research/position_model.gd`：研发、蓝图、发现记录、打印机等级和存档。编辑器可设计未来七格配方，不代表游戏已经开放这些槽位。
 
 ## 3. 工坊、委托与三阶段料理
 
@@ -72,14 +72,14 @@
 
 | 功能 | 主要文件 |
 | --- | --- |
-| 当前数据、委托与研发 | `scripts/v27/position_data.gd`、`position_model.gd`、`position_workshop.gd` |
-| 首页导航与弹窗 | `scripts/v26/navigation_workshop.gd` |
-| 三设备及库存 | `scripts/v18/workflow_model.gd`、`workflow_data.gd` |
-| 工艺前置、材料替代与鉴定 | `scripts/v20/refinement_model.gd`、`refinement_data.gd` |
-| 委托经济 | `scripts/v19/workshop_model.gd` |
-| 图片与工艺状态预览 | `scripts/v21/pixel_assets.gd`、`pixel_workshop.gd` |
-| 调查及实验笔记框架 | `scripts/v22/investigation_model.gd`、`investigation_workshop.gd` |
-| 样本、扫描及蓝图库 | `scripts/v23/sample_model.gd`、`sample_workshop.gd` |
+| 当前数据、委托与研发 | `scripts/research/position_data.gd`、`scripts/research/position_model.gd`、`scripts/workshop/position_workshop.gd` |
+| 首页导航与弹窗 | `scripts/workshop/navigation_workshop.gd` |
+| 三设备及库存 | `scripts/cooking/workflow_model.gd`、`workflow_data.gd` |
+| 工艺前置、材料替代与鉴定 | `scripts/cooking/refinement_model.gd`、`refinement_data.gd` |
+| 委托经济 | `scripts/commissions/workshop_model.gd` |
+| 图片与工艺状态预览 | `scripts/ui/pixel_assets.gd`、`scripts/workshop/pixel_workshop.gd` |
+| 调查及实验笔记框架 | `scripts/commissions/investigation_model.gd`、`scripts/workshop/investigation_workshop.gd` |
+| 样本、扫描及蓝图库 | `scripts/research/sample_model.gd`、`scripts/workshop/sample_workshop.gd` |
 
 基础研发新增或配方修改后，使用独立用户数据测试：
 
@@ -89,4 +89,4 @@ XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_ingredi
 XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_recipe_manager.gd
 ```
 
-历史场景可 F6 独立运行，历史测试保留在 `tests/`，不因为文档整理删除代码、资源、用例或存档。
+旧玩法入口已移除；仍依赖的回归场景位于 `tests/fixtures/`，旧存档不改写。历史完整版本从 Git 恢复。

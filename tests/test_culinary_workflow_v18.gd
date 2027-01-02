@@ -1,7 +1,7 @@
 extends SceneTree
-const Data=preload("res://scripts/v17/culinary_data.gd")
-const Model=preload("res://scripts/v18/workflow_model.gd")
-const Workflow=preload("res://scripts/v18/workflow_data.gd")
+const Data=preload("res://scripts/core/culinary_data.gd")
+const Model=preload("res://scripts/cooking/workflow_model.gd")
+const Workflow=preload("res://scripts/cooking/workflow_data.gd")
 var fails:int=0
 
 func check(ok:bool, msg:String):
@@ -163,7 +163,7 @@ func run():
 	var old_text=FileAccess.get_file_as_string(old_path)
 
 	# UI startup and persistence via isolated XDG user data.
-	var scene=load("res://scenes/culinary_workflow.tscn").instantiate()
+	var scene=load("res://tests/fixtures/culinary_workflow.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.dish_atlas!=null,"atlas resource")
@@ -224,7 +224,7 @@ func run():
 	check(scene.viewing_atlas,"atlas view")
 	root.remove_child(scene)
 	scene.queue_free()
-	var scene2=load("res://scenes/culinary_workflow.tscn").instantiate()
+	var scene2=load("res://tests/fixtures/culinary_workflow.tscn").instantiate()
 	root.add_child(scene2)
 	await process_frame
 	check(scene2.completed.has("mapo") and scene2.completed.has("pork"),"save reload")

@@ -1,7 +1,7 @@
 extends "res://tests/test_refinement_v20.gd"
-const SampleModel=preload("res://scripts/v23/sample_model.gd")
-const Samples=preload("res://scripts/v23/sample_data.gd")
-const Catalog=preload("res://scripts/v17/culinary_data.gd")
+const SampleModel=preload("res://scripts/research/sample_model.gd")
+const Samples=preload("res://scripts/research/sample_data.gd")
+const Catalog=preload("res://scripts/core/culinary_data.gd")
 const SavePath="user://food_alchemy_workshop_v23.json"
 const OldPath="user://food_alchemy_workshop_v22.json"
 
@@ -42,7 +42,7 @@ func run():
 			else:check(false,"route "+a.id)
 	check(routes==28,"all 28 recipes")
 	# Fresh UI: sample intake and scanning work even without active order, then printer blocks locked cards.
-	var scene=load("res://scenes/sample_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/sample_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	scene.open_samples("intake")
@@ -77,7 +77,7 @@ func run():
 	check(scene.model.counts()=={"pepper":1},"reward leaves cooking inventory untouched")
 	scene.queue_free()
 	await process_frame
-	scene=load("res://scenes/sample_workshop.tscn").instantiate()
+	scene=load("res://tests/fixtures/sample_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.unlocked("pepper") and scene.model.sample_pending("salmon") and scene.model.active_order=="mapo" and scene.model.counts()=={"pepper":1},"reload samples and cooking")
@@ -91,7 +91,7 @@ func run():
 	var original:String=JSON.stringify(old)
 	f.store_string(original)
 	f.close()
-	scene=load("res://scenes/sample_workshop.tscn").instantiate()
+	scene=load("res://tests/fixtures/sample_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.unlocked("beef") and scene.model.unlocked("mince") and scene.model.unlocked("paste"),"used materials migration")

@@ -1,9 +1,9 @@
 extends Control
 const Manager=preload("res://scripts/tools/recipe_table_manager.gd")
-const Position=preload("res://scripts/v27/position_data.gd")
-const Board=preload("res://scripts/v27/position_board.gd")
-const Rules=preload("res://scripts/v20/refinement_data.gd")
-const Art=preload("res://scripts/v21/pixel_assets.gd")
+const Position=preload("res://scripts/research/position_data.gd")
+const Board=preload("res://scripts/research/position_board.gd")
+const Rules=preload("res://scripts/cooking/refinement_data.gd")
+const Art=preload("res://scripts/ui/pixel_assets.gd")
 const FONT=preload("res://assets/LabSans.otf")
 const BG=Color("#101b24")
 const PANEL=Color("#1a2932")

@@ -1,6 +1,6 @@
 extends "res://tests/test_refinement_v20.gd"
-const P=preload("res://scripts/v27/position_data.gd")
-const PM=preload("res://scripts/v27/position_model.gd")
+const P=preload("res://scripts/research/position_data.gd")
+const PM=preload("res://scripts/research/position_model.gd")
 const Manager=preload("res://scripts/tools/recipe_table_manager.gd")
 const Save="user://food_alchemy_workshop_v27_stage1.json"
 const Prior="user://food_alchemy_workshop_v27.json"
@@ -17,7 +17,7 @@ func run():
 	var m=PM.new()
 	check(m.blueprints.is_empty() and m.printer_level==1,"new progression begins at level 1")
 	check(m.catalog().size()==9 and P.RECIPES.size()==9,"nine active ingredients")
-	check(preload("res://data/archives/position_recipes_v027_full.tres").recipes.size()==66,"historical data retained")
+	check(JSON.parse_string(FileAccess.get_file_as_string("res://data/archives/position_recipes_v027_full.json")).recipes.size()==66,"historical data retained")
 	check(m.orders().size()==2 and P.archives().size()==2,"only two training orders")
 	check(not m.edit_position(1,"m:mineral") and not m.accept("mapo"),"locked slot and order")
 	check(not m.synthesize().ok and not m.upgrade(),"empty and upgrade rejected")
@@ -70,7 +70,7 @@ func run():
 	check(not manager.update_ingredient("water_new",item.name,item.category,item.display_category,null,"salt_new"),"reject colliding ID")
 	check(not manager.create_ingredient("water","重复水","调味料","基础调味"),"reserve renamed ID")
 	var fixture="user://renamed_ingredients.tres"
-	var resource=preload("res://scripts/v27/recipe_table_resource.gd").new()
+	var resource=preload("res://scripts/core/recipe_table_resource.gd").new()
 	resource.recipes=original_rows
 	check(ResourceSaver.save(resource,fixture)==OK,"rename fixture")
 	manager.source_path=fixture
@@ -105,7 +105,7 @@ func run():
 	var file=FileAccess.open(Save,FileAccess.WRITE)
 	file.store_string(JSON.stringify(saved))
 	file.close()
-	var renamed_scene=load("res://scenes/position_workshop.tscn").instantiate()
+	var renamed_scene=load("res://scenes/workshop.tscn").instantiate()
 	root.add_child(renamed_scene)
 	await process_frame
 	check(renamed_scene.model.unlocked("water_new") and renamed_scene.model.discoveries.has("water_new") and renamed_scene.model.groups[0].materials.has("water_new") and renamed_scene.model.groups[0].name=="新版水","active saved order migrates IDs and names")
@@ -118,7 +118,7 @@ func run():
 	P.activate_catalog()
 	DirAccess.remove_absolute(fixture)
 	DirAccess.remove_absolute(Save)
-	var scene=load("res://scenes/position_workshop.tscn").instantiate()
+	var scene=load("res://scenes/workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	scene.open_lab()
@@ -148,7 +148,7 @@ func run():
 	old_main.store_string(JSON.stringify({"version":27,"credits":91,"active_order":"mapo"}))
 	old_main.close()
 	var prior_bytes:String=FileAccess.get_file_as_string(Prior)
-	scene=load("res://scenes/position_workshop.tscn").instantiate()
+	scene=load("res://scenes/workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.printer_level==1 and scene.model.active_order.is_empty() and not scene.model.unlocked("tofu") and scene.model.credits==120,"redesign starts fresh")

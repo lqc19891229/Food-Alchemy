@@ -1,7 +1,7 @@
 extends SceneTree
-const Model=preload("res://scripts/v20/refinement_model.gd")
-const R=preload("res://scripts/v20/refinement_data.gd")
-const W=preload("res://scripts/v18/workflow_data.gd")
+const Model=preload("res://scripts/cooking/refinement_model.gd")
+const R=preload("res://scripts/cooking/refinement_data.gd")
+const W=preload("res://scripts/cooking/workflow_data.gd")
 var failures:int=0
 
 func check(ok:bool,msg:String):
@@ -93,7 +93,7 @@ func run():
 			check(r.complete and r.score==100,"perfect "+a.id+" "+str(r))
 			check(m.delivery(a,int(m.groups[0].id)).ok,"deliver "+a.id)
 			total+=1
-			var sensory_model=load("res://scripts/v22/investigation_model.gd").new()
+			var sensory_model=load("res://scripts/commissions/investigation_model.gd").new()
 			sensory_model.reputation=10
 			check(sensory_model.accept(a.id),"V22 accept "+a.id)
 			if route(sensory_model,v):
@@ -182,7 +182,7 @@ func run():
 	var f=FileAccess.open(old_path,FileAccess.WRITE)
 	f.store_string(old_text)
 	f.close()
-	var scene=load("res://scenes/refined_workshop.tscn").instantiate()
+	var scene=load("res://tests/fixtures/refined_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check(scene.model.credits==80 and scene.model.feedstock==15 and scene.model.loan==30 and scene.model.active_order=="mapo","V19 migration")
@@ -203,7 +203,7 @@ func run():
 	scene.open_workshop()
 	root.remove_child(scene)
 	scene.queue_free()
-	var scene2=load("res://scenes/refined_workshop.tscn").instantiate()
+	var scene2=load("res://tests/fixtures/refined_workshop.tscn").instantiate()
 	root.add_child(scene2)
 	await process_frame
 	check(scene2.model.groups[0].name=="豆腐丁" and scene2.model.feedstock==15,"V20 resume")

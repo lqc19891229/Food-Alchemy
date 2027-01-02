@@ -1,0 +1,108 @@
+{
+  "recipes": [
+    [
+      "water",
+      "W------",
+      "饮品、汤羹、烹煮"
+    ],
+    [
+      "protein_block",
+      "P------",
+      "营养羹、后续蛋白质食材"
+    ],
+    [
+      "oil",
+      "L------",
+      "煎制、炒制、油炸"
+    ],
+    [
+      "starch",
+      "S------",
+      "营养羹、勾芡、后续主食"
+    ],
+    [
+      "sugar",
+      "G------",
+      "甜味调味"
+    ],
+    [
+      "fiber_block",
+      "F------",
+      "营养羹、后续植物食材"
+    ],
+    [
+      "salt",
+      "M------",
+      "咸味调味、营养羹"
+    ],
+    [
+      "vinegar",
+      "A------",
+      "酸味调味"
+    ],
+    [
+      "msg",
+      "T------",
+      "鲜味调味"
+    ]
+  ],
+  "ingredients": {
+    "fiber_block": {
+      "category": "蔬菜",
+      "display_category": "蔬菜",
+      "name": "纤维块",
+      "former_image_path": "res://assets/ingredients/fiber_block.png"
+    },
+    "msg": {
+      "category": "调味料",
+      "display_category": "特色调味",
+      "name": "味精",
+      "former_image_path": "res://assets/ingredients/msg.png"
+    },
+    "oil": {
+      "category": "调味料",
+      "display_category": "油脂",
+      "name": "食用油",
+      "former_image_path": "res://assets/ingredients/oil.png"
+    },
+    "protein_block": {
+      "category": "豆类",
+      "display_category": "豆类",
+      "name": "蛋白质块",
+      "former_image_path": "res://assets/ingredients/protein_block.png"
+    },
+    "salt": {
+      "category": "调味料",
+      "display_category": "基础调味",
+      "name": "盐",
+      "former_image_path": "res://assets/ingredients/salt.png"
+    },
+    "starch": {
+      "category": "谷物",
+      "display_category": "谷物",
+      "name": "淀粉",
+      "former_image_path": "res://assets/ingredients/starch.png"
+    },
+    "sugar": {
+      "category": "调味料",
+      "display_category": "基础调味",
+      "name": "糖",
+      "former_image_path": "res://assets/ingredients/sugar.png"
+    },
+    "vinegar": {
+      "category": "调味料",
+      "display_category": "基础调味",
+      "name": "醋",
+      "former_image_path": "res://assets/ingredients/vinegar.png"
+    },
+    "water": {
+      "category": "调味料",
+      "display_category": "基础调味",
+      "name": "水",
+      "former_image_path": "res://assets/ingredients/water.png"
+    }
+  },
+  "id_redirects": {
+    "citric": "vinegar"
+  }
+}
