@@ -15,7 +15,7 @@ func _initialize():call_deferred("run")
 func run():
 	var hash:String=FileAccess.get_sha256(P.TABLE_PATH)
 	var m=M.new()
-	check(m.open() and m.ingredients.size()==66,"catalog load")
+	check(m.open() and m.ingredients.size()==9,"catalog load")
 	P.activate_catalog()
 	var linked:int=0
 	for id in m.ingredients:
@@ -26,11 +26,14 @@ func run():
 		linked+=1
 		check(not icon is AtlasTexture and icon.resource_path==Art.INGREDIENT_DIRECTORY+id+".png" and icon.get_size()==Vector2(126,126),"independent binding "+id)
 		check(Art.ingredient(id).resource_path==icon.resource_path,"runtime binding "+id)
-	check(linked==56,"all 56 independent sprites bound")
+	check(linked==4,"four available independent sprites bound")
 	var resource=T.new()
 	resource.recipes=m.rows.duplicate(true)
+	resource.catalog_initialized=true
+	resource.ingredients=m.ingredients.duplicate(true)
 	check(ResourceSaver.save(resource,Fixture)==OK and m.open(Fixture),"fixture")
 	var image:Texture2D=load("res://assets/pixel/workshop.png")
+	check(m.delete_ingredient("citric") and m.delete_ingredient("msg"),"free unused test patterns")
 	check(m.create_ingredient("new_food","新食材","蔬菜","蔬菜",image),"new ingredient")
 	check(m.filter_rows("新食材",[],0).size()==1 and m.get_row("new_food").is_empty(),"ingredient without recipe")
 	check(m.new_recipe("new_food","A------","测试用途") and m.new_recipe("new_food","T------","替代配方"),"multiple recipes")
@@ -79,6 +82,9 @@ func run():
 	ui.refresh_property_image()
 	check(ui.property_preview.texture==null,"UI clears image without fallback")
 	ui.property_dialog.hide()
+	ui.manager.delete_ingredient("citric")
+	ui.manager.delete_ingredient("msg")
+	ui.refresh_all()
 	ui.open_properties("new")
 	ui.property_id.text="ui_food"
 	ui.property_name.text="界面食材"
@@ -88,7 +94,7 @@ func run():
 	check(ui.manager.ingredients.has("ui_food") and ui.selected_id=="ui_food" and ui.selected_preview.texture!=null,"UI create and select resource")
 	ui.add_recipe()
 	ui.apply_pattern("T------")
-	check(ui.manager.recipe_indices("ui_food").size()==2 and ui.tree.get_root().get_child_count()==67,"UI alternatives belong to one ingredient row")
+	check(ui.manager.recipe_indices("ui_food").size()==2 and ui.tree.get_root().get_child_count()==8,"UI alternatives belong to one ingredient row")
 	ui.request_remove("recipe")
 	ui.confirm_remove()
 	ui.remove_dialog.hide()

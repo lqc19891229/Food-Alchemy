@@ -3,16 +3,17 @@ const Position=preload("res://scripts/v27/position_data.gd")
 const V27Model=preload("res://scripts/v27/position_model.gd")
 const V27Board=preload("res://scripts/v27/position_board.gd")
 const SAVE_V27="user://food_alchemy_workshop_v27.json"
+const SAVE_STAGE1="user://food_alchemy_workshop_v27_stage1.json"
 var clue_id:String="water"
 var position_feedback:String=""
 var lab_grid:Control
 
 func new_workshop_model():return V27Model.new()
-func workshop_version_label()->String:return "V0.27"
-func workshop_save_path()->String:return SAVE_V27
+func workshop_version_label()->String:return "V0.27 · 单格设计版"
+func workshop_save_path()->String:return SAVE_STAGE1
 func workshop_save_version()->int:return 27
-func workshop_migration_path()->String:return SAVE_V25 if FileAccess.file_exists(SAVE_V25) else super.workshop_migration_path()
-func workshop_migration_version()->int:return 25 if FileAccess.file_exists(SAVE_V25) else super.workshop_migration_version()
+func workshop_migration_path()->String:return ""
+func workshop_migration_version()->int:return 27
 func workshop_archives()->Array:
 	Position.activate_catalog()
 	return Position.archives()
@@ -21,6 +22,14 @@ func load_workshop_extra(s:Dictionary):
 	if int(s.get("version",0))!=27:model.migrate_progress(str(s.get("active_order","")))
 
 func load_state():
+	# The redesign uses a fresh save without importing or overwriting old progress.
+	if not FileAccess.file_exists(workshop_save_path()):
+		archives=workshop_archives()
+		model=new_workshop_model()
+		device=Workflow.PRINTER
+		model.select_station(device)
+		status="单格研发工坊已就绪。先发现基础食材，再完成训练委托。"
+		return
 	super.load_state()
 	for record in [recipes,model.groups,model.events,model.undo_stack]:
 		Position.migrate_materials(record)
@@ -43,7 +52,7 @@ func render_home():
 	super.render_home()
 	var nav:Node=root.find_child("WorkshopNavigation",true,false)
 	if is_instance_valid(nav):
-		var label=make_label(nav,"打印机 Lv.%d / 7\n%s"%[model.printer_level,Position.STAGES[model.printer_level-1]],16,GOLD)
+		var label=make_label(nav,"打印机 Lv.%d / %d\n%s"%[model.printer_level,Position.ACTIVE_MAX_LEVEL,Position.STAGES[model.printer_level-1]],16,GOLD)
 		nav.move_child(label,1)
 
 func edit_slot(slot:int,erase:bool=false):
@@ -99,7 +108,7 @@ func render_lab():
 	var header=HBoxContainer.new()
 	root.add_child(header)
 	make_label(header,"食物炼金术 / 食材开发",23,GOLD).size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	make_label(header,"打印机 Lv.%d / 7 · 发现 %d / %d"%[model.printer_level,model.discoveries.size(),model.catalog().size()],16,GREEN)
+	make_label(header,"打印机 Lv.%d / %d · 发现 %d / %d"%[model.printer_level,Position.ACTIVE_MAX_LEVEL,model.discoveries.size(),model.catalog().size()],16,GREEN)
 	btn(header,"返回",close_lab)
 	line(root)
 	var body=HBoxContainer.new()
@@ -149,10 +158,15 @@ func render_lab():
 		make_label(left,"料理用途："+str(r[2]),14,MUTED)
 	line(left)
 	make_label(left,"成长阶段 · "+Position.STAGES[model.printer_level-1],19,GOLD)
-	if model.printer_level<7:
+	if model.printer_level<Position.ACTIVE_MAX_LEVEL:
 		make_label(left,"本级发现 %d / %d\n%s：%s"%[model.discovery_count(),Position.TARGETS[model.printer_level-1],"训练委托" if model.printer_level<=3 else "正式委托","已完成" if model.stage_delivery() else "待完成"],15,INK)
 		btn(left,"升级打印机",upgrade_printer,model.can_upgrade()).name="UpgradePrinter"
-	else:make_label(left,"已开放全部格位",15,GREEN)
+	else:
+		var target:int=0
+		for id in model.catalog():
+			if Position.level_for(id)==model.printer_level:target+=1
+		make_label(left,"单格研发 %d / %d"%[model.discovery_count(),target],15,GREEN)
+		make_label(left,"后续格位暂未开放，将随食材设计扩展。",14,MUTED)
 	make_label(center,"位置合成矩阵",22,GOLD)
 	make_label(center,"点击槽位放置 · 再次点击同种物质移除 · 右键清除",13,MUTED)
 	lab_grid=V27Board.new()
@@ -179,7 +193,7 @@ func render_lab():
 	btn(right,"擦除工具",pick_module.bind(""))
 	make_label(right,"当前："+(Position.label(chosen_tile) if chosen_tile!="" else "擦除"),15,GREEN)
 	line(right)
-	make_label(right,"九种物质可重复使用，格位没有固定类型。配方只认编号与物质，不要求连接中心。",14,MUTED)
+	make_label(right,"当前只开放中心 1 号位。九种基础物质分别可合成一种初级食材，后续格位待设计。",14,MUTED)
 	make_label(root,status,14,GOLD)
 
 func order_lock_reason(id:String)->String:
@@ -201,3 +215,10 @@ func render_collection(parent:VBoxContainer,intake:bool):
 		btn(parent,"前往食材开发",open_lab)
 		return
 	super.render_collection(parent,false)
+
+
+func render_atlas():
+	if atlas_archives().is_empty():
+		make_label(root,"正式美食档案将在下一阶段重新设计。当前可完成单格基础食材研发与训练委托。",19,MUTED)
+		return
+	super.render_atlas()

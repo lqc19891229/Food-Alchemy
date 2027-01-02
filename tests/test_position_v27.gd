@@ -2,7 +2,8 @@ extends "res://tests/test_refinement_v20.gd"
 const P=preload("res://scripts/v27/position_data.gd")
 const PM=preload("res://scripts/v27/position_model.gd")
 const Manager=preload("res://scripts/tools/recipe_table_manager.gd")
-const Save="user://food_alchemy_workshop_v27.json"
+const Save="user://food_alchemy_workshop_v27_stage1.json"
+const Prior="user://food_alchemy_workshop_v27.json"
 const Old="user://food_alchemy_workshop_v25.json"
 
 func discover(m,id:String)->bool:
@@ -15,7 +16,9 @@ func discover(m,id:String)->bool:
 func run():
 	var m=PM.new()
 	check(m.blueprints.is_empty() and m.printer_level==1,"new progression begins at level 1")
-	check(m.catalog().size()==66 and P.RECIPES.size()==66,"catalog count")
+	check(m.catalog().size()==9 and P.RECIPES.size()==9,"nine active ingredients")
+	check(preload("res://data/archives/position_recipes_v027_full.tres").recipes.size()==66,"historical data retained")
+	check(m.orders().size()==2 and P.archives().size()==2,"only two training orders")
 	check(not m.edit_position(1,"m:mineral") and not m.accept("mapo"),"locked slot and order")
 	check(not m.synthesize().ok and not m.upgrade(),"empty and upgrade rejected")
 	var seen:Dictionary={}
@@ -24,33 +27,26 @@ func run():
 		check(not seen.has(r[1]) and m.catalog().has(r[0]),"unique valid pattern "+r[0])
 		seen[r[1]]=true
 		counts[P.level_for(r[0])-1]+=1
-	check(counts==[7,6,14,14,11,8,6],"distribution")
-	var training:Array=P.training_archives()
-	var all:Array=R.archives()+training
-	for lv in range(1,8):
-		check(m.printer_level==lv,"level reached")
-		for r in P.RECIPES:
-			if P.level_for(r[0])==lv:check(discover(m,r[0]),"discover "+r[0])
-		if lv==7:break
-		var order:String=["train_sugar","train_drink","train_rice","fruit_yogurt","sushi","pork"][lv-1]
-		check(not m.can_upgrade(),"delivery required")
-		var archive:Dictionary=all.filter(func(a):return a.id==order)[0]
-		check(m.accept(order),"accept "+order)
-		m.feedstock=32
-		check(route(m,archive.variants[0]),"train and progress "+order)
-		check(m.delivery(archive,int(m.groups[0].id)).ok,"real delivery "+order)
-		check(m.can_upgrade() and m.upgrade(),"upgrade "+str(lv))
-	check(m.discoveries.size()==66 and m.blueprints.size()==66,"all recipes discovered")
+	check(counts==[9,0,0,0,0,0,0],"one active slot for all nine modules")
+	var all:Array=P.archives()
+	for r in P.RECIPES:check(discover(m,r[0]),"discover "+r[0])
+	check(m.discoveries.size()==9 and m.blueprints.size()==9,"all nine discovered")
+	for a in all:
+		check(m.accept(a.id),"accept "+a.id)
+		check(route(m,a.variants[0]),"complete "+a.id)
+		check(m.delivery(a,int(m.groups[0].id)).ok,"real delivery "+a.id)
+	check(not m.can_upgrade() and not m.upgrade(),"stage cap after both deliveries")
+	check(not m.edit_position(1,"m:mineral") and not m.catalog().has("tofu"),"later ingredients and slots absent")
 	var state:Dictionary=m.research_state()
 	var restored=PM.new()
 	restored.load_sample_state(m.sample_state())
 	restored.load_research_state(state)
-	check(restored.printer_level==7 and restored.discoveries.size()==66 and restored.position_board==m.position_board,"state round trip")
+	check(restored.printer_level==1 and restored.discoveries.size()==9 and restored.position_board==m.position_board,"state round trip")
 	var routes:int=0
 	for a in all:
 		for v in a.variants:
 			var model=PM.new()
-			model.printer_level=7
+			model.printer_level=1
 			for id in v.food+v.season:check(discover(model,id),"discover for route "+id)
 			check(model.accept(a.id),"route accept "+a.id)
 			if route(model,v):
@@ -58,18 +54,18 @@ func run():
 				check(model.delivery(a,int(model.groups[0].id)).ok,"deliver "+a.id)
 				routes+=1
 			else:check(false,"route "+a.id)
-	check(routes==38,"all 28 historical and 10 training routes")
+	check(routes==2,"both active training routes")
 	# Edit IDs used in recipes, substitutes, process checks, and previous saves.
 	var manager=Manager.new()
 	check(manager.open(),"open ingredient manager for rename")
 	var original_rows:Array=P.RECIPES
 	var original_items:Dictionary=P.INGREDIENTS
 	var original_redirects:Dictionary=P.ID_REDIRECTS
-	for id in ["water","flour","oil","olive","salt","cod","beef","tofu","rice","milk"]:
+	for id in ["water","oil","salt","sugar","msg"]:
 		var item:Dictionary=manager.ingredients[id]
 		check(manager.update_ingredient(id,"新版"+item.name,item.category,item.display_category,item.image,id+"_new"),"rename "+id)
 	check(manager.validate().ok and manager.validate().warnings.is_empty(),"renamed ingredients do not break progression")
-	check(manager.undo() and manager.ingredients.has("milk") and manager.redo() and manager.ingredients.has("milk_new"),"rename undo and redo")
+	check(manager.undo() and manager.ingredients.has("msg") and manager.redo() and manager.ingredients.has("msg_new"),"rename undo and redo")
 	var item:Dictionary=manager.ingredients.water_new
 	check(not manager.update_ingredient("water_new",item.name,item.category,item.display_category,null,"salt_new"),"reject colliding ID")
 	check(not manager.create_ingredient("water","重复水","调味料","基础调味"),"reserve renamed ID")
@@ -97,14 +93,14 @@ func run():
 	for a in P.archives():
 		for v in a.variants:
 			var model=PM.new()
-			model.printer_level=7
+			model.printer_level=1
 			for id in v.food+v.season:check(discover(model,id),"discover renamed "+id)
 			check(model.accept(a.id),"renamed route accept "+a.id)
 			if route(model,v):
 				check(model.evaluate_sample(a,int(model.groups[0].id)).complete,"renamed complete "+a.id)
 				renamed_routes+=1
 			else:check(false,"renamed route "+a.id)
-	check(renamed_routes==38,"all 38 routes with renamed IDs")
+	check(renamed_routes==2,"both training routes with renamed IDs")
 	var saved={"version":27,"active_order":"train_sugar","groups":[{"id":1,"materials":{"water":1},"name":"水","op":"未加工","station":"printer","history":[]}],"events":[],"undo_stack":[{"groups":[{"id":1,"materials":{"water":1},"name":"水","op":"未加工","station":"printer","history":[]}],"events":[],"next_id":2}],"next_id":2,"sample_collection":{"blueprints":{"water":{"origin":"old save"}}},"research":{"schema":27,"level":1,"discoveries":{"water":true}}}
 	var file=FileAccess.open(Save,FileAccess.WRITE)
 	file.store_string(JSON.stringify(saved))
@@ -147,12 +143,18 @@ func run():
 	var f=FileAccess.open(Old,FileAccess.WRITE)
 	f.store_string(JSON.stringify(legacy))
 	f.close()
+	var old_bytes:String=FileAccess.get_file_as_string(Old)
+	var old_main=FileAccess.open(Prior,FileAccess.WRITE)
+	old_main.store_string(JSON.stringify({"version":27,"credits":91,"active_order":"mapo"}))
+	old_main.close()
+	var prior_bytes:String=FileAccess.get_file_as_string(Prior)
 	scene=load("res://scenes/position_workshop.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	check(scene.model.printer_level==7 and scene.model.active_order=="mapo" and scene.model.unlocked("tofu") and scene.model.credits==91,"V25 migration")
-	check(scene.model.migrated_layout.schema==25,"old layout archived")
+	check(scene.model.printer_level==1 and scene.model.active_order.is_empty() and not scene.model.unlocked("tofu") and scene.model.credits==120,"redesign starts fresh")
+	scene.save_state()
+	check(FileAccess.get_file_as_string(Old)==old_bytes and FileAccess.get_file_as_string(Prior)==prior_bytes,"older saves untouched")
 	scene.queue_free()
 	await process_frame
-	print("V27: 66 position recipes; ",routes," cooking routes; failures: ",failures)
+	print("V27 stage 1: 9 position recipes; ",routes," cooking routes; failures: ",failures)
 	quit(failures)

@@ -93,6 +93,7 @@ func art_rect(parent:Node,tex:Texture2D,w:int,h:int)->TextureRect:
 	return r
 
 func picture(parent:Node,i:int,height:int):
+	if i>=0 and i<archives.size() and archives[i].get("training",false):return
 	var tex:Texture2D=Art.dish(i)
 	if tex==null:
 		if i>=10 and i<archives.size():
@@ -115,7 +116,7 @@ func ready_card(parent:Node,g:Dictionary,extent:int=64,confirmed:bool=false,show
 	vb.add_theme_constant_override("separation",3)
 	parent.add_child(vb)
 	var state_tex:Texture2D=Art.state(g)
-	if confirmed:state_tex=Art.dish(index)
+	if confirmed and not current().get("training",false):state_tex=Art.dish(index)
 	if state_tex!=null:
 		art_rect(vb,state_tex,extent,extent)
 	else:
@@ -275,7 +276,7 @@ func render_report(parent:VBoxContainer):
 	report_panel.add_theme_stylebox_override("panel",panel_style(PIX_BG,PIX_TEAL if report.get("complete",false) else PIX_BORDER,8))
 	parent.add_child(report_panel)
 	var body=box(report_panel)
-	if report.get("complete",false) and confirmed_sample>=0:
+	if report.get("complete",false) and confirmed_sample>=0 and not current().get("training",false):
 		var art=art_rect(body,Art.dish(index),0,120)
 		art.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	super.render_report(body)

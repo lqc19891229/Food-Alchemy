@@ -572,7 +572,7 @@ func show_audit():
 		lines.append("\n游戏进度警告（确认后允许保存）：")
 		for warning in check.warnings:lines.append("• "+warning)
 	if not check.notes.is_empty():
-		lines.append("\n部分替代路线较晚开放（仅供参考）：")
+		lines.append("\n后续设计阶段和替代路线（仅供参考）：")
 		for note in check.notes:lines.append("• "+note)
 	diagnostics.text="\n".join(lines)
 	diagnostics.modulate=RED if not check.ok else (GOLD if not check.warnings.is_empty() else GREEN)

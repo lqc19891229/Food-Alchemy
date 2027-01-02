@@ -46,6 +46,9 @@ static func catalog()->Dictionary:
 		out[id]=[item.name,item.category]
 	return out
 
+# Only the single-slot design is playable while later recipes are redesigned.
+const ACTIVE_MAX_LEVEL:int=1
+const ACTIVE_ORDER_IDS=["train_sugar","train_nutrition"]
 const STAGES=["启蒙打印","位置探索","主食与基础加工","天然食材","地域食材","动物食材","高级美食"]
 const TARGETS=[4,3,5,5,4,3,0]
 const FORMAL={"fruit_yogurt":4,"icecream_cup":4,"hummus":5,"sushi":5,"dumpling":6,"pork":6,"fish_chips":6,"mapo":7,"burger":7,"taco":7}
@@ -87,18 +90,21 @@ static func match_board(board:Array)->String:
 		if ingredients().has(r[0]) and board==pattern_board(r[1]):return r[0]
 	return ""
 static func order_level(id:String)->int:
-	if FORMAL.has(id):return FORMAL[id]
+	if not id in ACTIVE_ORDER_IDS:return 0
+	if FORMAL.has(id):return FORMAL[id] if FORMAL[id]<=ACTIVE_MAX_LEVEL else 0
 	for t in TRAINING:
-		if t[0]==id:return t[2]
+		if t[0]==id:return t[2] if t[2]<=ACTIVE_MAX_LEVEL else 0
 	return 0
 static func training_orders()->Array:
 	var out:Array=[]
 	for t in TRAINING:
+		if order_level(t[0])==0:continue
 		out.append({"id":t[0],"title":t[1],"customer":"工坊训练终端","type":"训练委托","dialogue":"根据训练档案制作："+t[1]+"。","reward":40,"rep":0,"unlock":0})
 	return out
 static func training_archives()->Array:
 	var out:Array=[]
 	for t in TRAINING:
+		if order_level(t[0])==0:continue
 		var chain:Array=[]
 		var details:Array[String]=[]
 		for s in t[4]:
@@ -132,8 +138,11 @@ static func remap_archives(archives:Array,redirects:Dictionary)->Array:
 			if v.has("early_season"):
 				for op in v.early_season:v.early_season[op]=remap_ids(v.early_season[op],redirects)
 	return out
+static func source_archives()->Array:
+	var formal:Array=Rules.archives().filter(func(a):return order_level(a.id)>0)
+	return formal+training_archives()
 static func archives()->Array:
-	return remap_archives(Rules.archives()+training_archives(),ID_REDIRECTS)
+	return remap_archives(source_archives(),ID_REDIRECTS)
 
 # Old saved inventory, undo snapshots and completed recipe logs use historical keys.
 static func migrate_materials(value:Variant):

@@ -1,0 +1,201 @@
+[gd_resource type="Resource" load_steps=58 format=3]
+
+[ext_resource type="Script" path="res://scripts/v27/recipe_table_resource.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/ingredients/rice.png" id="img_rice"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/flour.png" id="img_flour"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/dough.png" id="img_dough"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/wrapper.png" id="img_wrapper"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/corn.png" id="img_corn"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/breadcrumbs.png" id="img_breadcrumbs"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/granola.png" id="img_granola"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/pork.png" id="img_pork"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/mince.png" id="img_mince"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/beef.png" id="img_beef"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/beefmince.png" id="img_beefmince"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/chicken.png" id="img_chicken"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/belly.png" id="img_belly"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/salmon.png" id="img_salmon"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/cod.png" id="img_cod"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/shrimp.png" id="img_shrimp"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/tofu.png" id="img_tofu"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/chickpea.png" id="img_chickpea"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/tahini.png" id="img_tahini"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/egg.png" id="img_egg"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/milk.png" id="img_milk"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/cream.png" id="img_cream"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/cheese.png" id="img_cheese"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/yogurt.png" id="img_yogurt"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/cabbage.png" id="img_cabbage"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/lettuce.png" id="img_lettuce"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/potato.png" id="img_potato"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/onion.png" id="img_onion"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/garlic.png" id="img_garlic"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/scallion.png" id="img_scallion"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/tomato.png" id="img_tomato"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/ginger.png" id="img_ginger"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/mushroom.png" id="img_mushroom"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/apple.png" id="img_apple"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/mango.png" id="img_mango"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/berry.png" id="img_berry"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/lemon.png" id="img_lemon"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/lime.png" id="img_lime"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/salt.png" id="img_salt"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/sugar.png" id="img_sugar"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/soy.png" id="img_soy"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/darksoy.png" id="img_darksoy"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/vinegar.png" id="img_vinegar"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/oil.png" id="img_oil"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/olive.png" id="img_olive"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/chili.png" id="img_chili"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/pepper.png" id="img_pepper"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/paste.png" id="img_paste"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/wine.png" id="img_wine"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/broth.png" id="img_broth"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/water.png" id="img_water"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/mustard.png" id="img_mustard"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/ketchup.png" id="img_ketchup"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/tartar.png" id="img_tartar"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/blackpepper.png" id="img_blackpepper"]
+[ext_resource type="Texture2D" path="res://assets/ingredients/yeast.png" id="img_yeast"]
+
+[resource]
+script = ExtResource("1")
+recipes = [
+	["water", "W------", "糖水、营养羹；现有料理的用水"],
+	["protein_block", "P------", "营养羹"],
+	["oil", "L------", "炸鱼薯条、红烧肉、麻婆豆腐、汉堡、塔可"],
+	["starch", "S------", "营养羹；后续勾芡"],
+	["sugar", "G------", "糖水、红烧肉、芒果冰淇淋杯"],
+	["fiber_block", "F------", "营养羹"],
+	["salt", "M------", "炸鱼薯条、鹰嘴豆泥、汉堡、塔可"],
+	["ice", "-W-----", "酸甜冰饮"],
+	["alkali", "-M-----", "碱水面（食用碱）"],
+	["vinegar", "WA-----", "鲑鱼寿司；酸甜冰饮可选"],
+	["syrup", "WG-----", "酸甜冰饮"],
+	["flour", "SP-----", "炸鱼薯条、饺子皮、碱水面、汉堡面团"],
+	["broth", "PW-----", "麻婆豆腐可选；营养羹调味"],
+	["coagulant", "--M----", "豆腐加工备用路径（食用凝固剂）"],
+	["msg", "--T----", "营养羹、麻婆豆腐可选鲜味调料（拟新增）"],
+	["citric", "--A----", "酸甜冰饮可选酸味"],
+	["rice", "SSP----", "鲑鱼寿司、白米饭"],
+	["dough", "SWP----", "汉堡"],
+	["wrapper", "SPS----", "饺子"],
+	["corn", "SWS----", "牛肉塔可"],
+	["milk", "WPL----", "芒果冰淇淋杯、水果酸奶杯发酵路线"],
+	["egg", "PWL----", "冰淇淋杯可选扩展；蒸蛋（拟新增）"],
+	["yeast", "SPT----", "水果酸奶杯发酵路线"],
+	["soybean", "PFL----", "豆腐加工备用路径"],
+	["olive", "L-T----", "鹰嘴豆泥"],
+	["potato", "SWF----", "炸鱼薯条"],
+	["scallion", "FWT----", "麻婆豆腐、红烧肉、饺子可选"],
+	["apple", "WGFA---", "水果酸奶杯"],
+	["berry", "WGAF---", "水果酸奶杯"],
+	["mango", "WWGF---", "芒果冰淇淋杯"],
+	["cream", "WPLL---", "芒果冰淇淋杯"],
+	["yogurt", "WPLA---", "水果酸奶杯"],
+	["onion", "FWGT---", "牛肉塔可"],
+	["garlic", "FWTG---", "鹰嘴豆泥、麻婆豆腐可选"],
+	["cabbage", "FWWG---", "饺子"],
+	["lettuce", "WFWF---", "汉堡"],
+	["tomato", "WFGA---", "汉堡、塔可可选"],
+	["lemon", "WAFA---", "鹰嘴豆泥"],
+	["lime", "WAAF---", "牛肉塔可"],
+	["mushroom", "FWPT---", "菌菇汤（拟新增）；后续料理"],
+	["ginger", "FTWG---", "饺子、红烧肉可选"],
+	["chickpea", "PSFPW--", "鹰嘴豆泥"],
+	["tahini", "LFPPT--", "鹰嘴豆泥"],
+	["salmon", "WPLPW--", "鲑鱼寿司"],
+	["tofu", "PWFPM--", "麻婆豆腐"],
+	["cheese", "PLWAM--", "汉堡"],
+	["soy", "WPMFT--", "饺子、红烧肉；麻婆豆腐可选"],
+	["chili", "FTWGT--", "牛肉塔可；麻婆豆腐可选"],
+	["pepper", "FTFLT--", "麻婆豆腐"],
+	["wine", "WGSAT--", "红烧肉可选"],
+	["granola", "SSFLG--", "水果酸奶杯可选"],
+	["breadcrumbs", "SSPFS--", "炸鱼裹粉扩展（拟新增替代，现有路线用面粉）"],
+	["cod", "WPWPML-", "炸鱼薯条"],
+	["pork", "PWPLLT-", "饺子馅加工、红烧肉以外的肉类料理"],
+	["mince", "PWPLTL-", "饺子、麻婆豆腐"],
+	["belly", "PLLWPL-", "红烧肉"],
+	["darksoy", "WPMFTG-", "红烧肉可选"],
+	["mustard", "FTWPAT-", "鲑鱼寿司可选"],
+	["chicken", "PWPWLT-", "鸡肉料理扩展（拟新增煎鸡肉）"],
+	["shrimp", "WPMPWT-", "虾仁料理扩展（拟新增盐水虾）"],
+	["beef", "PWPLTML", "汉堡、牛肉塔可、饺子、麻婆豆腐"],
+	["beefmince", "PWPTLML", "汉堡、饺子、麻婆豆腐"],
+	["paste", "PTFMWLT", "麻婆豆腐"],
+	["ketchup", "WFGAAGT", "汉堡可选"],
+	["tartar", "WPLAFMT", "炸鱼薯条可选"],
+	["blackpepper", "FTLFT-T", "汉堡可选"],
+]
+
+catalog_initialized = true
+ingredients = {
+"rice": {"name": "大米", "category": "谷物", "display_category": "谷物", "image": ExtResource("img_rice")},
+"flour": {"name": "面粉", "category": "谷物", "display_category": "谷物", "image": ExtResource("img_flour")},
+"dough": {"name": "小麦面团", "category": "谷物", "display_category": "便捷半成品", "image": ExtResource("img_dough")},
+"wrapper": {"name": "饺子皮", "category": "谷物", "display_category": "便捷半成品", "image": ExtResource("img_wrapper")},
+"corn": {"name": "玉米面团", "category": "谷物", "display_category": "便捷半成品", "image": ExtResource("img_corn")},
+"breadcrumbs": {"name": "面包糠", "category": "谷物", "display_category": "便捷半成品", "image": ExtResource("img_breadcrumbs")},
+"granola": {"name": "烘焙燕麦", "category": "谷物", "display_category": "便捷半成品", "image": ExtResource("img_granola")},
+"pork": {"name": "猪肉", "category": "肉类", "display_category": "肉类", "image": ExtResource("img_pork")},
+"mince": {"name": "猪肉糜", "category": "肉类", "display_category": "便捷半成品", "image": ExtResource("img_mince")},
+"beef": {"name": "牛肉", "category": "肉类", "display_category": "肉类", "image": ExtResource("img_beef")},
+"beefmince": {"name": "牛肉糜", "category": "肉类", "display_category": "便捷半成品", "image": ExtResource("img_beefmince")},
+"chicken": {"name": "鸡肉", "category": "肉类", "display_category": "肉类", "image": ExtResource("img_chicken")},
+"belly": {"name": "五花肉", "category": "肉类", "display_category": "肉类", "image": ExtResource("img_belly")},
+"salmon": {"name": "鲑鱼", "category": "水产", "display_category": "水产", "image": ExtResource("img_salmon")},
+"cod": {"name": "鳕鱼", "category": "水产", "display_category": "水产", "image": ExtResource("img_cod")},
+"shrimp": {"name": "虾仁", "category": "水产", "display_category": "水产", "image": ExtResource("img_shrimp")},
+"tofu": {"name": "豆腐", "category": "豆类", "display_category": "豆类", "image": ExtResource("img_tofu")},
+"chickpea": {"name": "鹰嘴豆", "category": "豆类", "display_category": "豆类", "image": ExtResource("img_chickpea")},
+"tahini": {"name": "芝麻酱", "category": "豆类", "display_category": "特色调味", "image": ExtResource("img_tahini")},
+"egg": {"name": "鸡蛋", "category": "蛋乳", "display_category": "蛋乳", "image": ExtResource("img_egg")},
+"milk": {"name": "牛奶", "category": "蛋乳", "display_category": "蛋乳", "image": ExtResource("img_milk")},
+"cream": {"name": "奶油", "category": "蛋乳", "display_category": "蛋乳", "image": ExtResource("img_cream")},
+"cheese": {"name": "芝士", "category": "蛋乳", "display_category": "蛋乳", "image": ExtResource("img_cheese")},
+"yogurt": {"name": "原味酸奶", "category": "蛋乳", "display_category": "便捷半成品", "image": ExtResource("img_yogurt")},
+"cabbage": {"name": "白菜", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_cabbage")},
+"lettuce": {"name": "生菜", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_lettuce")},
+"potato": {"name": "马铃薯", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_potato")},
+"onion": {"name": "洋葱", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_onion")},
+"garlic": {"name": "大蒜", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_garlic")},
+"scallion": {"name": "葱", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_scallion")},
+"tomato": {"name": "番茄", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_tomato")},
+"ginger": {"name": "姜", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_ginger")},
+"mushroom": {"name": "香菇", "category": "蔬菜", "display_category": "蔬菜", "image": ExtResource("img_mushroom")},
+"apple": {"name": "苹果", "category": "水果", "display_category": "水果", "image": ExtResource("img_apple")},
+"mango": {"name": "芒果", "category": "水果", "display_category": "水果", "image": ExtResource("img_mango")},
+"berry": {"name": "莓果", "category": "水果", "display_category": "水果", "image": ExtResource("img_berry")},
+"lemon": {"name": "柠檬", "category": "水果", "display_category": "水果", "image": ExtResource("img_lemon")},
+"lime": {"name": "青柠", "category": "水果", "display_category": "水果", "image": ExtResource("img_lime")},
+"salt": {"name": "盐", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_salt")},
+"sugar": {"name": "糖", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_sugar")},
+"soy": {"name": "酱油", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_soy")},
+"darksoy": {"name": "老抽", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_darksoy")},
+"vinegar": {"name": "醋", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_vinegar")},
+"oil": {"name": "食用油", "category": "调味料", "display_category": "油脂", "image": ExtResource("img_oil")},
+"olive": {"name": "橄榄油", "category": "调味料", "display_category": "油脂", "image": ExtResource("img_olive")},
+"chili": {"name": "辣椒", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_chili")},
+"pepper": {"name": "花椒", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_pepper")},
+"paste": {"name": "豆瓣酱", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_paste")},
+"wine": {"name": "料酒", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_wine")},
+"broth": {"name": "高汤", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_broth")},
+"water": {"name": "水", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_water")},
+"mustard": {"name": "芥末", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_mustard")},
+"ketchup": {"name": "番茄酱", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_ketchup")},
+"tartar": {"name": "塔塔酱", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_tartar")},
+"blackpepper": {"name": "黑胡椒", "category": "调味料", "display_category": "特色调味", "image": ExtResource("img_blackpepper")},
+"yeast": {"name": "发酵菌种", "category": "调味料", "display_category": "基础调味", "image": ExtResource("img_yeast")},
+"protein_block": {"name": "蛋白质块", "category": "豆类", "display_category": "豆类", "image": null},
+"starch": {"name": "淀粉粉末", "category": "谷物", "display_category": "谷物", "image": null},
+"fiber_block": {"name": "纤维块", "category": "蔬菜", "display_category": "蔬菜", "image": null},
+"ice": {"name": "冰", "category": "调味料", "display_category": "特色调味", "image": null},
+"alkali": {"name": "食用碱", "category": "调味料", "display_category": "特色调味", "image": null},
+"syrup": {"name": "糖浆", "category": "调味料", "display_category": "特色调味", "image": null},
+"coagulant": {"name": "食用凝固剂", "category": "调味料", "display_category": "特色调味", "image": null},
+"msg": {"name": "味精", "category": "调味料", "display_category": "特色调味", "image": null},
+"citric": {"name": "柠檬酸", "category": "调味料", "display_category": "特色调味", "image": null},
+"soybean": {"name": "大豆", "category": "豆类", "display_category": "豆类", "image": null}
+}

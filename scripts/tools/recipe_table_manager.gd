@@ -76,7 +76,7 @@ func original_id(id:String)->String:
 		if id_redirects[old]==id and Position.default_ingredients().has(old):return old
 	return id
 func archives()->Array:
-	return Position.remap_archives(R.archives()+Position.training_archives(),id_redirects)
+	return Position.remap_archives(Position.source_archives(),id_redirects)
 func delete_ingredient(id:String)->bool:
 	if not ingredients.has(id):return false
 	remember()
@@ -242,11 +242,14 @@ func validate()->Dictionary:
 		keys[pattern]=id
 		var lv:int=level(pattern)
 		levels[id]=mini(int(levels.get(id,8)),lv)
-	for id in levels:counts[int(levels[id])-1]+=1
+	for id in levels:
+		counts[int(levels[id])-1]+=1
+		if int(levels[id])>Position.ACTIVE_MAX_LEVEL:
+			notes.append(item_label(id)+"：属于后续设计阶段，当前游戏暂不可研发。")
 	for id in Position.default_ingredients():
 		var current:String=str(id_redirects.get(id,id))
 		if not known.has(current) and not references(current).is_empty():warnings.append("已删除被料理引用的食材："+item_label(current)+"（"+"、".join(references(current))+"）")
-	for i in range(6):
+	for i in range(Position.ACTIVE_MAX_LEVEL-1):
 		if counts[i]<Position.TARGETS[i]:warnings.append("Lv.%d 仅有 %d 条配方，升级需要 %d 条。"%[i+1,counts[i],Position.TARGETS[i]])
 	for a in archives():
 		var gate:int=Position.order_level(a.id)

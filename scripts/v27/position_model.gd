@@ -17,7 +17,7 @@ func catalog()->Dictionary:
 	return Position.catalog()
 
 func orders()->Array:
-	return Position.training_orders()+Missions.ORDERS
+	return Position.training_orders()+Missions.ORDERS.filter(func(o):return Position.order_level(o.id)>0)
 
 func available(id:String)->bool:
 	return Position.order_level(id)>0 and Position.order_level(id)<=printer_level and not delivered.has(id)
@@ -65,7 +65,7 @@ func stage_delivery()->bool:
 	return false
 
 func can_upgrade()->bool:
-	return printer_level<7 and discovery_count()>=Position.TARGETS[printer_level-1] and stage_delivery()
+	return printer_level<Position.ACTIVE_MAX_LEVEL and discovery_count()>=Position.TARGETS[printer_level-1] and stage_delivery()
 
 func upgrade()->bool:
 	if not can_upgrade():return false
@@ -91,7 +91,7 @@ func load_research_state(state:Dictionary):
 	if int(state.get("schema",0))!=27:
 		migrated_layout=state.duplicate(true)
 		return
-	printer_level=clampi(int(state.get("level",1)),1,7)
+	printer_level=clampi(int(state.get("level",1)),1,Position.ACTIVE_MAX_LEVEL)
 	if state.get("board") is Array:
 		for i in range(mini(printer_level,state.board.size())):
 			var token:String=str(state.board[i])
