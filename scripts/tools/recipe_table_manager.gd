@@ -4,6 +4,9 @@ const Catalog=preload("res://scripts/v17/culinary_data.gd")
 const TableResource=preload("res://scripts/v27/recipe_table_resource.gd")
 const R=preload("res://scripts/v20/refinement_data.gd")
 const SOURCE=Position.TABLE_PATH
+const IMAGE_SIZE:int=128
+const LEGACY_IMAGE_SIZE:int=126
+const IMAGE_DIRECTORY="res://assets/ingredients/"
 var rows:Array=[]
 var baseline:Array=[]
 var ingredients:Dictionary={}
@@ -211,6 +214,23 @@ func filter_rows(query:String,required:Array,stage:int)->Array:
 	result.sort_custom(func(a,b):return level(a[1])<level(b[1]) or (level(a[1])==level(b[1]) and str(a[0])<str(b[0])))
 	return result
 
+# Artwork checks are advisory only. The game still supports legacy art and
+# temporary prototype textures so developers can iterate on recipes independently.
+func image_spec_note(texture:Texture2D)->String:
+	if texture==null:return "待补图：建议 128×128 独立 PNG。"
+	var alerts:Array[String]=[]
+	var w:int=texture.get_width()
+	var h:int=texture.get_height()
+	if w==LEGACY_IMAGE_SIZE and h==LEGACY_IMAGE_SIZE:
+		alerts.append("旧规格 126×126 兼容；新图使用 128×128")
+	elif w!=IMAGE_SIZE or h!=IMAGE_SIZE:
+		alerts.append("当前 %d×%d，建议 128×128"%[w,h])
+	if texture is AtlasTexture or texture.resource_path.get_extension().to_lower()!="png":
+		alerts.append("建议独立 PNG 文件")
+	if not texture.resource_path.begins_with(IMAGE_DIRECTORY):
+		alerts.append("建议放在 assets/ingredients/ 下")
+	return "；".join(alerts)
+
 ## Structural errors block saving. Game balance and progression risks are advisory,
 ## but require explicit confirmation before saving. Expected late alternatives are notes.
 func validate()->Dictionary:
@@ -224,6 +244,9 @@ func validate()->Dictionary:
 		if not valid_id(id) or not item is Dictionary or str(item.get("name","")).strip_edges().is_empty() or item.get("category") not in Catalog.CATEGORIES.slice(1) or item.get("display_category") not in R.CATEGORIES.slice(1):
 			errors.append("食材属性无效："+str(id))
 		elif item.get("image")!=null and not item.get("image") is Texture2D:errors.append("图片资源无效："+str(id))
+		else:
+			var art_note:String=image_spec_note(item.get("image"))
+			if not art_note.is_empty():notes.append(item_label(id)+"："+art_note)
 	for old in id_redirects:
 		if not valid_id(old) or not valid_id(str(id_redirects[old])) or known.has(old) or id_redirects.has(id_redirects[old]):errors.append("食材 ID 迁移关系无效："+str(old))
 	var keys:Dictionary={}

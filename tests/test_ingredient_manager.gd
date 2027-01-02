@@ -16,6 +16,11 @@ func run():
 	var hash:String=FileAccess.get_sha256(P.TABLE_PATH)
 	var m=M.new()
 	check(m.open() and m.ingredients.size()==9,"catalog load")
+	check(m.image_spec_note(m.ingredients.water.image).contains("旧规格"),"126 pixel legacy accepted")
+	check(m.image_spec_note(null).contains("待补图"),"missing image advisory")
+	check(m.validate().ok and m.validate().warnings.is_empty() and m.validate().notes.any(func(note):return note.contains("待补图")),"art notes do not block save")
+	var prototype:Texture2D=load("res://assets/pixel/workshop.png")
+	check(m.image_spec_note(prototype).contains("建议 128×128"),"nonstandard image size advisory")
 	P.activate_catalog()
 	var linked:int=0
 	for id in m.ingredients:
@@ -77,7 +82,7 @@ func run():
 	await process_frame
 	check(ui.preview_for("water").resource_path=="res://assets/ingredients/water.png","UI displays direct binding")
 	ui.open_properties("edit")
-	check(ui.property_image.resource_path=="res://assets/ingredients/water.png","UI bound image path")
+	check(ui.property_image.resource_path=="res://assets/ingredients/water.png" and ui.property_image_label.text.contains("126×126"),"UI displays bound image and dimensions")
 	ui.property_image=null
 	ui.refresh_property_image()
 	check(ui.property_preview.texture==null,"UI clears image without fallback")

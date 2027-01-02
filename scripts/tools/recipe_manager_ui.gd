@@ -572,7 +572,7 @@ func show_audit():
 		lines.append("\n游戏进度警告（确认后允许保存）：")
 		for warning in check.warnings:lines.append("• "+warning)
 	if not check.notes.is_empty():
-		lines.append("\n后续设计阶段和替代路线（仅供参考）：")
+		lines.append("\n美术规格、后续阶段与替代路线（仅供参考）：")
 		for note in check.notes:lines.append("• "+note)
 	diagnostics.text="\n".join(lines)
 	diagnostics.modulate=RED if not check.ok else (GOLD if not check.warnings.is_empty() else GREEN)
@@ -667,7 +667,12 @@ func open_properties(mode:String):
 
 func refresh_property_image():
 	property_preview.texture=property_image
-	property_image_label.text=("图片："+(property_image.resource_path if not property_image.resource_path.is_empty() else "内嵌纹理")) if property_image!=null else "未绑定图片"
+	var spec:String=manager.image_spec_note(property_image)
+	if property_image==null:
+		property_image_label.text="未绑定图片 · "+spec
+	else:
+		var path:String=property_image.resource_path if not property_image.resource_path.is_empty() else "内嵌纹理"
+		property_image_label.text="图片："+path+"\n尺寸：%d×%d · %s"%[property_image.get_width(),property_image.get_height(),"符合文件规格" if spec.is_empty() else spec]
 
 func select_image_resource(path:String):
 	if not path.begins_with("res://"):

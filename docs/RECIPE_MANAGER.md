@@ -41,3 +41,7 @@
 修改配方不删除旧玩家已解锁的打印蓝图；如果改变一个食材的等级，旧存档的阶段发现计数会按现有规则重新读取。编辑后最好先用新存档做完整成长测试。
 
 运行测试（使用隔离存档路径）：`godot --headless --path . --script tests/test_recipe_manager.gd`；旧版 V0.27 回归：`godot --headless --path . --script tests/test_position_v27.gd`。
+
+
+### 图片规格
+新食材图统一使用 `assets/ingredients/<id>.png`、128×128 PNG；现有 126×126 原资产兼容。编辑图片时显示实际尺寸与规格提示，配方检查中列出缺图和不符合新规格的测试图；不拦截合法草稿保存。详见 [图片素材标准](ASSET_ART_STANDARD.md)。
