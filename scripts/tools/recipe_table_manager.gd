@@ -39,7 +39,7 @@ func create_ingredient(id:String,name:String,category:String,display:String, ima
 func update_ingredient(id:String,name:String,category:String,display:String,image:Texture2D=null,new_id:String="")->bool:
 	if new_id.is_empty():new_id=id
 	if not ingredients.has(id) or not valid_id(new_id) or name.strip_edges().is_empty() or category not in Catalog.CATEGORIES.slice(1) or display not in R.CATEGORIES.slice(1):return false
-	if new_id!=id and (ingredients.has(new_id) or (id_redirects.has(new_id) and id_redirects[new_id]!=id) or (Position.default_ingredients().has(new_id) and id_redirects.get(new_id)!=id)):return false
+	if new_id!=id and (ingredients.has(new_id) or (id_redirects.has(new_id) and id_redirects[new_id]!=id)):return false
 	var item:Dictionary={"name":name.strip_edges(),"category":category,"display_category":display,"image":image}
 	if new_id==id and ingredients[id]==item:return true
 	remember()
@@ -75,6 +75,7 @@ func apply_ingredient(id:String,new_id:String,name:String,category:String,displa
 	return true
 
 func original_id(id:String)->String:
+	if Position.default_ingredients().has(id):return id
 	for old in id_redirects:
 		if id_redirects[old]==id and Position.default_ingredients().has(old):return old
 	return id

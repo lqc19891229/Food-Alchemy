@@ -37,6 +37,18 @@ func run():
 	resource.catalog_initialized=true
 	resource.ingredients=m.ingredients.duplicate(true)
 	check(ResourceSaver.save(resource,Fixture)==OK and m.open(Fixture),"fixture")
+	# A legacy catalog ID absent from the active table can be restored by renaming.
+	var vinegar_icon:Texture2D=load("res://assets/ingredients/vinegar.png")
+	check(m.update_ingredient("citric","醋","调味料","基础调味",vinegar_icon,"vinegar"),"rename citric to inactive legacy vinegar ID")
+	check(m.get_row("vinegar")[1]=="A------" and not m.ingredients.has("citric") and m.id_redirects.get("citric")=="vinegar" and m.validate().ok,"renamed vinegar retains active recipe")
+	check(m.save(),"save restored legacy ID: "+m.last_error)
+	var vinegar_reopen=M.new()
+	check(vinegar_reopen.open(Fixture) and vinegar_reopen.item_label("vinegar")=="醋","restored ID persisted")
+	var saved_redirects:Dictionary=M.Catalog.managed_id_redirects
+	M.Catalog.managed_id_redirects=vinegar_reopen.id_redirects
+	check(M.Catalog.current_id("citric")=="vinegar" and M.Catalog.original_id("vinegar")=="vinegar","restored ID uses its own cooking semantics")
+	M.Catalog.managed_id_redirects=saved_redirects
+	check(m.undo() and m.ingredients.has("citric") and m.save(),"undo restored legacy ID")
 	var image:Texture2D=load("res://assets/pixel/workshop.png")
 	check(m.delete_ingredient("citric") and m.delete_ingredient("msg"),"free unused test patterns")
 	check(m.create_ingredient("new_food","新食材","蔬菜","蔬菜",image),"new ingredient")

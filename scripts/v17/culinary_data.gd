@@ -22,6 +22,8 @@ static var managed_id_redirects:Dictionary={}
 static func current_id(id:String)->String:
 	return str(managed_id_redirects.get(id,id))
 static func original_id(id:String)->String:
+	# A restored catalog ID keeps its own cooking semantics.
+	if CATALOG.has(id) or EXTRA_CATALOG.has(id):return id
 	for old in managed_id_redirects:
 		if managed_id_redirects[old]==id and (CATALOG.has(old) or EXTRA_CATALOG.has(old)):return old
 	return id

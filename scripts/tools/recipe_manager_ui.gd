@@ -747,7 +747,7 @@ func apply_properties(save_now:bool=false):
 	var slot:int=selected_slot if property_mode=="edit" else 0
 	var ok:bool=manager.apply_ingredient(property_source_id,id,n,category,display,property_image,key,property_usage.text,slot,property_mode!="edit")
 	if not ok:
-		property_error.text="请输入非空名称与唯一英文 ID（小写字母开头、仅字母数字及下划线）；已占用的历史 ID 不能复用。"
+		property_error.text="请输入非空名称与唯一英文 ID（小写字母开头、仅字母数字及下划线）；当前已存在的 ID 或其他食材的迁移 ID 不能复用。"
 		return
 	selected_id=id
 	selected_slot=slot
