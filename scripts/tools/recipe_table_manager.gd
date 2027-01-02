@@ -5,6 +5,7 @@ const TableResource=preload("res://scripts/core/recipe_table_resource.gd")
 const R=preload("res://scripts/cooking/refinement_data.gd")
 const Registry=preload("res://scripts/core/ingredient_registry.gd")
 const Storage=preload("res://scripts/tools/ingredient_storage.gd")
+const Excel=preload("res://scripts/tools/ingredient_excel.gd")
 const SOURCE=Position.TABLE_PATH
 const IMAGE_SIZE:int=128
 const LEGACY_IMAGE_SIZE:int=126
@@ -386,4 +387,80 @@ func finish_save()->bool:
 		Position.INGREDIENTS=ingredients.duplicate(true)
 		Position.ID_REDIRECTS=id_redirects.duplicate()
 		Position.activate_catalog()
+	return true
+
+## Export the complete current draft, not just ingredients matching the search.
+func export_excel(path:String)->bool:
+	var result:Dictionary=Excel.export_file(path,ingredients,rows)
+	last_error=str(result.get("error",""))
+	return result.ok
+
+## Read an entire workbook into an isolated candidate. Nothing changes until
+## apply_excel() is called after the developer reviews the differences.
+func preview_excel(path:String)->Dictionary:
+	var parsed:Dictionary=Excel.read_file(path)
+	if not parsed.ok:return parsed
+	var candidate=get_script().new()
+	var before:Dictionary=items_snapshot()
+	candidate.restore_snapshot(items_snapshot())
+	var originals:Dictionary={}
+	var ids:Dictionary={}
+	var created:Array=[]
+	var renamed:Array=[]
+	var removed:Array=[]
+	var changed:Array=[]
+	for entry in parsed.items:
+		var cells:Array=entry.cells
+		var original:String=cells[0].strip_edges()
+		var id:String=cells[1].strip_edges()
+		var name:String=cells[2].strip_edges()
+		var category:String=cells[3].strip_edges()
+		var display:String=cells[4].strip_edges()
+		var image_path:String=cells[5].strip_edges()
+		var prefix:String="食材表第 %d 行："%entry.line
+		if ids.has(id) or (not original.is_empty() and originals.has(original)):return Excel.failure(prefix+"食材 ID 或原 ID 重复。")
+		if not original.is_empty() and not ingredients.has(original):return Excel.failure(prefix+"原 ID 不存在；请从当前管理器重新导出，新增食材的原 ID 留空。")
+		var image:Texture2D=null
+		if not image_path.is_empty():
+			if not image_path.begins_with("res://") or ".." in image_path.split("/") or "\\" in image_path or "::" in image_path or not image_path.get_extension().to_lower() in ["png","jpg","jpeg","webp","svg","bmp","tga","tres","res"] or not ResourceLoader.exists(image_path,"Texture2D"):
+				return Excel.failure(prefix+"图片资源路径无效："+image_path)
+			var old_image:Texture2D=ingredients.get(original,{}).get("image")
+			if old_image!=null and old_image.resource_path==image_path:image=old_image
+			else:
+				var resource=ResourceLoader.load(image_path,"Texture2D")
+				if not resource is Texture2D:return Excel.failure(prefix+"不是 Texture2D 图片："+image_path)
+				image=resource
+		if original.is_empty():
+			if not candidate.create_ingredient(id,name,category,display,image):return Excel.failure(prefix+"新增食材属性无效或 ID 已被使用："+id)
+			created.append(id)
+		else:
+			originals[original]=true
+			if not candidate.update_ingredient(original,name,category,display,image,id):return Excel.failure(prefix+"食材属性或改名冲突："+id)
+			if original!=id:renamed.append(original+" → "+id)
+			elif candidate.ingredients[id]!=ingredients[original]:changed.append(id)
+		ids[id]=true
+	for id in ingredients:
+		if not originals.has(id):
+			candidate.delete_ingredient(id)
+			removed.append(id)
+	# Workbook is authoritative for arrangements, including order and alternatives.
+	candidate.rows=[]
+	for entry in parsed.recipes:
+		var cells:Array=entry.cells
+		var id:String=cells[0].strip_edges()
+		if not ids.has(id):return Excel.failure("合成配方表第 %d 行：未知食材 ID %s；改名后请同步修改此列。"%[entry.line,id])
+		candidate.rows.append([id,cells[1].strip_edges(),cells[2].strip_edges()])
+	var check:Dictionary=candidate.validate()
+	if not check.ok:return Excel.failure("配方校验失败：\n"+"\n".join(check.errors))
+	var after:Dictionary=candidate.items_snapshot()
+	return {"ok":true,"before":before,"after":after,"added":created,"renamed":renamed,"deleted":removed,"changed":changed,"warnings":check.warnings,"recipe_count":candidate.rows.size(),"ingredient_count":candidate.ingredients.size()}
+
+func apply_excel(preview:Dictionary)->bool:
+	if not preview.get("ok",false) or preview.get("before",{})!=items_snapshot():
+		last_error="草稿在预览后已变更，请重新载入 Excel。"
+		return false
+	last_error=""
+	if preview.after==items_snapshot():return true
+	remember()
+	restore_snapshot(preview.after.duplicate(true))
 	return true

@@ -14,7 +14,7 @@
 
 1. 用 Godot 4.6 导入根目录 `project.godot`。
 2. F5 启动 `scenes/workshop.tscn`，建议分辨率 1360×820。
-3. 项目 → 工具 → 食物炼金术：食材管理器，或打开 `scenes/recipe_manager.tscn` 按 F6，可新建、编辑、复制、删除食材，调整合成位置并选择独立图片。
+3. 项目 → 工具 → 食物炼金术：食材管理器，或打开 `scenes/recipe_manager.tscn` 按 F6，可新建、编辑、复制、删除食材，调整合成位置并选择独立图片；支持导出与载入 .xlsx（先预览应用草稿，再保存至游戏）。
 4. 管理器保存每种食材至 `data/ingredients/<id>.tres`（含合成排列），游戏通过 `data/ingredient_registry.tres` 统一读取。数据冲突阻止保存，进度警告可确认后保存；图片规格提醒不阻止合法配方草稿。保存后重新运行游戏。
 5. 当前独立存档 `user://food_alchemy_workshop_v27_stage1.json`，不自动导入或覆盖旧版本存档。
 
@@ -40,7 +40,7 @@
 - `scripts/core/`：食材资源与基础料理数据/模型；`scripts/research/`：合成及研发；`scripts/cooking/`：三设备、库存、工艺；
 - `scripts/commissions/`：委托、经济、调查数据及模型；`scripts/workshop/`：工坊界面与导航；`scripts/ui/`：美术资源接口。
 - `scripts/tools/`、`addons/food_recipe_manager/`：食材管理器和 Godot 工具菜单。
-- `data/`：游戏配方及历史数据；Excel 仅是设计快照，不自动同步。
+- `data/`：游戏配方及历史数据；Excel 可双向交换草稿，不自动同步。
 - `assets/`：独立食材图片、工坊、菜品和角色等资源。
 - `docs/`：现行六份设计与维护文档。
 - `tests/`：自动化回归测试。
@@ -53,6 +53,7 @@
 XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_position_v27.gd
 XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_ingredient_manager.gd
 XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_recipe_manager.gd
+XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script tests/test_ingredient_excel.gd
 ```
 
 仍被现行逻辑继承的模块回归测试位于 `tests/`，测试专用场景位于 `tests/fixtures/`。早期原型已从主分支移除。V0.28 不改变 V0.27 单格存档文件名、格式或现有玩法。

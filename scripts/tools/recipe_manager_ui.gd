@@ -78,6 +78,12 @@ var remove_id:String=""
 var remove_slot:int=0
 var reference_label:Label
 var action_buttons:Dictionary={}
+var excel_export_dialog:FileDialog
+var excel_import_dialog:FileDialog
+var excel_confirm:ConfirmationDialog
+var excel_details:RichTextLabel
+var excel_error:AcceptDialog
+var pending_excel:Dictionary={}
 
 func style(bg:Color,border:Color,margin:int=8)->StyleBoxFlat:
 	var s=StyleBoxFlat.new()
@@ -161,6 +167,8 @@ func _ready():
 	redo_btn=button(head,"重做",redo_edit)
 	button(head,"重新读取",request_reload)
 	button(head,"检查配方",show_audit)
+	button(head,"导出 Excel",open_excel_export).name="ExportExcel"
+	button(head,"载入 Excel",open_excel_import).name="ImportExcel"
 	summary=label(root,"",14,MUTED)
 	line(root)
 	var body=hbox(root)
@@ -339,6 +347,7 @@ func _ready():
 	reload_dialog.confirmed.connect(reload_table)
 	add_child(reload_dialog)
 	build_property_dialog()
+	build_excel_dialogs()
 	if not manager.open():
 		status.text=manager.last_error
 		refresh_all()
@@ -787,3 +796,77 @@ func confirm_remove():
 	if remove_kind=="ingredient":manager.delete_ingredient(remove_id)
 	else:manager.delete_recipe(remove_id,remove_slot)
 	refresh_all()
+
+func build_excel_dialogs():
+	excel_export_dialog=FileDialog.new()
+	excel_export_dialog.title="导出全部食材及合成配方"
+	excel_export_dialog.access=FileDialog.ACCESS_FILESYSTEM
+	excel_export_dialog.file_mode=FileDialog.FILE_MODE_SAVE_FILE
+	excel_export_dialog.filters=PackedStringArray(["*.xlsx; Excel 工作簿"])
+	excel_export_dialog.current_dir=OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	excel_export_dialog.current_file="FoodAlchemy_食材.xlsx"
+	excel_export_dialog.file_selected.connect(export_excel_file)
+	add_child(excel_export_dialog)
+	excel_import_dialog=FileDialog.new()
+	excel_import_dialog.title="载入食材 Excel（预览后应用草稿）"
+	excel_import_dialog.access=FileDialog.ACCESS_FILESYSTEM
+	excel_import_dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+	excel_import_dialog.filters=PackedStringArray(["*.xlsx; Excel 工作簿"])
+	excel_import_dialog.current_dir=OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	excel_import_dialog.file_selected.connect(preview_excel_file)
+	add_child(excel_import_dialog)
+	excel_confirm=ConfirmationDialog.new()
+	excel_confirm.title="确认 Excel 载入"
+	excel_confirm.min_size=Vector2i(680,360)
+	excel_confirm.ok_button_text="应用到草稿"
+	excel_confirm.cancel_button_text="取消"
+	excel_details=RichTextLabel.new()
+	excel_details.custom_minimum_size=Vector2(650,280)
+	excel_confirm.add_child(excel_details)
+	excel_confirm.confirmed.connect(apply_excel_preview)
+	excel_confirm.canceled.connect(func():pending_excel.clear())
+	add_child(excel_confirm)
+	excel_error=AcceptDialog.new()
+	excel_error.title="Excel 操作失败"
+	excel_error.min_size=Vector2i(520,160)
+	add_child(excel_error)
+
+func open_excel_export():
+	excel_export_dialog.popup_centered_ratio(0.8)
+func open_excel_import():
+	pending_excel.clear()
+	excel_import_dialog.popup_centered_ratio(0.8)
+
+func export_excel_file(path:String):
+	if manager.export_excel(path):
+		status.text="已导出全部 %d 种食材、%d 条配方（包含未保存草稿）。"%[manager.ingredients.size(),manager.rows.size()]
+	else:show_excel_error(manager.last_error)
+func show_excel_error(message:String):
+	status.text=message.get_slice("\n",0)
+	excel_error.dialog_text=message
+	excel_error.popup_centered_ratio(0.65)
+func preview_excel_file(path:String):
+	pending_excel=manager.preview_excel(path)
+	if not pending_excel.ok:
+		show_excel_error(pending_excel.error)
+		pending_excel.clear()
+		return
+	var p:Dictionary=pending_excel
+	var lines:Array[String]=["载入后：%d 种食材、%d 条配方。"%[p.ingredient_count,p.recipe_count],"新增 %d · 改名 %d · 属性修改 %d · 删除 %d"%[p.added.size(),p.renamed.size(),p.changed.size(),p.deleted.size()]]
+	for spec in [["新增","added"],["改名","renamed"],["删除","deleted"]]:
+		if not p[spec[1]].is_empty():lines.append(spec[0]+"："+ "、".join(p[spec[1]]))
+	if manager.dirty():lines.append("当前有未保存修改；应用会以此工作簿整体替换草稿，可以撤销。")
+	if not p.warnings.is_empty():lines.append("游戏进度警告：\n"+"\n".join(p.warnings))
+	lines.append("此操作只更新管理器草稿，不写入磁盘。确认后请检查配方，再点击右下角保存至游戏。")
+	excel_details.text="\n\n".join(lines)
+	excel_confirm.popup_centered()
+func apply_excel_preview():
+	if pending_excel.is_empty():return
+	if manager.apply_excel(pending_excel):
+		query_mode=false
+		selected_slot=0
+		clear_filters()
+		refresh_all()
+		status.text="Excel 已载入草稿，可撤销；确认后点击保存至游戏。"
+	else:show_excel_error(manager.last_error)
+	pending_excel.clear()
