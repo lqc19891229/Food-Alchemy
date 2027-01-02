@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalog=preload("res://scripts/v17/culinary_data.gd")
 # Row-major sprite maps: actual assets, not additional item IDs.
 const ROOM="res://assets/pixel/workshop.png"
 const INGREDIENTS="res://assets/pixel/ingredients.png"
@@ -43,6 +44,7 @@ static func cell(path:String,i:int,cols:int,rows:int)->Texture2D:
 	return out
 
 static func ingredient(id:String)->Texture2D:
+	if Catalog.managed_images.has(id):return Catalog.managed_images[id]
 	return cell(INGREDIENTS,IDS.find(id),8,7)
 
 static func dish(i:int)->Texture2D:

@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalog=preload("res://scripts/v17/culinary_data.gd")
 const Modules=preload("res://scripts/v25/material_data.gd")
 const Rules=preload("res://scripts/v20/refinement_data.gd")
 const Workflow=preload("res://scripts/v18/workflow_data.gd")
@@ -6,6 +7,41 @@ const CODES={"W":"m:water","P":"m:protein","L":"m:lipid","S":"m:starch","G":"m:s
 const TABLE_PATH="res://data/position_recipes.tres"
 const TABLE=preload("res://data/position_recipes.tres")
 static var RECIPES:Array=TABLE.recipes
+static var INGREDIENTS:Dictionary=TABLE.ingredients if TABLE.catalog_initialized else default_ingredients()
+
+static func default_ingredients()->Dictionary:
+	var all:Dictionary=Catalog.CATALOG.duplicate()
+	all.merge(Catalog.EXTRA_CATALOG)
+	var out:Dictionary={}
+	for id in all:
+		var raw:String=all[id][1]
+		var display:String=raw
+		if id in Rules.READY:display="便捷半成品"
+		elif id in Rules.FATS:display="油脂"
+		elif id in Rules.BASIC:display="基础调味"
+		elif raw=="调味料" or id=="tahini":display="特色调味"
+		out[id]={"name":"醋" if id=="vinegar" else all[id][0],"category":raw,"display_category":display,"image":null}
+	return out
+
+static func ingredients()->Dictionary:
+	return INGREDIENTS
+
+static func activate_catalog():
+	Catalog.managed_items.clear()
+	Catalog.managed_categories.clear()
+	Catalog.managed_images.clear()
+	for id in ingredients():
+		var item:Dictionary=ingredients()[id]
+		Catalog.managed_items[id]=[item.name,item.category]
+		Catalog.managed_categories[id]=item.display_category
+		if item.get("image") is Texture2D:Catalog.managed_images[id]=item.image
+
+static func catalog()->Dictionary:
+	var out:Dictionary={}
+	for id in ingredients():
+		var item:Dictionary=ingredients()[id]
+		out[id]=[item.name,item.category]
+	return out
 
 const STAGES=["启蒙打印","位置探索","主食与基础加工","天然食材","地域食材","动物食材","高级美食"]
 const TARGETS=[4,3,5,5,4,3,0]
@@ -25,23 +61,27 @@ const TRAINING=[
 ]
 static func label(token:String)->String:
 	return "风味物质" if token=="m:aroma" else Modules.label(token)
+static func recipes_for(id:String)->Array:
+	return RECIPES.filter(func(r):return r[0]==id)
 static func recipe(id:String)->Array:
-	for r in RECIPES:
-		if r[0]==id:return r
-	return []
+	var best:Array=[]
+	for r in recipes_for(id):
+		if best.is_empty() or str(r[1]).rstrip("-").length()<str(best[1]).rstrip("-").length():best=r
+	return best
 static func level_for(id:String)->int:
 	var r:Array=recipe(id)
 	return str(r[1]).rstrip("-").length() if not r.is_empty() else 0
+static func pattern_board(pattern:String)->Array:
+	var out:Array=[]
+	for c in pattern:out.append(CODES[c])
+	return out
 static func board_for(id:String)->Array:
 	var r:Array=recipe(id)
-	var out:Array=[]
-	if not r.is_empty():
-		for c in r[1]:out.append(CODES[c])
-	return out
+	return pattern_board(r[1]) if not r.is_empty() else []
 static func match_board(board:Array)->String:
 	if board.size()!=7:return ""
 	for r in RECIPES:
-		if board==board_for(r[0]):return r[0]
+		if ingredients().has(r[0]) and board==pattern_board(r[1]):return r[0]
 	return ""
 static func order_level(id:String)->int:
 	if FORMAL.has(id):return FORMAL[id]

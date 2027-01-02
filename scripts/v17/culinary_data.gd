@@ -14,7 +14,11 @@ const EXTRA_CATALOG={
 	"ice":["冰","调味料"],"alkali":["食用碱","调味料"],"syrup":["糖浆","调味料"],
 	"coagulant":["食用凝固剂","调味料"],"msg":["味精","调味料"],"citric":["柠檬酸","调味料"],"soybean":["大豆","豆类"]
 }
-static func item(id:String)->Array:return CATALOG.get(id,EXTRA_CATALOG.get(id,[id,"调味料"]))
+# Only the current workshop activates these overrides. Historical scenes retain defaults.
+static var managed_items:Dictionary={}
+static var managed_categories:Dictionary={}
+static var managed_images:Dictionary={}
+static func item(id:String)->Array:return managed_items.get(id,CATALOG.get(id,EXTRA_CATALOG.get(id,[id,"调味料"])))
 const CATEGORIES=["全部","谷物","肉类","水产","豆类","蛋乳","蔬菜","水果","调味料"]
 const OPS=["切分","研磨","压延","搅拌","混合","包裹","分层","蒸煮","煎制","油炸","炖煮","烘焙","发酵","冷冻"]
 const SINGLE=["切分","研磨","压延"]

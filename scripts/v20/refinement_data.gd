@@ -21,10 +21,12 @@ static func canonical(id:String)->String:
 	return ALIASES.get(id,ALIASES.get(id.to_lower(),id))
 
 static func label(id:String)->String:
+	if Base.managed_items.has(id):return Base.managed_items[id][0]
 	if id=="vinegar":return "醋"
 	return Base.item(id)[0]
 
 static func category(id:String)->String:
+	if Base.managed_categories.has(id):return Base.managed_categories[id]
 	if id in READY:return "便捷半成品"
 	if id in FATS:return "油脂"
 	if id in BASIC:return "基础调味"

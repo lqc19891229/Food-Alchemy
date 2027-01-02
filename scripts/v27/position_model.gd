@@ -8,14 +8,13 @@ var position_clues:Dictionary={}
 var migrated_layout:Dictionary={}
 
 func _init():
+	Position.activate_catalog()
 	blueprints.clear()
 	research_projects.clear()
 	research_documents.clear()
 
 func catalog()->Dictionary:
-	var out:Dictionary=Data.CATALOG.duplicate()
-	out.merge(Data.EXTRA_CATALOG)
-	return out
+	return Position.catalog()
 
 func orders()->Array:
 	return Position.training_orders()+Missions.ORDERS

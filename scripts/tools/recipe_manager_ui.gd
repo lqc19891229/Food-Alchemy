@@ -15,6 +15,7 @@ const GREEN=Color("#a7d2a4")
 const RED=Color("#f19a90")
 var manager=Manager.new()
 var selected_id:String="water"
+var selected_slot:int=0
 var refreshing_list:bool=false
 var query_mode:bool=false
 var query_pattern:String="-------"
@@ -50,7 +51,25 @@ var reload_dialog:ConfirmationDialog
 var audit_dialog:AcceptDialog
 var warning_dialog:ConfirmationDialog
 var warning_details:RichTextLabel
-var pending_save_rows:Array=[]
+var pending_save_rows:Dictionary={}
+var property_dialog:ConfirmationDialog
+var property_id:LineEdit
+var property_name:LineEdit
+var property_category:OptionButton
+var property_display:OptionButton
+var property_preview:TextureRect
+var property_image_label:Label
+var property_error:Label
+var property_image:Texture2D
+var property_mode:String=""
+var property_copy:Array=[]
+var image_picker:FileDialog
+var remove_dialog:ConfirmationDialog
+var remove_kind:String=""
+var remove_id:String=""
+var remove_slot:int=0
+var reference_label:Label
+var action_buttons:Dictionary={}
 
 func style(bg:Color,border:Color,margin:int=8)->StyleBoxFlat:
 	var s=StyleBoxFlat.new()
@@ -128,7 +147,7 @@ func _ready():
 	add_child(margin)
 	var root=vbox(margin)
 	var head=hbox(root)
-	var title=label(head,"食物炼金术 / 配方表管理器",25,GOLD)
+	var title=label(head,"食物炼金术 / 食材与配方管理器",25,GOLD)
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	undo_btn=button(head,"撤销",undo_edit)
 	redo_btn=button(head,"重做",redo_edit)
@@ -143,6 +162,14 @@ func _ready():
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var left=panel(body)
 	left.get_parent().size_flags_stretch_ratio=1.5
+	var actions=hbox(left)
+	button(actions,"新建食材",open_properties.bind("new"))
+	action_buttons["edit"]=button(actions,"食材属性",open_properties.bind("edit"))
+	action_buttons["copy"]=button(actions,"复制食材",open_properties.bind("copy"))
+	action_buttons["delete"]=button(actions,"删除食材",request_remove.bind("ingredient"))
+	var recipe_actions=hbox(left)
+	action_buttons["add"]=button(recipe_actions,"新建配方",add_recipe)
+	action_buttons["remove"]=button(recipe_actions,"删除配方",request_remove.bind("recipe"))
 	var filter_row=hbox(left)
 	search=LineEdit.new()
 	search.placeholder_text="搜索食材、英文 ID、排列或料理用途"
@@ -216,6 +243,8 @@ func _ready():
 	selected_title=label(item_text,"",22,GOLD)
 	selected_info=label(item_text,"",13,MUTED)
 	selected_info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	reference_label=label(detail,"",13,MUTED)
+	reference_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	board=Board.new()
 	board.name="RecipeBoard"
 	board.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -291,6 +320,7 @@ func _ready():
 	reload_dialog.dialog_text="未保存的修改将丢失，确定重新读取磁盘？"
 	reload_dialog.confirmed.connect(reload_table)
 	add_child(reload_dialog)
+	build_property_dialog()
 	if not manager.open():
 		status.text=manager.last_error
 		refresh_all()
@@ -312,29 +342,32 @@ func refresh_list():
 	var visible:Array=manager.filter_rows(search.text,filters,stage_filter.get_selected_id())
 	for row in visible:
 		var item:TreeItem=tree.create_item(root_item)
-		item.set_metadata(0,row[0])
-		item.set_text(0,Rules.label(row[0])+" / "+row[0])
-		item.set_tooltip_text(0,Rules.label(row[0])+" / "+row[0])
-		item.set_text(1,"Lv.%d"%manager.level(row[1]))
-		item.set_text(2,row[1])
+		var slot:int=manager.slot_for_row(row)
+		item.set_metadata(0,[row[0],slot])
+		item.set_text(0,manager.item_label(row[0])+" / "+row[0])
+		item.set_tooltip_text(0,manager.item_label(row[0])+" / "+row[0])
+		item.set_text(1,"无配方" if row[1]=="" else "Lv.%d"%manager.level(row[1]))
+		item.set_text(2,"—" if row[1]=="" else row[1])
 		item.set_text(3,row[2])
 		item.set_tooltip_text(3,row[2])
-		if manager.matches(row[1]).size()>1 or not manager.pattern_valid(row[1]):
+		if row[1]!="" and (manager.matches(row[1]).size()>1 or not manager.pattern_valid(row[1])):
 			item.set_custom_color(2,RED)
-		if row[0]==selected_id:item.select(0)
-	count_label.text="%d / %d 条配方"%[visible.size(),manager.rows.size()]
+		if row[0]==selected_id and slot==selected_slot:item.select(0)
+	count_label.text="%d 项结果 · %d 种食材 / %d 条配方"%[visible.size(),manager.ingredients.size(),manager.rows.size()]
 	refreshing_list=false
 
 func select_row():
 	if refreshing_list:return
 	var selected:TreeItem=tree.get_selected()
 	if selected==null:return
-	selected_id=str(selected.get_metadata(0))
+	var metadata:Array=selected.get_metadata(0)
+	selected_id=str(metadata[0])
+	selected_slot=int(metadata[1])
 	if not query_mode:refresh_detail()
 
 func current_pattern()->String:
 	if query_mode:return query_pattern
-	var row:Array=manager.get_row(selected_id)
+	var row:Array=manager.get_row(selected_id,selected_slot)
 	return row[1] if not row.is_empty() else "-------"
 
 func choose_code(code:String):
@@ -364,56 +397,66 @@ func apply_pattern(value:String):
 		return
 	if query_mode:query_pattern=key
 	else:
-		var row:Array=manager.get_row(selected_id)
-		if row.is_empty() or not manager.update(selected_id,key,row[2]):return
+		var row:Array=manager.get_row(selected_id,selected_slot)
+		if row.is_empty():
+			if not manager.ingredients.has(selected_id) or not manager.new_recipe(selected_id,key):return
+			selected_slot=manager.recipe_indices(selected_id).size()-1
+		elif not manager.update(selected_id,key,row[2],selected_slot):return
 	refresh_all()
 
 func update_usage(value:String):
 	if query_mode:return
-	var row:Array=manager.get_row(selected_id)
+	var row:Array=manager.get_row(selected_id,selected_slot)
 	if not row.is_empty():
-		manager.update(selected_id,row[1],value)
+		manager.update(selected_id,row[1],value,selected_slot)
 		refresh_list()
 		refresh_summary()
 
 func swap_selected():
 	if query_mode or swap_target.selected<0:return
-	var other:String=str(swap_target.get_item_metadata(swap_target.selected))
-	if manager.swap_patterns(selected_id,other):refresh_all()
+	var other:Array=swap_target.get_item_metadata(swap_target.selected)
+	if manager.swap_patterns(selected_id,other[0],selected_slot,other[1]):refresh_all()
 
 func locate_match():
 	var matches:Array=manager.matches(current_pattern())
 	if matches.size()!=1:return
 	selected_id=matches[0][0]
+	selected_slot=manager.slot_for(selected_id,matches[0][1])
 	query_mode=false
 	clear_filters()
 	refresh_all()
 
 func refresh_detail():
-	var row:Array=manager.get_row(selected_id)
+	var row:Array=manager.get_row(selected_id,selected_slot)
 	var key:String=current_pattern()
 	edit_mode_btn.disabled=not query_mode
 	query_mode_btn.disabled=query_mode
 	selected_preview.visible=not query_mode
-	selected_preview.texture=Art.ingredient(selected_id)
-	selected_title.text="自由组合查询" if query_mode else Rules.label(selected_id)
-	selected_info.text="全七格开放；不会修改配方表" if query_mode else selected_id+" · 最低打印机 Lv.%d"%manager.level(key)
+	selected_preview.texture=preview_for(selected_id)
+	selected_title.text="自由组合查询" if query_mode else manager.item_label(selected_id)
+	selected_info.text="全七格开放；不会修改配方表" if query_mode else selected_id+(" · 暂无配方" if row.is_empty() else " · 配方 %d/%d · Lv.%d"%[selected_slot+1,manager.recipe_indices(selected_id).size(),manager.level(key)])
+	var refs:Array=manager.references(selected_id)
+	reference_label.visible=not query_mode
+	reference_label.text="关联料理："+("、".join(refs) if not refs.is_empty() else "无")
+	for action in action_buttons:
+		action_buttons[action].disabled=query_mode or not manager.ingredients.has(selected_id) or (action=="remove" and row.is_empty())
 	var tokens:Array=[]
 	for c in key:tokens.append(Position.CODES.get(c,""))
 	board.configure(tokens,7)
 	pattern_edit.text=key
-	usage_row.visible=not query_mode
-	swap_row.visible=not query_mode
+	usage_row.visible=not query_mode and not row.is_empty()
+	swap_row.visible=not query_mode and not row.is_empty()
 	usage.text=row[2] if not row.is_empty() else ""
 	swap_target.clear()
 	for r in manager.rows:
-		if r[0]==selected_id:continue
-		swap_target.add_item(Rules.label(r[0])+" · "+r[1])
-		swap_target.set_item_metadata(swap_target.item_count-1,r[0])
+		var slot:int=manager.slot_for_row(r)
+		if r[0]==selected_id and slot==selected_slot:continue
+		swap_target.add_item(manager.item_label(r[0])+" · "+r[1])
+		swap_target.set_item_metadata(swap_target.item_count-1,[r[0],slot])
 	if swap_target.item_count>0:swap_target.select(0)
 	var matches:Array=manager.matches(key)
 	var names:Array[String]=[]
-	for r in matches:names.append(Rules.label(r[0]))
+	for r in matches:names.append(manager.item_label(r[0]))
 	if matches.size()>1:
 		result.text="排列冲突："+ " / ".join(names)
 		result.modulate=RED
@@ -426,7 +469,7 @@ func refresh_detail():
 	lookup_btn.disabled=matches.size()!=1 or (not query_mode and matches[0][0]==selected_id)
 	var related:Array[String]=[]
 	for r in manager.same_materials(key):
-		if r[1]!=key:related.append(Rules.label(r[0])+" ("+r[1]+")")
+		if r[1]!=key:related.append(manager.item_label(r[0])+" ("+r[1]+")")
 	similar.text="同配比、不同位置："+ " / ".join(related) if not related.is_empty() else "没有其他相同配比的位置配方。"
 	refresh_palette()
 
@@ -444,6 +487,10 @@ func refresh_summary():
 	redo_btn.disabled=manager.redo_stack.is_empty()
 
 func refresh_all():
+	if not manager.ingredients.has(selected_id):
+		selected_id=str(manager.ingredients.keys()[0]) if not manager.ingredients.is_empty() else ""
+		selected_slot=0
+	selected_slot=clampi(selected_slot,0,maxi(0,manager.recipe_indices(selected_id).size()-1))
 	refresh_list()
 	refresh_detail()
 	refresh_summary()
@@ -468,7 +515,7 @@ func save_table():
 		return
 	if not manager.dirty():return
 	if not check.warnings.is_empty():
-		pending_save_rows=manager.rows.duplicate(true)
+		pending_save_rows=manager.items_snapshot()
 		var lines:Array[String]=["以下问题可能使玩家无法完成委托或继续升级。", "配方数据本身有效，可以作为开发中的配方保存。确认后不会自动修改委托等级或升级条件。", ""]
 		for warning in check.warnings:lines.append("• "+warning)
 		warning_details.text="\n".join(lines)
@@ -478,7 +525,7 @@ func save_table():
 
 func confirm_warning_save():
 	if pending_save_rows.is_empty():return
-	var same:bool=pending_save_rows==manager.rows
+	var same:bool=pending_save_rows==manager.items_snapshot()
 	pending_save_rows.clear()
 	if not same:
 		save_table()
@@ -508,3 +555,138 @@ func show_audit():
 	diagnostics.text="\n".join(lines)
 	diagnostics.modulate=RED if not check.ok else (GOLD if not check.warnings.is_empty() else GREEN)
 	audit_dialog.popup_centered()
+
+func preview_for(id:String)->Texture2D:
+	var data:Dictionary=manager.ingredients.get(id,{})
+	if data.get("image") is Texture2D:return data.image
+	return Art.cell(Art.INGREDIENTS,Art.IDS.find(id),8,7)
+
+func build_property_dialog():
+	property_dialog=ConfirmationDialog.new()
+	property_dialog.title="食材属性"
+	property_dialog.min_size=Vector2i(590,420)
+	property_dialog.dialog_hide_on_ok=false
+	property_dialog.ok_button_text="应用"
+	add_child(property_dialog)
+	var form=vbox(property_dialog)
+	form.custom_minimum_size=Vector2(560,340)
+	label(form,"食材 ID（创建后保持固定）")
+	property_id=LineEdit.new()
+	property_id.placeholder_text="example_food"
+	form.add_child(property_id)
+	label(form,"食材名称")
+	property_name=LineEdit.new()
+	form.add_child(property_name)
+	var categories=hbox(form)
+	label(categories,"基础分类")
+	property_category=OptionButton.new()
+	for c in Manager.Catalog.CATEGORIES.slice(1):property_category.add_item(c)
+	categories.add_child(property_category)
+	label(categories,"打印列表分类")
+	property_display=OptionButton.new()
+	for c in Rules.CATEGORIES.slice(1):property_display.add_item(c)
+	categories.add_child(property_display)
+	var image_row=hbox(form)
+	property_preview=TextureRect.new()
+	property_preview.custom_minimum_size=Vector2(100,100)
+	property_preview.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	property_preview.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image_row.add_child(property_preview)
+	var image_actions=vbox(image_row)
+	image_actions.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	property_image_label=label(image_actions,"",13,MUTED)
+	property_image_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	button(image_actions,"选择项目图片资源",func():image_picker.popup_centered_ratio(0.8))
+	button(image_actions,"恢复默认图",func():property_image=null;refresh_property_image())
+	property_error=label(form,"",14,RED)
+	property_error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	property_dialog.confirmed.connect(apply_properties)
+	image_picker=FileDialog.new()
+	image_picker.title="选择 Texture2D 图片资源"
+	image_picker.access=FileDialog.ACCESS_RESOURCES
+	image_picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+	image_picker.filters=PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp, *.svg, *.bmp, *.tga; 图片","*.tres, *.res; Godot 资源"])
+	image_picker.current_dir="res://assets"
+	image_picker.file_selected.connect(select_image_resource)
+	property_dialog.add_child(image_picker)
+	remove_dialog=ConfirmationDialog.new()
+	remove_dialog.title="确认删除"
+	remove_dialog.ok_button_text="删除"
+	remove_dialog.cancel_button_text="取消"
+	remove_dialog.confirmed.connect(confirm_remove)
+	add_child(remove_dialog)
+
+func open_properties(mode:String):
+	property_mode=mode
+	var item:Dictionary=manager.ingredients.get(selected_id,{})
+	property_copy=manager.get_row(selected_id,selected_slot) if mode=="copy" else []
+	property_dialog.title={"new":"新建食材","edit":"编辑食材属性","copy":"复制为新食材"}[mode]
+	property_id.editable=mode!="edit"
+	property_id.text=selected_id if mode=="edit" else (selected_id+"_copy" if mode=="copy" else "")
+	property_name.text=str(item.get("name",""))+(" 副本" if mode=="copy" else "") if mode!="new" else ""
+	property_category.select(maxi(0,Manager.Catalog.CATEGORIES.slice(1).find(item.get("category","谷物"))))
+	property_display.select(maxi(0,Rules.CATEGORIES.slice(1).find(item.get("display_category","谷物"))))
+	property_image=item.get("image") if mode!="new" else null
+	if mode=="copy" and property_image==null:property_image=preview_for(selected_id)
+	# A copied atlas cell is a separate embedded AtlasTexture resource.
+	property_error.text="复制配方后请修改排列，重复排列不能保存。" if mode=="copy" and not property_copy.is_empty() else ""
+	refresh_property_image()
+	property_dialog.popup_centered()
+
+func refresh_property_image():
+	property_preview.texture=property_image if property_image!=null else (Art.cell(Art.INGREDIENTS,Art.IDS.find(selected_id),8,7) if property_mode=="edit" else null)
+	property_image_label.text=("图片："+(property_image.resource_path if not property_image.resource_path.is_empty() else "内嵌纹理")) if property_image!=null else "使用默认图（新食材无默认图时为空）"
+
+func select_image_resource(path:String):
+	if not path.begins_with("res://"):
+		property_error.text="请选择项目内的图片。"
+		return
+	var texture=ResourceLoader.load(path)
+	if not texture is Texture2D:
+		property_error.text="所选资源不是 Texture2D 图片。"
+		return
+	property_image=texture
+	property_error.text=""
+	refresh_property_image()
+
+func apply_properties():
+	var id:String=property_id.text.strip_edges()
+	var n:String=property_name.text.strip_edges()
+	var category:String=property_category.get_item_text(property_category.selected)
+	var display:String=property_display.get_item_text(property_display.selected)
+	var ok:bool=false
+	if property_mode=="edit":
+		ok=manager.update_ingredient(id,n,category,display,property_image)
+	else:
+		ok=manager.create_ingredient(id,n,category,display,property_image)
+		if ok and property_mode=="copy" and not property_copy.is_empty():manager.rows.append([id,property_copy[1],property_copy[2]])
+	if not ok:
+		property_error.text="请输入非空名称与唯一英文 ID（小写字母开头、仅含字母数字及下划线）。"
+		return
+	selected_id=id
+	selected_slot=0
+	query_mode=false
+	property_dialog.hide()
+	clear_filters()
+	refresh_all()
+
+func add_recipe():
+	if manager.new_recipe(selected_id):
+		selected_slot=manager.recipe_indices(selected_id).size()-1
+		query_mode=false
+		clear_filters()
+		refresh_all()
+
+func request_remove(kind:String):
+	if not manager.ingredients.has(selected_id):return
+	remove_kind=kind
+	remove_id=selected_id
+	remove_slot=selected_slot
+	var refs:Array=manager.references(selected_id)
+	remove_dialog.dialog_text=("删除食材及其所有配方："+manager.item_label(selected_id) if kind=="ingredient" else "删除当前配方，保留食材。")+"\n"+("关联料理："+ "、".join(refs)+"\n删除后相关料理可能无法完成。" if not refs.is_empty() else "未发现现有料理引用。")+"\n此操作可撤销。"
+	remove_dialog.popup_centered()
+
+func confirm_remove():
+	if remove_kind=="ingredient":manager.delete_ingredient(remove_id)
+	else:manager.delete_recipe(remove_id,remove_slot)
+	refresh_all()

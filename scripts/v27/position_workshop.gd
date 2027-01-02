@@ -13,7 +13,9 @@ func workshop_save_path()->String:return SAVE_V27
 func workshop_save_version()->int:return 27
 func workshop_migration_path()->String:return SAVE_V25 if FileAccess.file_exists(SAVE_V25) else super.workshop_migration_path()
 func workshop_migration_version()->int:return 25 if FileAccess.file_exists(SAVE_V25) else super.workshop_migration_version()
-func workshop_archives()->Array:return Refinement.archives()+Position.training_archives()
+func workshop_archives()->Array:
+	Position.activate_catalog()
+	return Refinement.archives()+Position.training_archives()
 func load_workshop_extra(s:Dictionary):
 	super.load_workshop_extra(s)
 	if int(s.get("version",0))!=27:model.migrate_progress(str(s.get("active_order","")))
@@ -90,7 +92,7 @@ func render_lab():
 	var header=HBoxContainer.new()
 	root.add_child(header)
 	make_label(header,"食物炼金术 / 食材开发",23,GOLD).size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	make_label(header,"打印机 Lv.%d / 7 · 发现 %d / 66"%[model.printer_level,model.discoveries.size()],16,GREEN)
+	make_label(header,"打印机 Lv.%d / 7 · 发现 %d / %d"%[model.printer_level,model.discoveries.size(),model.catalog().size()],16,GREEN)
 	btn(header,"返回",close_lab)
 	line(root)
 	var body=HBoxContainer.new()
@@ -106,31 +108,38 @@ func render_lab():
 	var ids:Array=[]
 	for row in Position.RECIPES:
 		var id:String=row[0]
-		if Position.level_for(id)>model.printer_level:continue
+		if id in ids or Position.level_for(id)>model.printer_level:continue
 		ids.append(id)
 		list.add_item(Refinement.label(id)+(" · 已发现" if model.discoveries.has(id) else ""))
-	if clue_id not in ids:clue_id=ids[0]
-	list.select(ids.find(clue_id))
-	list.item_selected.connect(func(i:int):set_clue(ids[i]))
-	left.add_child(list)
-	var r:Array=Position.recipe(clue_id)
-	make_label(left,Refinement.label(clue_id)+" · Lv.%d"%Position.level_for(clue_id),18,GOLD)
-	if model.discoveries.has(clue_id):
-		var lines:Array[String]=[]
-		for i in range(7):
-			var token:String=Position.board_for(clue_id)[i]
-			if token!="":lines.append("%d号位：%s"%[i+1,Position.label(token)])
-		make_label(left,"已知配方\n"+"\n".join(lines),15,GREEN)
-	elif model.position_clues.has(clue_id):
-		var tokens:Array=Position.board_for(clue_id).filter(func(t):return t!="")
-		tokens.sort()
-		var labels:Array[String]=[]
-		for t in tokens:labels.append(Position.label(t))
-		make_label(left,"残页记载："+ "、".join(labels)+"\n最高格位：%d"%Position.level_for(clue_id),15,INK)
+	if ids.is_empty():
+		list.free()
+		make_label(left,"本级暂无可研发的食材配方。",15,MUTED)
 	else:
-		btn(left,"领取文献残页",obtain_clue)
-		make_label(left,"临时文献交接入口（遗迹玩法待定）。",12,MUTED)
-	make_label(left,"料理用途："+str(r[2]),14,MUTED)
+		if clue_id not in ids:clue_id=ids[0]
+		list.select(ids.find(clue_id))
+		list.item_selected.connect(func(i:int):set_clue(ids[i]))
+		left.add_child(list)
+		var r:Array=Position.recipe(clue_id)
+		make_label(left,Refinement.label(clue_id)+" · Lv.%d"%Position.level_for(clue_id),18,GOLD)
+		if model.discoveries.has(clue_id):
+			for recipe in Position.recipes_for(clue_id):
+				if str(recipe[1]).rstrip("-").length()>model.printer_level:continue
+				var lines:Array[String]=[]
+				var tokens:Array=Position.pattern_board(recipe[1])
+				for i in range(7):
+					var token:String=tokens[i]
+					if token!="":lines.append("%d号位：%s"%[i+1,Position.label(token)])
+				make_label(left,"已知配方\n"+"\n".join(lines),15,GREEN)
+		elif model.position_clues.has(clue_id):
+			var tokens:Array=Position.board_for(clue_id).filter(func(t):return t!="")
+			tokens.sort()
+			var labels:Array[String]=[]
+			for t in tokens:labels.append(Position.label(t))
+			make_label(left,"残页记载："+ "、".join(labels)+"\n最高格位：%d"%Position.level_for(clue_id),15,INK)
+		else:
+			btn(left,"领取文献残页",obtain_clue)
+			make_label(left,"临时文献交接入口（遗迹玩法待定）。",12,MUTED)
+		make_label(left,"料理用途："+str(r[2]),14,MUTED)
 	line(left)
 	make_label(left,"成长阶段 · "+Position.STAGES[model.printer_level-1],19,GOLD)
 	if model.printer_level<7:

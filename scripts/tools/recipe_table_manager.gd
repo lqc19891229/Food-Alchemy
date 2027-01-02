@@ -6,17 +6,70 @@ const R=preload("res://scripts/v20/refinement_data.gd")
 const SOURCE=Position.TABLE_PATH
 var rows:Array=[]
 var baseline:Array=[]
+var ingredients:Dictionary={}
+var baseline_ingredients:Dictionary={}
 var source_path:String=SOURCE
 var source_hash:String=""
 var last_error:String=""
 var undo_stack:Array=[]
 var redo_stack:Array=[]
 
-func catalog()->Dictionary:
-	var all:Dictionary=Catalog.CATALOG.duplicate()
-	all.merge(Catalog.EXTRA_CATALOG)
-	return all
-
+func catalog()->Dictionary:return ingredients
+func item_label(id:String)->String:return str(ingredients.get(id,{}).get("name",R.label(id)))
+func valid_id(id:String)->bool:
+	if id.is_empty() or not id[0] in "abcdefghijklmnopqrstuvwxyz" or R.canonical(id)!=id:return false
+	for c in id:
+		if not c in "abcdefghijklmnopqrstuvwxyz0123456789_":return false
+	return true
+func items_snapshot()->Dictionary:return {"rows":rows.duplicate(true),"ingredients":ingredients.duplicate(true)}
+func restore_snapshot(state:Dictionary):
+	rows=state.rows
+	ingredients=state.ingredients
+func create_ingredient(id:String,name:String,category:String,display:String, image:Texture2D=null)->bool:
+	if not valid_id(id) or ingredients.has(id) or name.strip_edges().is_empty() or category not in Catalog.CATEGORIES.slice(1) or display not in R.CATEGORIES.slice(1):return false
+	remember()
+	ingredients[id]={"name":name.strip_edges(),"category":category,"display_category":display,"image":image}
+	return true
+func update_ingredient(id:String,name:String,category:String,display:String,image:Texture2D=null)->bool:
+	if not ingredients.has(id) or name.strip_edges().is_empty() or category not in Catalog.CATEGORIES.slice(1) or display not in R.CATEGORIES.slice(1):return false
+	var item:Dictionary={"name":name.strip_edges(),"category":category,"display_category":display,"image":image}
+	if ingredients[id]==item:return true
+	remember()
+	ingredients[id]=item
+	return true
+func delete_ingredient(id:String)->bool:
+	if not ingredients.has(id):return false
+	remember()
+	ingredients.erase(id)
+	rows=rows.filter(func(r):return r[0]!=id)
+	return true
+func recipe_indices(id:String)->Array:
+	var out:Array=[]
+	for i in range(rows.size()):
+		if rows[i][0]==id:out.append(i)
+	return out
+func new_recipe(id:String,pattern:String="-------",usage:String="")->bool:
+	if not ingredients.has(id) or (pattern!="-------" and not pattern_valid(pattern)):return false
+	remember()
+	rows.append([id,pattern,usage])
+	return true
+func delete_recipe(id:String,slot:int=0)->bool:
+	var i:int=index_for(id,slot)
+	if i<0:return false
+	remember()
+	rows.remove_at(i)
+	return true
+func references(id:String)->Array:
+	var out:Array=[]
+	for a in R.archives()+Position.training_archives():
+		for v in a.variants:
+			var found:bool=id in v.food+v.season+v.optional
+			for replacements in v.get("substitutions",{}).values():
+				if id in replacements:found=true
+			if found:
+				out.append(a.name)
+				break
+	return out
 func open(path:String=SOURCE)->bool:
 	var resource=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE)
 	if not resource is TableResource:
@@ -26,33 +79,44 @@ func open(path:String=SOURCE)->bool:
 	source_hash=FileAccess.get_sha256(path)
 	rows=resource.recipes.duplicate(true)
 	baseline=rows.duplicate(true)
+	ingredients=(resource.ingredients if resource.catalog_initialized else Position.default_ingredients()).duplicate(true)
+	baseline_ingredients=ingredients.duplicate(true)
 	undo_stack.clear()
 	redo_stack.clear()
 	last_error=""
 	return true
 
-func dirty()->bool:return rows!=baseline
+func dirty()->bool:return rows!=baseline or ingredients!=baseline_ingredients
 func remember():
-	undo_stack.append(rows.duplicate(true))
+	undo_stack.append(items_snapshot())
 	if undo_stack.size()>40:undo_stack.pop_front()
 	redo_stack.clear()
 func undo()->bool:
 	if undo_stack.is_empty():return false
-	redo_stack.append(rows.duplicate(true))
-	rows=undo_stack.pop_back()
+	redo_stack.append(items_snapshot())
+	restore_snapshot(undo_stack.pop_back())
 	return true
 func redo()->bool:
 	if redo_stack.is_empty():return false
-	undo_stack.append(rows.duplicate(true))
-	rows=redo_stack.pop_back()
+	undo_stack.append(items_snapshot())
+	restore_snapshot(redo_stack.pop_back())
 	return true
-func index_for(id:String)->int:
-	for i in range(rows.size()):
-		if rows[i][0]==id:return i
-	return -1
-func get_row(id:String)->Array:
-	var i:int=index_for(id)
+func index_for(id:String,slot:int=0)->int:
+	var indices:Array=recipe_indices(id)
+	return indices[slot] if slot>=0 and slot<indices.size() else -1
+func get_row(id:String,slot:int=0)->Array:
+	var i:int=index_for(id,slot)
 	return rows[i].duplicate() if i>=0 else []
+func slot_for_row(row:Array)->int:
+	var indices:Array=recipe_indices(str(row[0]))
+	for i in range(indices.size()):
+		if is_same(rows[indices[i]],row):return i
+	return slot_for(row[0],row[1])
+func slot_for(id:String,pattern:String)->int:
+	var indices:Array=recipe_indices(id)
+	for i in range(indices.size()):
+		if rows[indices[i]][1]==pattern:return i
+	return 0
 func pattern_valid(pattern:String)->bool:
 	if pattern.length()!=7 or pattern=="-------":return false
 	for c in pattern:
@@ -70,17 +134,17 @@ func same_materials(pattern:String)->Array:
 			if str(row[1]).count(c)!=pattern.count(c):same=false
 		if same:result.append(row)
 	return result
-func update(id:String,pattern:String,usage:String)->bool:
-	var i:int=index_for(id)
+func update(id:String,pattern:String,usage:String,slot:int=0)->bool:
+	var i:int=index_for(id,slot)
 	if i<0 or (not pattern_valid(pattern) and pattern!="-------"):return false
 	var changed:Array=[id,pattern,usage.strip_edges()]
 	if rows[i]==changed:return true
 	remember()
 	rows[i]=changed
 	return true
-func swap_patterns(first:String,second:String)->bool:
-	var a:int=index_for(first)
-	var b:int=index_for(second)
+func swap_patterns(first:String,second:String,first_slot:int=0,second_slot:int=0)->bool:
+	var a:int=index_for(first,first_slot)
+	var b:int=index_for(second,second_slot)
 	if a<0 or b<0 or a==b:return false
 	remember()
 	var key:String=rows[a][1]
@@ -90,11 +154,14 @@ func swap_patterns(first:String,second:String)->bool:
 func filter_rows(query:String,required:Array,stage:int)->Array:
 	var result:Array=[]
 	var q:String=query.strip_edges().to_lower()
-	for row in rows:
+	var candidates:Array=rows.duplicate()
+	for id in ingredients:
+		if recipe_indices(id).is_empty():candidates.append([id,"",""])
+	for row in candidates:
 		var id:String=row[0]
 		var key:String=row[1]
 		if stage>0 and level(key)!=stage:continue
-		if not q.is_empty() and not (id+" "+R.label(id)+" "+key+" "+str(row[2])).to_lower().contains(q):continue
+		if not q.is_empty() and not (id+" "+item_label(id)+" "+key+" "+str(row[2])).to_lower().contains(q):continue
 		var includes:bool=true
 		for c in Position.CODES:
 			if c!="-" and key.count(c)<required.count(c):includes=false
@@ -110,7 +177,11 @@ func validate()->Dictionary:
 	var notes:Array[String]=[]
 	var counts:Array=[0,0,0,0,0,0,0]
 	var known:Dictionary=catalog()
-	var ids:Dictionary={}
+	for id in known:
+		var item=known[id]
+		if not valid_id(id) or not item is Dictionary or str(item.get("name","")).strip_edges().is_empty() or item.get("category") not in Catalog.CATEGORIES.slice(1) or item.get("display_category") not in R.CATEGORIES.slice(1):
+			errors.append("食材属性无效："+str(id))
+		elif item.get("image")!=null and not item.get("image") is Texture2D:errors.append("图片资源无效："+str(id))
 	var keys:Dictionary={}
 	var levels:Dictionary={}
 	for row in rows:
@@ -120,18 +191,16 @@ func validate()->Dictionary:
 		var id:String=row[0]
 		var pattern:String=row[1]
 		if not known.has(id):errors.append("未知食材 ID："+id)
-		if ids.has(id):errors.append("重复食材："+R.label(id))
-		ids[id]=true
 		if not pattern_valid(pattern):
-			errors.append(R.label(id)+"：必须是七格有效物质，且至少一格非空。")
+			errors.append(item_label(id)+"：必须是七格有效物质，且至少一格非空。")
 			continue
-		if keys.has(pattern):errors.append("排列冲突："+R.label(id)+" / "+R.label(keys[pattern])+"（"+pattern+"）")
+		if keys.has(pattern):errors.append("排列冲突："+item_label(id)+" / "+item_label(keys[pattern])+"（"+pattern+"）")
 		keys[pattern]=id
 		var lv:int=level(pattern)
-		counts[lv-1]+=1
-		levels[id]=lv
-	for id in known:
-		if not ids.has(id):errors.append("缺少食材："+R.label(id))
+		levels[id]=mini(int(levels.get(id,8)),lv)
+	for id in levels:counts[int(levels[id])-1]+=1
+	for id in Position.default_ingredients():
+		if not known.has(id) and not references(id).is_empty():warnings.append("已删除被料理引用的食材："+item_label(id)+"（"+"、".join(references(id))+"）")
 	for i in range(6):
 		if counts[i]<Position.TARGETS[i]:warnings.append("Lv.%d 仅有 %d 条配方，升级需要 %d 条。"%[i+1,counts[i],Position.TARGETS[i]])
 	for a in R.archives()+Position.training_archives():
@@ -152,6 +221,21 @@ func validate()->Dictionary:
 		elif viable<a.variants.size():notes.append(a.name+"：%d/%d 条路线在 Lv.%d 可用，其余更晚。"%[viable,a.variants.size(),gate])
 	return {"ok":errors.is_empty(),"errors":errors,"warnings":warnings,"notes":notes,"counts":counts}
 
+func image_equal(a:Variant,b:Variant)->bool:
+	if a==b:return true
+	if not a is Texture2D or not b is Texture2D:return false
+	if a is AtlasTexture and b is AtlasTexture:
+		return a.region==b.region and a.margin==b.margin and a.filter_clip==b.filter_clip and image_equal(a.atlas,b.atlas)
+	return not a.resource_path.is_empty() and a.resource_path==b.resource_path
+func same_ingredients(a:Dictionary,b:Dictionary)->bool:
+	if a.size()!=b.size():return false
+	for id in a:
+		if not b.has(id):return false
+		for key in ["name","category","display_category"]:
+			if a[id].get(key)!=b[id].get(key):return false
+		if not image_equal(a[id].get("image"),b[id].get("image")):return false
+	return true
+
 func save(accept_warnings:bool=false)->bool:
 	last_error=""
 	var check:Dictionary=validate()
@@ -169,6 +253,8 @@ func save(accept_warnings:bool=false)->bool:
 		return false
 	var resource=TableResource.new()
 	resource.recipes=rows.duplicate(true)
+	resource.catalog_initialized=true
+	resource.ingredients=ingredients.duplicate(true)
 	# Write a sibling temp resource first. The original remains intact on write errors.
 	var target:String=ProjectSettings.globalize_path(source_path)
 	var temp:String=target.get_basename()+".tmp.tres"
@@ -177,7 +263,7 @@ func save(accept_warnings:bool=false)->bool:
 		last_error="写入临时资源失败："+error_string(err)
 		return false
 	var verify=ResourceLoader.load(temp,"",ResourceLoader.CACHE_MODE_IGNORE)
-	if not verify is TableResource or verify.recipes!=rows:
+	if not verify is TableResource or verify.recipes!=rows or not verify.catalog_initialized or not same_ingredients(verify.ingredients,ingredients):
 		DirAccess.remove_absolute(temp)
 		last_error="写入校验失败，原配方未修改。"
 		return false
@@ -192,5 +278,9 @@ func save(accept_warnings:bool=false)->bool:
 		return false
 	source_hash=FileAccess.get_sha256(source_path)
 	baseline=rows.duplicate(true)
-	if source_path==SOURCE:Position.RECIPES=rows.duplicate(true)
+	baseline_ingredients=ingredients.duplicate(true)
+	if source_path==SOURCE:
+		Position.RECIPES=rows.duplicate(true)
+		Position.INGREDIENTS=ingredients.duplicate(true)
+		Position.activate_catalog()
 	return true
